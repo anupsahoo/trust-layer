@@ -26,9 +26,9 @@ jobs:
                 stdlib-only, no-network-no-exec, python-3.10, style, no-secrets, commit-messages, docs-for-flags, dco-signoff]
     steps:
       - name: The gate, from main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: The pull request, as files only
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: refs/pull/${{ github.event.pull_request.number }}/head
           path: pr
