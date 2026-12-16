@@ -39,6 +39,19 @@ Extra columns are ignored. `passed`, `text_pass` and `effect_pass` take 1 or 0, 
 
 **effects** counts the tasks where the reply looked right and the system of record says nothing happened.
 
+### Machine-readable output
+
+Add `--json` to any check to print one JSON object instead of text.
+
+Example: `python3 check.py passk samples/runs.csv --json`
+
+Rates are numeric fractions. Undefined kappa is represented as `null`.
+The judge table uses human labels as outer keys and judge labels as inner keys.
+The `ok` field indicates whether the check meets its release criteria.
+
+`--json` works with `--gate` without changing exit codes.
+Invalid input still reports errors on stderr and exits with code 2.
+
 ### Block a release in CI
 
 `--gate` makes the check exit with code 1 when the bar is missed.

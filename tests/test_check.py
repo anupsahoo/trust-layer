@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -105,6 +106,89 @@ class Input(unittest.TestCase):
     def test_missing_file(self):
         self.assertEqual(run("judge", "no_such_file.csv")[0], 2)
 
+
+
+
+class JsonOutput(unittest.TestCase):
+    def test_passk_json(self):
+        path = str(S / "runs.csv")
+        code, out, err = run("passk", path, "--json")
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        data = json.loads(out)
+        expected = check.passk_numbers(path, 3)
+        expected["interval"] = list(expected["interval"])
+        for key, value in expected.items():
+            self.assertEqual(data[key], value)
+        self.assertEqual(data["k"], 3)
+        self.assertFalse(data["ok"])
+        self.assertEqual(data["verdict"], "DO NOT SHIP")
+
+    def test_judge_json(self):
+        path = str(S / "labels_rubric_judge.csv")
+        code, out, err = run("judge", path, "--json")
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        data = json.loads(out)
+        expected = check.judge_numbers(path)
+        for key in ("n", "agreement", "luck", "kappa", "human", "judge"):
+            self.assertEqual(data[key], expected[key])
+        for h, row in data["table"].items():
+            for j, count in row.items():
+                self.assertEqual(count, expected["table"][(h, j)])
+        self.assertEqual(
+            sum(sum(row.values()) for row in data["table"].values()),
+            expected["n"],
+        )
+        self.assertTrue(data["ok"])
+
+    def test_effects_json(self):
+        path = str(S / "effects.csv")
+        code, out, err = run("effects", path, "--json")
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        data = json.loads(out)
+        expected = check.effects_numbers(path)
+        for key, value in expected.items():
+            self.assertEqual(data[key], value)
+        self.assertEqual(data["text_rate"], 1.0)
+        self.assertEqual(data["effect_rate"], 0.25)
+        self.assertEqual(data["said_not_done_count"], 9)
+        self.assertFalse(data["ok"])
+
+    def test_json_preserves_gate_exit_codes(self):
+        cases = [
+            ("passk", "runs.csv", "--gate"),
+            ("passk", "runs.csv", "--gate", "--bar", "0.5"),
+            ("judge", "labels_tone_judge.csv", "--gate"),
+            ("judge", "labels_rubric_judge.csv", "--gate"),
+            ("effects", "effects.csv", "--gate"),
+        ]
+        for name, sample, *flags in cases:
+            with self.subTest(check=name, sample=sample, flags=flags):
+                args = (name, str(S / sample), *flags)
+                expected = run(*args)[0]
+                code, out, err = run(*args, "--json")
+                self.assertEqual(code, expected)
+                self.assertEqual(err, "")
+                self.assertEqual(json.loads(out)["ok"], code == 0)
+
+    def test_undefined_kappa_is_null(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "labels.csv"
+            p.write_text("human,judge\ngood,good\n", encoding="utf-8")
+            code, out, err = run("judge", str(p), "--json", "--gate")
+            self.assertEqual(code, 1)
+            self.assertEqual(err, "")
+            data = json.loads(out)
+            self.assertIsNone(data["kappa"])
+            self.assertFalse(data["ok"])
+
+    def test_json_invalid_input(self):
+        code, out, err = run("judge", "no_such_file.csv", "--json")
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("cannot open", err)
 
 if __name__ == "__main__":
     unittest.main()

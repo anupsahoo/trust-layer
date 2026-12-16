@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import random
 import sys
 from collections import Counter
@@ -116,6 +117,15 @@ def cmd_passk(args) -> int:
     r = passk_numbers(args.csv, k)
     lo, hi = r["interval"]
     ok = r[f"pass^{k}"] >= args.bar
+    if args.json:
+        print(json.dumps({
+            **r,
+            "k": k,
+            "bar": args.bar,
+            "ok": ok,
+            "verdict": "SHIP" if ok else "DO NOT SHIP",
+        }))
+        return 1 if args.gate and not ok else 0
     print(f"{r['tasks']} tasks, {r['runs']} runs")
     print(f"pass@1   {r['pass@1']:>6.1%}   one run works")
     if k > 1:
@@ -146,6 +156,22 @@ def judge_numbers(path: str) -> dict:
 def cmd_judge(args) -> int:
     r = judge_numbers(args.csv)
     labels = sorted(set(r["human"]) | set(r["judge"]))
+    if args.json:
+        ok = r["kappa"] is not None and r["kappa"] >= args.bar
+        print(json.dumps({
+            **r,
+            "table": {
+                h: {j: r["table"][(h, j)] for j in labels}
+                for h in labels
+            },
+            "bar": args.bar,
+            "ok": ok,
+            "verdict": (
+                "TRUST THE JUDGE" if ok
+                else "DO NOT TRUST THE JUDGE YET"
+            ),
+        }))
+        return 1 if args.gate and not ok else 0
     width = max(12, *(len(x) + 8 for x in labels))
     print(f"{r['n']} labelled items")
     print(" " * width + "".join(f"{'judge ' + x:>{width}}" for x in labels))
@@ -179,6 +205,15 @@ def effects_numbers(path: str) -> dict:
 def cmd_effects(args) -> int:
     r = effects_numbers(args.csv)
     gap = r["said_not_done"]
+    if args.json:
+        print(json.dumps({
+            **r,
+            "text_rate": r["text"] / r["n"],
+            "effect_rate": r["effect"] / r["n"],
+            "said_not_done_count": len(gap),
+            "ok": not gap,
+        }))
+        return 1 if args.gate and gap else 0
     shown = f"   ({', '.join(gap[:10])}{' ...' if len(gap) > 10 else ''})" if gap else ""
     print(f"{r['n']} tasks")
     print(f"reply looked right:     {r['text']} of {r['n']}   {r['text'] / r['n']:.0%}")
@@ -207,6 +242,7 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(run=cmd_effects)
 
     for s in sub.choices.values():
+        s.add_argument("--json", action="store_true", help="print results as one JSON object")
         s.add_argument("--gate", action="store_true", help="exit with code 1 when the bar is missed")
 
     args = parser.parse_args(argv)
