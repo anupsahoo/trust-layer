@@ -134,6 +134,27 @@ def judge_numbers(path: str) -> dict:
     for line, (h, j) in enumerate(pairs, start=2):
         if not h or not j:
             raise BadInput(f"{path}, row {line}: human and judge both need a label")
+    result = agreement_stats(pairs)
+    result["interval"] = kappa_interval(pairs) if result["kappa"] is not None else None
+    return result
+
+
+def kappa_interval(pairs, n_boot: int = 2000, seed: int = 17) -> tuple[float, float] | None:
+    """Edition 17 percentile bootstrap: draw whole labelled items with replacement."""
+    rng = random.Random(seed)
+    values = []
+    for _ in range(n_boot):
+        sample = [rng.choice(pairs) for _ in pairs]
+        kappa = agreement_stats(sample)["kappa"]
+        if kappa is not None:
+            values.append(kappa)
+    if not values:
+        return None
+    values.sort()
+    return values[int(0.025 * len(values))], values[int(0.975 * len(values)) - 1]
+
+
+def agreement_stats(pairs) -> dict:
     n = len(pairs)
     human, judge = Counter(h for h, _ in pairs), Counter(j for _, j in pairs)
     p_o = sum(h == j for h, j in pairs) / n                                  # observed agreement
@@ -155,7 +176,11 @@ def cmd_judge(args) -> int:
         print("kappa is not defined: human and judge each used one label, the same one.")
         print("Add items the human marked the other way before trusting this judge.")
         return 1 if args.gate else 0
-    print(f"agreement {r['agreement']:.1%}   luck alone {r['luck']:.1%}   kappa {r['kappa']:.2f}")
+    bounds = ""
+    if r["interval"] is not None:
+        lo, hi = r["interval"]
+        bounds = f"   95% interval {lo:.2f} to {hi:.2f}"
+    print(f"agreement {r['agreement']:.1%}   luck alone {r['luck']:.1%}   kappa {r['kappa']:.2f}{bounds}")
     if len(r["judge"]) == 1:
         print(f"the judge gave one answer to everything: {next(iter(r['judge']))!r}")
     ok = r["kappa"] >= args.bar

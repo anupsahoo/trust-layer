@@ -74,6 +74,17 @@ class Judge(unittest.TestCase):
         self.assertAlmostEqual(r["kappa"], 0.9254, places=4)
         self.assertEqual(run("judge", str(S / "labels_rubric_judge.csv"), "--gate")[0], 0)
 
+    def test_bootstrap_skips_undefined_draws(self):
+        pairs = [("yes", "yes"), ("no", "no")]
+        self.assertEqual(check.kappa_interval(pairs), (1.0, 1.0))
+        self.assertIsNone(check.kappa_interval([("yes", "yes")]))
+
+    def test_judge_prints_seeded_interval(self):
+        args = ("judge", str(S / "labels_rubric_judge.csv"))
+        output = run(*args)[1]
+        self.assertIn("kappa 0.93   95% interval", output)
+        self.assertEqual(output, run(*args)[1])
+
     def test_one_label_everywhere_has_no_kappa(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "labels.csv"
