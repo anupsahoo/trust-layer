@@ -19,7 +19,7 @@ cd trust-layer
 python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 ```
 
-Then swap the sample for your own CSV. Standard library only, Python 3.10 or newer, no install, no API key.
+Then swap the sample for your own CSV or JSON Lines (`.jsonl`) file. Standard library only, Python 3.10 or newer, no install, no API key.
 
 | Check | The question | Columns your CSV needs | From edition |
 | --- | --- | --- | --- |
@@ -28,6 +28,12 @@ Then swap the sample for your own CSV. Standard library only, Python 3.10 or new
 | `check.py effects effects.csv` | Did the agent do it, or only say it? | `task`, `text_pass`, `effect_pass` | 18 |
 
 Extra columns are ignored. `passed`, `text_pass` and `effect_pass` take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](samples).
+
+### JSON Lines input
+
+All three checks accept `.jsonl` files with one JSON object per line and the same field names as CSV columns. Native JSON booleans are supported and extra fields are ignored.
+
+Run `python3 check.py passk samples/runs.jsonl` to try the sample.
 
 ### What each one prints
 

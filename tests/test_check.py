@@ -106,5 +106,78 @@ class Input(unittest.TestCase):
         self.assertEqual(run("judge", "no_such_file.csv")[0], 2)
 
 
+
+
+class JSONLines(unittest.TestCase):
+    def test_passk_sample(self):
+        r = check.passk_numbers(str(S / "runs.jsonl"), 3)
+        self.assertEqual(r["tasks"], 2)
+        self.assertEqual(r["runs"], 6)
+        self.assertAlmostEqual(r["pass^3"], 0.5)
+
+    def test_csv_jsonl_equivalence(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "runs.csv"
+            p.write_text(
+                "task,passed\\nA,1\\nA,1\\nA,0\\nB,1\\nB,1\\nB,1\\n"
+                .replace("\\n", "\n"),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                check.passk_numbers(str(p), 3),
+                check.passk_numbers(str(S / "runs.jsonl"), 3),
+            )
+
+    def test_judge_jsonl(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "labels.jsonl"
+            p.write_text(
+                '{"human":"good","judge":"good"}\n'
+                '{"human":"bad","judge":"bad"}\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(check.judge_numbers(str(p))["kappa"], 1)
+
+    def test_effects_jsonl(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "effects.jsonl"
+            p.write_text(
+                '{"Task":"A","Text_Pass":true,"Effect_Pass":false,"extra":1}\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                check.effects_numbers(str(p))["said_not_done"], ["A"]
+            )
+            self.assertEqual(run("effects", str(p), "--gate")[0], 1)
+
+    def test_invalid_jsonl(self):
+        cases = [
+            ('{"task":', "invalid JSON"),
+            ('[]', "expected a JSON object"),
+            ('{"task":"A"}', "Missing: passed"),
+            ('{"task":"A","passed":[]}', "scalar value"),
+            ('', "no rows"),
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "bad.jsonl"
+            for content, expected in cases:
+                with self.subTest(content=content):
+                    p.write_text(content, encoding="utf-8")
+                    code, _, err = run("passk", str(p))
+                    self.assertEqual(code, 2)
+                    self.assertIn(expected, err)
+
+    def test_jsonl_error_line_number(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "runs.jsonl"
+            p.write_text(
+                '{"task":"A","passed":true}\n\n'
+                '{"task":"A","passed":"maybe"}\n',
+                encoding="utf-8",
+            )
+            code, _, err = run("passk", str(p))
+            self.assertEqual(code, 2)
+            self.assertIn("row 3", err)
+
 if __name__ == "__main__":
     unittest.main()

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import random
 import sys
 from collections import Counter
@@ -26,9 +27,57 @@ class BadInput(Exception):
     pass
 
 
-# Reading the CSV ----------------------------------------------------------------
+# Reading CSV and JSONL ----------------------------------------------------------------
+def read_jsonl_rows(path: str, needed: tuple[str, ...]) -> list[dict]:
+    """Read JSON Lines records using the same fields as CSV."""
+    rows = []
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            for line, raw in enumerate(f, start=1):
+                if not raw.strip():
+                    continue
+                try:
+                    record = json.loads(raw)
+                except json.JSONDecodeError as err:
+                    raise BadInput(
+                        f"{path}, line {line}: invalid JSON: {err.msg}"
+                    ) from None
+
+                if not isinstance(record, dict):
+                    raise BadInput(f"{path}, line {line}: expected a JSON object")
+
+                names = {key.strip().lower(): value for key, value in record.items()}
+                missing = [c for c in needed if c not in names]
+                if missing:
+                    raise BadInput(
+                        f"{path}, line {line}: Missing: {', '.join(missing)}"
+                    )
+
+                row = {}
+                for c in needed:
+                    value = names[c]
+                    if value is None:
+                        row[c] = ""
+                    elif isinstance(value, (str, bool, int, float)):
+                        row[c] = str(value).strip()
+                    else:
+                        raise BadInput(
+                            f"{path}, line {line}: {c} must be a scalar value"
+                        )
+                row["_line"] = line
+                rows.append(row)
+    except OSError as err:
+        raise BadInput(f"cannot open {path}: {err.strerror}") from None
+
+    if not rows:
+        raise BadInput(f"{path} has no rows")
+    return rows
+
+
 def read_rows(path: str, needed: tuple[str, ...]) -> list[dict]:
-    """Rows of the CSV with the needed columns, header matched without case."""
+    """Rows of CSV or JSONL with the needed fields, matched without case."""
+    if str(path).lower().endswith(".jsonl"):
+        return read_jsonl_rows(path, needed)
     try:
         f = open(path, newline="", encoding="utf-8-sig")
     except OSError as err:
@@ -87,6 +136,7 @@ def interval(counts: list[tuple[int, int]], k: int, n_boot: int = 1000, seed: in
 def passk_numbers(path: str, k: int) -> dict:
     by_task: dict[str, list[bool]] = {}
     for line, row in enumerate(read_rows(path, ("task", "passed")), start=2):
+        line = row.get("_line", line)
         if not row["task"]:
             raise BadInput(f"{path}, row {line}: the task column is empty")
         by_task.setdefault(row["task"], []).append(as_bool(row["passed"], path, line))
@@ -132,6 +182,7 @@ def judge_numbers(path: str) -> dict:
     rows = read_rows(path, ("human", "judge"))
     pairs = [(r["human"].lower(), r["judge"].lower()) for r in rows]
     for line, (h, j) in enumerate(pairs, start=2):
+        line = rows[line - 2].get("_line", line)
         if not h or not j:
             raise BadInput(f"{path}, row {line}: human and judge both need a label")
     n = len(pairs)
@@ -169,6 +220,7 @@ def effects_numbers(path: str) -> dict:
     said_not_done = []
     text = effect = 0
     for line, row in enumerate(rows, start=2):
+        line = row.get("_line", line)
         t, e = as_bool(row["text_pass"], path, line), as_bool(row["effect_pass"], path, line)
         text, effect = text + t, effect + e
         if t and not e:
