@@ -149,6 +149,34 @@ def cmd_passk(args) -> int:
 
 
 # Check 2: the judge against a human (edition 17) ------------------------------------
+def kappa_interval(
+    pairs: list[tuple[str, str]], n_boot: int = 2000, seed: int = 17
+) -> tuple[float, float] | None:
+    """Bootstrap 95% percentile interval for Cohen's kappa.
+    Resample paired labels and skip undefined kappa values.
+    """
+    rng = random.Random(seed)
+    ks = []
+    n = len(pairs)
+    if not n:
+        return None
+
+    for _ in range(n_boot):
+        sample = [rng.choice(pairs) for _ in pairs]
+        human = Counter(h for h, _ in sample)
+        judge = Counter(j for _, j in sample)
+        p_o = sum(h == j for h, j in sample) / n
+        p_e = sum(human[label] * judge[label] for label in human) / (n * n)
+        if p_e != 1:
+            ks.append((p_o - p_e) / (1 - p_e))
+
+    if not ks:
+        return None
+
+    ks.sort()
+    return ks[int(0.025 * len(ks))], ks[max(0, int(0.975 * len(ks)) - 1)]
+
+
 def judge_numbers(path: str) -> dict:
     rows = read_rows(path, ("human", "judge"))
     pairs = [(r["human"].lower(), r["judge"].lower()) for r in rows]
@@ -161,7 +189,8 @@ def judge_numbers(path: str) -> dict:
     p_e = sum(human[label] * judge[label] for label in human) / (n * n)      # agreement by luck alone
     return {"n": n, "agreement": p_o, "luck": p_e,
             "kappa": None if p_e == 1 else (p_o - p_e) / (1 - p_e),
-            "table": Counter(pairs), "human": human, "judge": judge}
+            "table": Counter(pairs), "human": human, "judge": judge,
+            "interval": kappa_interval(pairs) if p_e != 1 else None}
 
 
 def cmd_judge(args) -> int:
@@ -176,7 +205,12 @@ def cmd_judge(args) -> int:
         print("kappa is not defined: human and judge each used one label, the same one.")
         print("Add items the human marked the other way before trusting this judge.")
         return 1 if args.gate else 0
-    print(f"agreement {r['agreement']:.1%}   luck alone {r['luck']:.1%}   kappa {r['kappa']:.2f}")
+    interval_text = "   95% interval unavailable"
+    if r["interval"] is not None:
+        lo, hi = r["interval"]
+        interval_text = f"   95% interval {lo:.2f} to {hi:.2f}"
+    print(f"agreement {r['agreement']:.1%}   luck alone {r['luck']:.1%}   "
+          f"kappa {r['kappa']:.2f}{interval_text}")
     if len(r["judge"]) == 1:
         print(f"the judge gave one answer to everything: {next(iter(r['judge']))!r}")
     ok = r["kappa"] >= args.bar

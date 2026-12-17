@@ -33,7 +33,7 @@ Extra columns are ignored. `passed`, `text_pass` and `effect_pass` take 1 or 0, 
 
 **passk** counts the same runs three ways. pass@1 is the chance one run works. pass@k is the chance at least one of k runs works. pass^k is the chance all k runs work, which is what a customer who comes back feels. `--k 5` changes k, `--bar 0.80` changes the release bar. Add a `group` column, for example the number of tools a task needs, and it prints one line per group before the total.
 
-**judge** prints the table of human against judge, the agreement, the agreement luck alone would give, and Cohen's kappa. A judge that says "good" to everything can agree with the human 80% of the time and still have a kappa of 0.00:
+**judge** prints the table of human against judge, the agreement, the agreement luck alone would give, and Cohen's kappa with a 95% percentile bootstrap interval (2,000 seeded resamples of the labelled items, skipping resamples where kappa is undefined). The release gate still uses the point estimate. A judge that says "good" to everything can agree with the human 80% of the time and still have a kappa of 0.00:
 
 ![python3 check.py judge samples/labels_tone_judge.csv](assets/check_judge.svg)
 

@@ -101,6 +101,52 @@ class Judge(unittest.TestCase):
             self.assertEqual(run("judge", str(p), "--gate")[0], 1)
 
 
+class KappaInterval(unittest.TestCase):
+    def test_seeded_interval_is_reproducible(self):
+        pairs = [
+            ("good", "good"),
+            ("good", "good"),
+            ("bad", "bad"),
+            ("good", "bad"),
+        ]
+        first = check.kappa_interval(pairs)
+        second = check.kappa_interval(pairs)
+        self.assertIsNotNone(first)
+        self.assertEqual(first, second)
+        lo, hi = first
+        self.assertTrue(-1 <= lo <= hi <= 1)
+
+    def test_perfect_agreement_skips_undefined_resamples(self):
+        pairs = [("good", "good"), ("bad", "bad")]
+        self.assertEqual(check.kappa_interval(pairs), (1.0, 1.0))
+
+    def test_all_resamples_undefined(self):
+        pairs = [("good", "good")] * 5
+        self.assertIsNone(check.kappa_interval(pairs))
+
+    def test_perfect_disagreement(self):
+        pairs = [("good", "bad"), ("bad", "good")]
+        self.assertEqual(check.kappa_interval(pairs), (-1.0, 0.0))
+
+    def test_rubric_judge_interval(self):
+        path = str(S / "labels_rubric_judge.csv")
+        r = check.judge_numbers(path)
+        lo, hi = r["interval"]
+        self.assertLess(lo, r["kappa"])
+        self.assertGreaterEqual(hi, r["kappa"])
+
+        code, out, err = run("judge", path, "--gate")
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn(f"95% interval {lo:.2f} to {hi:.2f}", out)
+
+    def test_tone_judge_interval(self):
+        path = str(S / "labels_tone_judge.csv")
+        r = check.judge_numbers(path)
+        self.assertEqual(r["interval"], (0.0, 0.0))
+        self.assertEqual(run("judge", path, "--gate")[0], 1)
+
+
 class Effects(unittest.TestCase):
     def test_replay_agent(self):
         r = check.effects_numbers(str(S / "effects.csv"))
