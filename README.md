@@ -81,6 +81,15 @@ Add `--report result.html` to any check, or to `gate`, and it also saves one pag
 
 ![The page --report saves for the team check](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/report_team.png)
 
+### Read a trace instead of a CSV
+
+`passk`, `effects` and `team` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.
+
+```bash
+trustlayer-evals trace validate run.jsonl   # broken lines by number, and which checks it can feed
+trustlayer-evals team run.jsonl
+```
+
 ### Block a release in CI
 
 `--gate` makes the check exit with code 1 when the bar is missed.
