@@ -179,11 +179,12 @@ def cmd_trace(args) -> int:
     print("checks it can feed:")
     runs = Counter(t for t, _ in attempts if "outcome" in attempts[(t, _)])
     fewest = min(runs.values()) if runs else 0
-    print(f"  passk     {'yes' if runs else 'no '}   " +
-          (f"every task has at least {fewest} runs, so --k up to {fewest}" if runs else "needs outcome lines"))
     both = any("outcome" in a and "reply" in a for a in attempts.values())
-    print(f"  effects   {'yes' if both else 'no '}   " + ("" if both else "needs reply and outcome lines for the same task"))
     team = any("outcome" in a and "eval" in a for a in attempts.values())
-    print(f"  team      {'yes' if team else 'no '}   " + ("" if team else "needs outcome and eval lines for the same task"))
+    for check, ok, why in (
+            ("passk", bool(runs), f"--k up to {fewest}, the fewest runs of any task" if runs else "needs outcome lines"),
+            ("effects", both, "" if both else "needs reply and outcome lines for the same task"),
+            ("team", team, "" if team else "needs outcome and eval lines for the same task")):
+        print(f"  {check:<9} {'yes' if ok else 'no':<3}   {why}".rstrip())
     print("valid trace, version 1")
     return 0
