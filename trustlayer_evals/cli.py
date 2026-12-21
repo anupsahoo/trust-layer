@@ -5,6 +5,7 @@ import argparse
 import sys
 
 from ._version import __version__
+from .adapters import cmd_adapt
 from .checks.calibrate import cmd_calibrate
 from .checks.drift import cmd_drift
 from .checks.effects import cmd_effects
@@ -76,6 +77,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("action", choices=["validate"])
     p.add_argument("file")
     p.set_defaults(run=cmd_trace)
+
+    p = sub.add_parser("adapt", help="turn an OpenTelemetry export or any JSON-lines log into a trace")
+    p.add_argument("source", choices=["otel", "jsonl"])
+    p.add_argument("file")
+    p.add_argument("-o", "--out", required=True, help="the trace to write. An existing file is never overwritten")
+    p.add_argument("--final-tool", action="append", metavar="NAME", help="otel: a tool whose call is final (repeat it)")
+    p.add_argument("--map", action="append", metavar="OLD=NEW", help="jsonl: rename a key on every line (repeat it)")
+    p.add_argument("--type", help="jsonl: the type for lines that have none, such as outcome")
+    p.set_defaults(run=cmd_adapt)
 
     args = parser.parse_args(argv)
     if args.check == "passk" and args.k < 1:

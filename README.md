@@ -90,6 +90,17 @@ trustlayer-evals trace validate run.jsonl   # broken lines by number, and which 
 trustlayer-evals team run.jsonl
 ```
 
+Already have logs? `adapt` writes a trace from them and never overwrites a file.
+
+```bash
+# OpenTelemetry spans from a collector's file exporter. Tool calls become actions;
+# --final-tool marks the ones a customer would feel twice. Spans can also carry trustlayer.* attributes.
+trustlayer-evals adapt otel export.json --out run.jsonl --final-tool issue_refund
+
+# any JSON-lines log: --map renames keys, --type sets the event type
+trustlayer-evals adapt jsonl log.jsonl --out run.jsonl --map case_id=task --map ok=passed --type outcome
+```
+
 ### Block a release in CI
 
 `--gate` makes the check exit with code 1 when the bar is missed.
