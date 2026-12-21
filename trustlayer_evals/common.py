@@ -19,7 +19,11 @@ class MissingColumns(BadInput):
 # Reading the CSV ----------------------------------------------------------------
 def read_rows(path: str, needed: tuple[str, ...], optional: tuple[str, ...] = ()) -> list[dict]:
     """Rows of the CSV with the needed columns, header matched without case.
-    Optional columns are included when the file has them."""
+    Optional columns are included when the file has them.
+    A .jsonl or .ndjson file is read as a trace (spec/trace-v1.md) and turned into the same rows."""
+    from .trace import is_trace, rows_for
+    if is_trace(path):
+        return rows_for(path, needed)
     try:
         f = open(path, newline="", encoding="utf-8-sig")
     except OSError as err:

@@ -15,6 +15,7 @@ from .common import BadInput, MissingColumns
 from .gate import cmd_gate
 from .report import run_with_report
 from .start import EXAMPLES, cmd_demo, cmd_init, welcome
+from .trace import cmd_trace
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -70,6 +71,11 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("init", help="write an example file for a check, to fill in with your own log")
     p.add_argument("example", metavar="check", choices=list(EXAMPLES), help=", ".join(EXAMPLES))
     p.set_defaults(run=cmd_init)
+
+    p = sub.add_parser("trace", help="check a trace file (.jsonl) and show which checks it can feed")
+    p.add_argument("action", choices=["validate"])
+    p.add_argument("file")
+    p.set_defaults(run=cmd_trace)
 
     args = parser.parse_args(argv)
     if args.check == "passk" and args.k < 1:
