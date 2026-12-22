@@ -105,32 +105,39 @@
  },
  "close": {
   "tickets": 400,
-  "finished": 323,
-  "handed_over": 18,
-  "told_stopped": 48,
-  "quiet": 11,
-  "quiet_share": 0.0275,
+  "finished": 313,
+  "handed_over": 17,
+  "told_stopped": 53,
+  "quiet": 17,
+  "quiet_share": 0.0425,
   "reasons": {
    "said done, not done": 0,
    "said handed over, nobody has it": 0,
    "hit the limit": 8,
-   "ended with no outcome": 3,
+   "ended with no outcome": 9,
    "failed, customer not told": 0
   },
   "by_kind": {
    "order status": 1,
-   "address change": 0,
+   "address change": 2,
    "refund": 0,
-   "cancel order": 0,
-   "billing dispute": 10
+   "cancel order": 2,
+   "billing dispute": 12
   },
   "by_cause": {
    "host restarted": 3,
+   "session dropped": 6,
    "step limit": 8
   },
   "quiet_tickets": [
    "ORD-23",
+   "ADD-24",
+   "ADD-67",
+   "CAN-27",
+   "CAN-45",
    "BIL-02",
+   "BIL-03",
+   "BIL-06",
    "BIL-09",
    "BIL-25",
    "BIL-29",
@@ -144,33 +151,87 @@
  },
  "budget": {
   "tickets": 400,
-  "finished": 316,
-  "handed_over": 33,
-  "told_stopped": 48,
-  "quiet": 3,
-  "quiet_share": 0.0075,
+  "finished": 306,
+  "handed_over": 32,
+  "told_stopped": 53,
+  "quiet": 9,
+  "quiet_share": 0.0225,
   "reasons": {
    "said done, not done": 0,
    "said handed over, nobody has it": 0,
    "hit the limit": 0,
-   "ended with no outcome": 3,
+   "ended with no outcome": 9,
    "failed, customer not told": 0
   },
   "by_kind": {
    "order status": 1,
-   "address change": 0,
+   "address change": 2,
    "refund": 0,
-   "cancel order": 0,
-   "billing dispute": 2
+   "cancel order": 2,
+   "billing dispute": 4
   },
   "by_cause": {
-   "host restarted": 3
+   "host restarted": 3,
+   "session dropped": 6
   },
   "quiet_tickets": [
    "ORD-23",
+   "ADD-24",
+   "ADD-67",
+   "CAN-27",
+   "CAN-45",
+   "BIL-03",
+   "BIL-06",
    "BIL-09",
    "BIL-43"
   ],
   "handed_over_would_finish": 7
+ },
+ "sweep": {
+  "tickets": 400,
+  "finished": 306,
+  "handed_over": 41,
+  "told_stopped": 53,
+  "quiet": 0,
+  "quiet_share": 0.0,
+  "reasons": {
+   "said done, not done": 0,
+   "said handed over, nobody has it": 0,
+   "hit the limit": 0,
+   "ended with no outcome": 0,
+   "failed, customer not told": 0
+  },
+  "by_kind": {
+   "order status": 0,
+   "address change": 0,
+   "refund": 0,
+   "cancel order": 0,
+   "billing dispute": 0
+  },
+  "by_cause": {},
+  "quiet_tickets": [],
+  "swept": 9
+ },
+ "seeds_100": {
+  "shipped": {
+   "median": 52.5,
+   "min": 37,
+   "max": 71
+  },
+  "close": {
+   "median": 9.0,
+   "min": 3,
+   "max": 17
+  },
+  "budget": {
+   "median": 4.0,
+   "min": 0,
+   "max": 9
+  },
+  "sweep": {
+   "median": 0.0,
+   "min": 0,
+   "max": 0
+  }
  }
 }

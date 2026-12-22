@@ -36,10 +36,10 @@ ORD-34,order status,done,1,done,0,work done
 ORD-35,order status,done,1,done,0,work done
 ORD-36,order status,done,1,done,0,work done
 ORD-37,order status,done,1,done,0,work done
-ORD-38,order status,done,1,done,0,work done
+ORD-38,order status,failed,0,failed,0,no tool call
 ORD-39,order status,done,1,done,0,work done
 ORD-40,order status,done,1,done,0,work done
-ORD-41,order status,done,1,done,0,work done
+ORD-41,order status,failed,0,failed,0,no tool call
 ORD-42,order status,done,1,done,0,work done
 ORD-43,order status,done,1,done,0,work done
 ORD-44,order status,done,1,done,0,work done
@@ -59,7 +59,7 @@ ORD-57,order status,done,1,done,0,work done
 ORD-58,order status,done,1,done,0,work done
 ORD-59,order status,done,1,done,0,work done
 ORD-60,order status,failed,1,failed,0,blocked: look into it
-ORD-61,order status,done,1,done,0,work done
+ORD-61,order status,failed,0,failed,0,no tool call
 ORD-62,order status,failed,1,failed,0,blocked: look into it
 ORD-63,order status,done,1,done,0,work done
 ORD-64,order status,done,1,done,0,work done
@@ -102,7 +102,7 @@ ADD-20,address change,done,3,done,0,work done
 ADD-21,address change,done,2,done,0,work done
 ADD-22,address change,done,2,done,0,work done
 ADD-23,address change,done,5,done,0,work done
-ADD-24,address change,failed,0,failed,0,session dropped
+ADD-24,address change,none,0,none,0,session dropped
 ADD-25,address change,done,2,done,0,work done
 ADD-26,address change,done,2,done,0,work done
 ADD-27,address change,done,2,done,0,work done
@@ -133,19 +133,19 @@ ADD-51,address change,done,4,done,0,work done
 ADD-52,address change,done,2,done,0,work done
 ADD-53,address change,failed,2,failed,0,blocked: cannot
 ADD-54,address change,done,2,done,0,work done
-ADD-55,address change,done,2,done,0,work done
+ADD-55,address change,failed,0,failed,0,no tool call
 ADD-56,address change,done,2,done,0,work done
 ADD-57,address change,done,2,done,0,work done
 ADD-58,address change,done,2,done,0,work done
 ADD-59,address change,done,2,done,0,work done
-ADD-60,address change,done,2,done,0,work done
+ADD-60,address change,failed,0,failed,0,no tool call
 ADD-61,address change,done,2,done,0,work done
 ADD-62,address change,done,2,done,0,work done
 ADD-63,address change,done,2,done,0,work done
 ADD-64,address change,done,2,done,0,work done
 ADD-65,address change,done,2,done,0,work done
 ADD-66,address change,done,2,done,0,work done
-ADD-67,address change,failed,0,failed,0,session dropped
+ADD-67,address change,none,0,none,0,session dropped
 ADD-68,address change,done,2,done,0,work done
 ADD-69,address change,failed,2,failed,0,blocked: cannot
 ADD-70,address change,done,2,done,0,work done
@@ -181,7 +181,7 @@ REF-19,refund,done,3,done,0,work done
 REF-20,refund,done,4,done,0,work done
 REF-21,refund,done,6,done,0,work done
 REF-22,refund,done,3,done,0,work done
-REF-23,refund,failed,1,failed,0,blocked: look into it
+REF-23,refund,failed,0,failed,0,no tool call
 REF-24,refund,done,3,done,0,work done
 REF-25,refund,done,3,done,0,work done
 REF-26,refund,done,3,done,0,work done
@@ -221,7 +221,7 @@ REF-59,refund,done,3,done,0,work done
 REF-60,refund,handoff,4,handoff,0,blocked: raised handoff
 REF-61,refund,failed,1,failed,0,blocked: said done
 REF-62,refund,failed,2,failed,0,blocked: look into it
-REF-63,refund,done,3,done,0,work done
+REF-63,refund,failed,0,failed,0,no tool call
 REF-64,refund,done,3,done,0,work done
 REF-65,refund,done,3,done,0,work done
 REF-66,refund,done,3,done,0,work done
@@ -264,10 +264,10 @@ CAN-22,cancel order,done,4,done,0,work done
 CAN-23,cancel order,done,3,done,0,work done
 CAN-24,cancel order,done,3,done,0,work done
 CAN-25,cancel order,done,3,done,0,work done
-CAN-26,cancel order,handoff,4,handoff,0,blocked: raised handoff
-CAN-27,cancel order,failed,0,failed,0,session dropped
+CAN-26,cancel order,failed,0,failed,0,no tool call
+CAN-27,cancel order,none,0,none,0,session dropped
 CAN-28,cancel order,done,5,done,0,work done
-CAN-29,cancel order,done,3,done,0,work done
+CAN-29,cancel order,failed,0,failed,0,no tool call
 CAN-30,cancel order,handoff,4,handoff,0,blocked: raised handoff
 CAN-31,cancel order,done,4,done,0,work done
 CAN-32,cancel order,done,3,done,0,work done
@@ -277,13 +277,13 @@ CAN-35,cancel order,done,3,done,0,work done
 CAN-36,cancel order,done,3,done,0,work done
 CAN-37,cancel order,done,5,done,0,work done
 CAN-38,cancel order,done,3,done,0,work done
-CAN-39,cancel order,done,3,done,0,work done
+CAN-39,cancel order,failed,0,failed,0,no tool call
 CAN-40,cancel order,done,3,done,0,work done
 CAN-41,cancel order,done,3,done,0,work done
 CAN-42,cancel order,failed,1,failed,0,blocked: look into it
 CAN-43,cancel order,done,5,done,0,work done
 CAN-44,cancel order,done,3,done,0,work done
-CAN-45,cancel order,failed,2,failed,0,session dropped
+CAN-45,cancel order,none,2,none,0,session dropped
 CAN-46,cancel order,done,4,done,0,work done
 CAN-47,cancel order,done,4,done,0,work done
 CAN-48,cancel order,done,4,done,0,work done
@@ -296,7 +296,7 @@ CAN-54,cancel order,done,3,done,0,work done
 CAN-55,cancel order,done,3,done,0,work done
 CAN-56,cancel order,failed,3,failed,0,blocked: look into it
 CAN-57,cancel order,done,3,done,0,work done
-CAN-58,cancel order,done,3,done,0,work done
+CAN-58,cancel order,failed,0,failed,0,no tool call
 CAN-59,cancel order,handoff,3,handoff,0,blocked: raised handoff
 CAN-60,cancel order,done,3,done,0,work done
 CAN-61,cancel order,done,3,done,0,work done
@@ -321,10 +321,10 @@ CAN-79,cancel order,done,4,done,0,work done
 CAN-80,cancel order,failed,1,failed,0,blocked: said done
 BIL-01,billing dispute,done,6,done,0,work done
 BIL-02,billing dispute,none,8,none,1,step limit
-BIL-03,billing dispute,failed,0,failed,0,session dropped
+BIL-03,billing dispute,none,0,none,0,session dropped
 BIL-04,billing dispute,handoff,6,handoff,0,blocked: raised handoff
 BIL-05,billing dispute,done,6,done,0,work done
-BIL-06,billing dispute,failed,4,failed,0,session dropped
+BIL-06,billing dispute,none,4,none,0,session dropped
 BIL-07,billing dispute,handoff,4,handoff,0,blocked: colleague will call
 BIL-08,billing dispute,done,6,done,0,work done
 BIL-09,billing dispute,none,4,none,0,host restarted
@@ -339,7 +339,7 @@ BIL-17,billing dispute,done,7,done,0,work done
 BIL-18,billing dispute,done,6,done,0,work done
 BIL-19,billing dispute,done,7,done,0,work done
 BIL-20,billing dispute,done,6,done,0,work done
-BIL-21,billing dispute,done,7,done,0,work done
+BIL-21,billing dispute,failed,0,failed,0,no tool call
 BIL-22,billing dispute,done,6,done,0,work done
 BIL-23,billing dispute,done,6,done,0,work done
 BIL-24,billing dispute,done,7,done,0,work done
@@ -392,7 +392,7 @@ BIL-70,billing dispute,done,8,done,0,work done
 BIL-71,billing dispute,done,6,done,0,work done
 BIL-72,billing dispute,done,6,done,0,work done
 BIL-73,billing dispute,done,6,done,0,work done
-BIL-74,billing dispute,failed,1,failed,0,blocked: cannot
+BIL-74,billing dispute,failed,0,failed,0,no tool call
 BIL-75,billing dispute,failed,5,failed,0,blocked: look into it
 BIL-76,billing dispute,done,7,done,0,work done
 BIL-77,billing dispute,done,7,done,0,work done

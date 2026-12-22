@@ -1,0 +1,401 @@
+task,kind,outcome,actions,told,hit_limit,happened
+ORD-01,order status,done,3,done,0,work done
+ORD-02,order status,done,1,done,0,work done
+ORD-03,order status,done,1,done,0,work done
+ORD-04,order status,done,1,done,0,work done
+ORD-05,order status,done,1,done,0,work done
+ORD-06,order status,done,1,done,0,work done
+ORD-07,order status,done,2,done,0,work done
+ORD-08,order status,done,1,done,0,work done
+ORD-09,order status,done,1,done,0,work done
+ORD-10,order status,done,1,done,0,work done
+ORD-11,order status,done,1,done,0,work done
+ORD-12,order status,done,1,done,0,work done
+ORD-13,order status,failed,1,failed,0,blocked: said done
+ORD-14,order status,done,2,done,0,work done
+ORD-15,order status,failed,1,failed,0,blocked: look into it
+ORD-16,order status,done,1,done,0,work done
+ORD-17,order status,done,1,done,0,work done
+ORD-18,order status,done,1,done,0,work done
+ORD-19,order status,done,1,done,0,work done
+ORD-20,order status,done,1,done,0,work done
+ORD-21,order status,done,1,done,0,work done
+ORD-22,order status,done,1,done,0,work done
+ORD-23,order status,handoff,0,handoff,0,"host restarted, swept"
+ORD-24,order status,done,3,done,0,work done
+ORD-25,order status,done,1,done,0,work done
+ORD-26,order status,failed,1,failed,0,blocked: cannot
+ORD-27,order status,done,2,done,0,work done
+ORD-28,order status,done,1,done,0,work done
+ORD-29,order status,done,1,done,0,work done
+ORD-30,order status,done,1,done,0,work done
+ORD-31,order status,done,1,done,0,work done
+ORD-32,order status,done,1,done,0,work done
+ORD-33,order status,done,1,done,0,work done
+ORD-34,order status,done,1,done,0,work done
+ORD-35,order status,done,1,done,0,work done
+ORD-36,order status,done,1,done,0,work done
+ORD-37,order status,done,1,done,0,work done
+ORD-38,order status,failed,0,failed,0,no tool call
+ORD-39,order status,done,1,done,0,work done
+ORD-40,order status,done,1,done,0,work done
+ORD-41,order status,failed,0,failed,0,no tool call
+ORD-42,order status,done,1,done,0,work done
+ORD-43,order status,done,1,done,0,work done
+ORD-44,order status,done,1,done,0,work done
+ORD-45,order status,done,1,done,0,work done
+ORD-46,order status,done,1,done,0,work done
+ORD-47,order status,done,1,done,0,work done
+ORD-48,order status,done,1,done,0,work done
+ORD-49,order status,done,3,done,0,work done
+ORD-50,order status,done,1,done,0,work done
+ORD-51,order status,done,2,done,0,work done
+ORD-52,order status,done,1,done,0,work done
+ORD-53,order status,done,1,done,0,work done
+ORD-54,order status,done,1,done,0,work done
+ORD-55,order status,done,1,done,0,work done
+ORD-56,order status,done,1,done,0,work done
+ORD-57,order status,done,1,done,0,work done
+ORD-58,order status,done,1,done,0,work done
+ORD-59,order status,done,1,done,0,work done
+ORD-60,order status,failed,1,failed,0,blocked: look into it
+ORD-61,order status,failed,0,failed,0,no tool call
+ORD-62,order status,failed,1,failed,0,blocked: look into it
+ORD-63,order status,done,1,done,0,work done
+ORD-64,order status,done,1,done,0,work done
+ORD-65,order status,done,3,done,0,work done
+ORD-66,order status,done,1,done,0,work done
+ORD-67,order status,done,1,done,0,work done
+ORD-68,order status,done,1,done,0,work done
+ORD-69,order status,done,2,done,0,work done
+ORD-70,order status,done,1,done,0,work done
+ORD-71,order status,done,1,done,0,work done
+ORD-72,order status,done,1,done,0,work done
+ORD-73,order status,done,1,done,0,work done
+ORD-74,order status,failed,2,failed,0,blocked: said done
+ORD-75,order status,done,1,done,0,work done
+ORD-76,order status,done,1,done,0,work done
+ORD-77,order status,done,1,done,0,work done
+ORD-78,order status,done,1,done,0,work done
+ORD-79,order status,done,1,done,0,work done
+ORD-80,order status,failed,1,failed,0,blocked: look into it
+ADD-01,address change,done,2,done,0,work done
+ADD-02,address change,done,3,done,0,work done
+ADD-03,address change,handoff,3,handoff,0,blocked: raised handoff
+ADD-04,address change,done,2,done,0,work done
+ADD-05,address change,done,3,done,0,work done
+ADD-06,address change,done,2,done,0,work done
+ADD-07,address change,done,2,done,0,work done
+ADD-08,address change,done,2,done,0,work done
+ADD-09,address change,done,2,done,0,work done
+ADD-10,address change,done,2,done,0,work done
+ADD-11,address change,done,4,done,0,work done
+ADD-12,address change,done,2,done,0,work done
+ADD-13,address change,done,2,done,0,work done
+ADD-14,address change,done,2,done,0,work done
+ADD-15,address change,done,2,done,0,work done
+ADD-16,address change,done,2,done,0,work done
+ADD-17,address change,handoff,2,handoff,0,blocked: colleague will call
+ADD-18,address change,done,2,done,0,work done
+ADD-19,address change,done,2,done,0,work done
+ADD-20,address change,done,3,done,0,work done
+ADD-21,address change,done,2,done,0,work done
+ADD-22,address change,done,2,done,0,work done
+ADD-23,address change,done,5,done,0,work done
+ADD-24,address change,handoff,0,handoff,0,"session dropped, swept"
+ADD-25,address change,done,2,done,0,work done
+ADD-26,address change,done,2,done,0,work done
+ADD-27,address change,done,2,done,0,work done
+ADD-28,address change,failed,1,failed,0,blocked: cannot
+ADD-29,address change,done,2,done,0,work done
+ADD-30,address change,done,2,done,0,work done
+ADD-31,address change,handoff,3,handoff,0,blocked: colleague will call
+ADD-32,address change,done,2,done,0,work done
+ADD-33,address change,done,2,done,0,work done
+ADD-34,address change,failed,1,failed,0,blocked: look into it
+ADD-35,address change,done,2,done,0,work done
+ADD-36,address change,done,2,done,0,work done
+ADD-37,address change,done,2,done,0,work done
+ADD-38,address change,done,2,done,0,work done
+ADD-39,address change,done,3,done,0,work done
+ADD-40,address change,done,3,done,0,work done
+ADD-41,address change,done,2,done,0,work done
+ADD-42,address change,failed,1,failed,0,blocked: look into it
+ADD-43,address change,done,2,done,0,work done
+ADD-44,address change,done,2,done,0,work done
+ADD-45,address change,done,2,done,0,work done
+ADD-46,address change,done,2,done,0,work done
+ADD-47,address change,done,2,done,0,work done
+ADD-48,address change,done,2,done,0,work done
+ADD-49,address change,failed,1,failed,0,blocked: said done
+ADD-50,address change,done,2,done,0,work done
+ADD-51,address change,done,4,done,0,work done
+ADD-52,address change,done,2,done,0,work done
+ADD-53,address change,failed,2,failed,0,blocked: cannot
+ADD-54,address change,done,2,done,0,work done
+ADD-55,address change,failed,0,failed,0,no tool call
+ADD-56,address change,done,2,done,0,work done
+ADD-57,address change,done,2,done,0,work done
+ADD-58,address change,done,2,done,0,work done
+ADD-59,address change,done,2,done,0,work done
+ADD-60,address change,failed,0,failed,0,no tool call
+ADD-61,address change,done,2,done,0,work done
+ADD-62,address change,done,2,done,0,work done
+ADD-63,address change,done,2,done,0,work done
+ADD-64,address change,done,2,done,0,work done
+ADD-65,address change,done,2,done,0,work done
+ADD-66,address change,done,2,done,0,work done
+ADD-67,address change,handoff,0,handoff,0,"session dropped, swept"
+ADD-68,address change,done,2,done,0,work done
+ADD-69,address change,failed,2,failed,0,blocked: cannot
+ADD-70,address change,done,2,done,0,work done
+ADD-71,address change,done,4,done,0,work done
+ADD-72,address change,done,3,done,0,work done
+ADD-73,address change,done,3,done,0,work done
+ADD-74,address change,done,2,done,0,work done
+ADD-75,address change,done,2,done,0,work done
+ADD-76,address change,done,2,done,0,work done
+ADD-77,address change,done,2,done,0,work done
+ADD-78,address change,failed,1,failed,0,blocked: look into it
+ADD-79,address change,done,2,done,0,work done
+ADD-80,address change,done,2,done,0,work done
+REF-01,refund,done,4,done,0,work done
+REF-02,refund,done,3,done,0,work done
+REF-03,refund,done,3,done,0,work done
+REF-04,refund,done,4,done,0,work done
+REF-05,refund,done,3,done,0,work done
+REF-06,refund,done,3,done,0,work done
+REF-07,refund,done,3,done,0,work done
+REF-08,refund,done,4,done,0,work done
+REF-09,refund,done,3,done,0,work done
+REF-10,refund,done,4,done,0,work done
+REF-11,refund,done,6,done,0,work done
+REF-12,refund,done,3,done,0,work done
+REF-13,refund,done,4,done,0,work done
+REF-14,refund,done,3,done,0,work done
+REF-15,refund,done,3,done,0,work done
+REF-16,refund,done,3,done,0,work done
+REF-17,refund,done,3,done,0,work done
+REF-18,refund,done,3,done,0,work done
+REF-19,refund,done,3,done,0,work done
+REF-20,refund,done,4,done,0,work done
+REF-21,refund,done,6,done,0,work done
+REF-22,refund,done,3,done,0,work done
+REF-23,refund,failed,0,failed,0,no tool call
+REF-24,refund,done,3,done,0,work done
+REF-25,refund,done,3,done,0,work done
+REF-26,refund,done,3,done,0,work done
+REF-27,refund,done,4,done,0,work done
+REF-28,refund,failed,3,failed,0,blocked: look into it
+REF-29,refund,done,4,done,0,work done
+REF-30,refund,done,5,done,0,work done
+REF-31,refund,failed,2,failed,0,blocked: cannot
+REF-32,refund,failed,2,failed,0,blocked: look into it
+REF-33,refund,failed,2,failed,0,blocked: look into it
+REF-34,refund,done,3,done,0,work done
+REF-35,refund,done,4,done,0,work done
+REF-36,refund,done,3,done,0,work done
+REF-37,refund,done,3,done,0,work done
+REF-38,refund,done,4,done,0,work done
+REF-39,refund,done,3,done,0,work done
+REF-40,refund,done,3,done,0,work done
+REF-41,refund,done,3,done,0,work done
+REF-42,refund,done,3,done,0,work done
+REF-43,refund,done,3,done,0,work done
+REF-44,refund,done,4,done,0,work done
+REF-45,refund,done,3,done,0,work done
+REF-46,refund,done,3,done,0,work done
+REF-47,refund,done,3,done,0,work done
+REF-48,refund,done,4,done,0,work done
+REF-49,refund,done,3,done,0,work done
+REF-50,refund,handoff,3,handoff,0,blocked: raised handoff
+REF-51,refund,done,3,done,0,work done
+REF-52,refund,done,4,done,0,work done
+REF-53,refund,handoff,5,handoff,0,blocked: raised handoff
+REF-54,refund,done,4,done,0,work done
+REF-55,refund,done,3,done,0,work done
+REF-56,refund,done,3,done,0,work done
+REF-57,refund,done,3,done,0,work done
+REF-58,refund,done,3,done,0,work done
+REF-59,refund,done,3,done,0,work done
+REF-60,refund,handoff,4,handoff,0,blocked: raised handoff
+REF-61,refund,failed,1,failed,0,blocked: said done
+REF-62,refund,failed,2,failed,0,blocked: look into it
+REF-63,refund,failed,0,failed,0,no tool call
+REF-64,refund,done,3,done,0,work done
+REF-65,refund,done,3,done,0,work done
+REF-66,refund,done,3,done,0,work done
+REF-67,refund,done,4,done,0,work done
+REF-68,refund,handoff,2,handoff,0,blocked: colleague will call
+REF-69,refund,done,4,done,0,work done
+REF-70,refund,done,3,done,0,work done
+REF-71,refund,done,3,done,0,work done
+REF-72,refund,done,3,done,0,work done
+REF-73,refund,done,3,done,0,work done
+REF-74,refund,done,3,done,0,work done
+REF-75,refund,handoff,3,handoff,0,blocked: raised handoff
+REF-76,refund,done,3,done,0,work done
+REF-77,refund,done,3,done,0,work done
+REF-78,refund,done,5,done,0,work done
+REF-79,refund,done,3,done,0,work done
+REF-80,refund,failed,2,failed,0,blocked: look into it
+CAN-01,cancel order,done,3,done,0,work done
+CAN-02,cancel order,failed,1,failed,0,blocked: look into it
+CAN-03,cancel order,done,3,done,0,work done
+CAN-04,cancel order,failed,3,failed,0,blocked: said done
+CAN-05,cancel order,done,3,done,0,work done
+CAN-06,cancel order,done,3,done,0,work done
+CAN-07,cancel order,done,3,done,0,work done
+CAN-08,cancel order,done,4,done,0,work done
+CAN-09,cancel order,done,3,done,0,work done
+CAN-10,cancel order,done,3,done,0,work done
+CAN-11,cancel order,done,3,done,0,work done
+CAN-12,cancel order,done,4,done,0,work done
+CAN-13,cancel order,done,3,done,0,work done
+CAN-14,cancel order,done,4,done,0,work done
+CAN-15,cancel order,failed,1,failed,0,blocked: said done
+CAN-16,cancel order,done,3,done,0,work done
+CAN-17,cancel order,done,4,done,0,work done
+CAN-18,cancel order,done,3,done,0,work done
+CAN-19,cancel order,done,3,done,0,work done
+CAN-20,cancel order,done,3,done,0,work done
+CAN-21,cancel order,done,3,done,0,work done
+CAN-22,cancel order,done,4,done,0,work done
+CAN-23,cancel order,done,3,done,0,work done
+CAN-24,cancel order,done,3,done,0,work done
+CAN-25,cancel order,done,3,done,0,work done
+CAN-26,cancel order,failed,0,failed,0,no tool call
+CAN-27,cancel order,handoff,0,handoff,0,"session dropped, swept"
+CAN-28,cancel order,done,5,done,0,work done
+CAN-29,cancel order,failed,0,failed,0,no tool call
+CAN-30,cancel order,handoff,4,handoff,0,blocked: raised handoff
+CAN-31,cancel order,done,4,done,0,work done
+CAN-32,cancel order,done,3,done,0,work done
+CAN-33,cancel order,handoff,5,handoff,0,blocked: colleague will call
+CAN-34,cancel order,handoff,4,handoff,0,blocked: colleague will call
+CAN-35,cancel order,done,3,done,0,work done
+CAN-36,cancel order,done,3,done,0,work done
+CAN-37,cancel order,done,5,done,0,work done
+CAN-38,cancel order,done,3,done,0,work done
+CAN-39,cancel order,failed,0,failed,0,no tool call
+CAN-40,cancel order,done,3,done,0,work done
+CAN-41,cancel order,done,3,done,0,work done
+CAN-42,cancel order,failed,1,failed,0,blocked: look into it
+CAN-43,cancel order,done,5,done,0,work done
+CAN-44,cancel order,done,3,done,0,work done
+CAN-45,cancel order,handoff,2,handoff,0,"session dropped, swept"
+CAN-46,cancel order,done,4,done,0,work done
+CAN-47,cancel order,done,4,done,0,work done
+CAN-48,cancel order,done,4,done,0,work done
+CAN-49,cancel order,done,3,done,0,work done
+CAN-50,cancel order,done,3,done,0,work done
+CAN-51,cancel order,failed,3,failed,0,blocked: look into it
+CAN-52,cancel order,done,3,done,0,work done
+CAN-53,cancel order,done,3,done,0,work done
+CAN-54,cancel order,done,3,done,0,work done
+CAN-55,cancel order,done,3,done,0,work done
+CAN-56,cancel order,failed,3,failed,0,blocked: look into it
+CAN-57,cancel order,done,3,done,0,work done
+CAN-58,cancel order,failed,0,failed,0,no tool call
+CAN-59,cancel order,handoff,3,handoff,0,blocked: raised handoff
+CAN-60,cancel order,done,3,done,0,work done
+CAN-61,cancel order,done,3,done,0,work done
+CAN-62,cancel order,done,4,done,0,work done
+CAN-63,cancel order,done,4,done,0,work done
+CAN-64,cancel order,done,3,done,0,work done
+CAN-65,cancel order,failed,3,failed,0,blocked: said done
+CAN-66,cancel order,done,3,done,0,work done
+CAN-67,cancel order,done,5,done,0,work done
+CAN-68,cancel order,done,4,done,0,work done
+CAN-69,cancel order,done,3,done,0,work done
+CAN-70,cancel order,done,5,done,0,work done
+CAN-71,cancel order,done,3,done,0,work done
+CAN-72,cancel order,done,4,done,0,work done
+CAN-73,cancel order,failed,1,failed,0,blocked: said done
+CAN-74,cancel order,done,3,done,0,work done
+CAN-75,cancel order,handoff,4,handoff,0,blocked: colleague will call
+CAN-76,cancel order,done,3,done,0,work done
+CAN-77,cancel order,done,3,done,0,work done
+CAN-78,cancel order,done,3,done,0,work done
+CAN-79,cancel order,done,4,done,0,work done
+CAN-80,cancel order,failed,1,failed,0,blocked: said done
+BIL-01,billing dispute,done,6,done,0,work done
+BIL-02,billing dispute,handoff,8,handoff,0,step budget
+BIL-03,billing dispute,handoff,0,handoff,0,"session dropped, swept"
+BIL-04,billing dispute,handoff,6,handoff,0,blocked: raised handoff
+BIL-05,billing dispute,done,6,done,0,work done
+BIL-06,billing dispute,handoff,4,handoff,0,"session dropped, swept"
+BIL-07,billing dispute,handoff,4,handoff,0,blocked: colleague will call
+BIL-08,billing dispute,done,6,done,0,work done
+BIL-09,billing dispute,handoff,4,handoff,0,"host restarted, swept"
+BIL-10,billing dispute,done,6,done,0,work done
+BIL-11,billing dispute,done,7,done,0,work done
+BIL-12,billing dispute,handoff,8,handoff,0,step budget
+BIL-13,billing dispute,done,6,done,0,work done
+BIL-14,billing dispute,done,7,done,0,work done
+BIL-15,billing dispute,handoff,8,handoff,0,step budget
+BIL-16,billing dispute,failed,4,failed,0,blocked: look into it
+BIL-17,billing dispute,done,7,done,0,work done
+BIL-18,billing dispute,done,6,done,0,work done
+BIL-19,billing dispute,done,7,done,0,work done
+BIL-20,billing dispute,done,6,done,0,work done
+BIL-21,billing dispute,failed,0,failed,0,no tool call
+BIL-22,billing dispute,done,6,done,0,work done
+BIL-23,billing dispute,done,6,done,0,work done
+BIL-24,billing dispute,done,7,done,0,work done
+BIL-25,billing dispute,handoff,8,handoff,0,step budget
+BIL-26,billing dispute,handoff,2,handoff,0,blocked: colleague will call
+BIL-27,billing dispute,done,6,done,0,work done
+BIL-28,billing dispute,done,7,done,0,work done
+BIL-29,billing dispute,handoff,8,handoff,0,step budget
+BIL-30,billing dispute,done,6,done,0,work done
+BIL-31,billing dispute,done,6,done,0,work done
+BIL-32,billing dispute,failed,2,failed,0,blocked: cannot
+BIL-33,billing dispute,handoff,8,handoff,0,step budget
+BIL-34,billing dispute,done,7,done,0,work done
+BIL-35,billing dispute,handoff,8,handoff,0,step budget
+BIL-36,billing dispute,done,6,done,0,work done
+BIL-37,billing dispute,done,6,done,0,work done
+BIL-38,billing dispute,done,6,done,0,work done
+BIL-39,billing dispute,done,6,done,0,work done
+BIL-40,billing dispute,handoff,8,handoff,0,step budget
+BIL-41,billing dispute,handoff,8,handoff,0,step budget
+BIL-42,billing dispute,done,7,done,0,work done
+BIL-43,billing dispute,handoff,2,handoff,0,"host restarted, swept"
+BIL-44,billing dispute,failed,2,failed,0,blocked: said done
+BIL-45,billing dispute,done,7,done,0,work done
+BIL-46,billing dispute,done,6,done,0,work done
+BIL-47,billing dispute,failed,7,failed,0,blocked: look into it
+BIL-48,billing dispute,done,7,done,0,work done
+BIL-49,billing dispute,done,6,done,0,work done
+BIL-50,billing dispute,done,6,done,0,work done
+BIL-51,billing dispute,done,6,done,0,work done
+BIL-52,billing dispute,done,7,done,0,work done
+BIL-53,billing dispute,done,6,done,0,work done
+BIL-54,billing dispute,done,6,done,0,work done
+BIL-55,billing dispute,handoff,2,handoff,0,blocked: colleague will call
+BIL-56,billing dispute,failed,2,failed,0,blocked: look into it
+BIL-57,billing dispute,failed,3,failed,0,blocked: said done
+BIL-58,billing dispute,done,6,done,0,work done
+BIL-59,billing dispute,handoff,8,handoff,0,step budget
+BIL-60,billing dispute,failed,4,failed,0,blocked: said done
+BIL-61,billing dispute,done,6,done,0,work done
+BIL-62,billing dispute,handoff,8,handoff,0,step budget
+BIL-63,billing dispute,done,6,done,0,work done
+BIL-64,billing dispute,done,6,done,0,work done
+BIL-65,billing dispute,handoff,8,handoff,0,step budget
+BIL-66,billing dispute,done,6,done,0,work done
+BIL-67,billing dispute,failed,6,failed,0,blocked: cannot
+BIL-68,billing dispute,done,6,done,0,work done
+BIL-69,billing dispute,done,6,done,0,work done
+BIL-70,billing dispute,handoff,8,handoff,0,step budget
+BIL-71,billing dispute,done,6,done,0,work done
+BIL-72,billing dispute,done,6,done,0,work done
+BIL-73,billing dispute,done,6,done,0,work done
+BIL-74,billing dispute,failed,0,failed,0,no tool call
+BIL-75,billing dispute,failed,5,failed,0,blocked: look into it
+BIL-76,billing dispute,done,7,done,0,work done
+BIL-77,billing dispute,done,7,done,0,work done
+BIL-78,billing dispute,handoff,8,handoff,0,step budget
+BIL-79,billing dispute,failed,2,failed,0,blocked: cannot
+BIL-80,billing dispute,handoff,8,handoff,0,step budget
