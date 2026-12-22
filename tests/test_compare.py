@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import check  # noqa: E402
+from trustlayer_evals import policy  # noqa: E402
 from trustlayer_evals.checks.compare import change_interval, compare_numbers  # noqa: E402
 
 S = ROOT / "samples"
@@ -127,6 +128,28 @@ class Compare(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual((r["check"], r["k"], r["seed"], r["worse"], r["ok"]), ("compare", 3, 17, 1, True))
         self.assertEqual(list(r), sorted(r))
+
+    def test_policy_sets_k_seed_top_and_strict(self):
+        self.assertIn("compare", policy.checks())
+        old = self.csv("old.csv", {"A": "111", "B": "000", "C": "110"})
+        new = self.csv("new.csv", {"A": "110", "B": "111", "C": "110"})
+        p = Path(self.dir.name) / "trustlayer.json"
+        bars = {"k": 2, "seed": 3, "top": 1, "strict": True}
+        items = [{"item": "no reliable task slips", "run": ["compare", old, new]}]
+        p.write_text(json.dumps({"version": 1, "bars": {"compare": bars}, "items": items}), encoding="utf-8")
+        self.assertEqual(policy.bars_for(policy.load(str(p)), "compare"), bars)
+        self.assertEqual(run("compare", old, new, "--policy", str(p), "--gate"),
+                         run("compare", old, new, "--k", "2", "--seed", "3", "--top", "1", "--strict", "--gate"))
+        self.assertEqual(run("compare", old, new, "--policy", str(p), "--gate")[0], 1)
+        code, out, _ = run("gate", str(p))
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL         no reliable task slips", out)
+        p.write_text(json.dumps({"version": 1, "bars": {"compare": {"seed": 3}}, "items": items}), encoding="utf-8")
+        self.assertEqual(run("gate", str(p))[0], 0)
+        p.write_text(json.dumps({"version": 1, "bars": {"compare": {"bar": 0.5}}}), encoding="utf-8")
+        code, _, err = run("compare", old, new, "--policy", str(p))
+        self.assertEqual(code, 2)
+        self.assertIn("bars.compare.bar is not a flag of compare", err)
 
     def test_reads_json_lines(self):
         path = Path(self.dir.name) / "new.jsonl"

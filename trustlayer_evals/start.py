@@ -18,6 +18,7 @@ QUESTIONS = (
     ("team", "Every agent passed. Was the customer right?"),
     ("drift", "Did one topic get worse while the average held?"),
     ("calibrate", "When it says it is sure, is it right?"),
+    ("cost", "What does one reliably solved task cost, and which tasks eat the spend?"),
     ("gate", "Can we ship? Runs every check on your list."),
 )
 
@@ -104,6 +105,17 @@ EXAMPLES = {
                   [("confidence", "how sure the agent said it was, from 0 to 100"),
                    ("passed", "1 if it was right")],
                   "A group of answers needs 30 or more before it is judged.", "trustlayer-evals calibrate calibrate.csv"),
+    "cost": ("cost.csv",
+             "task,group,run,passed,cost\nrefund-01,1 tool,1,1,1.20\nrefund-01,1 tool,2,1,1.10\nrefund-01,1 tool,3,1,1.30\n"
+             "refund-02,3 tools,1,1,3.40\nrefund-02,3 tools,2,0,5.90\nrefund-02,3 tools,3,1,3.60\n"
+             "refund-03,3 tools,1,0,6.10\nrefund-03,3 tools,2,1,3.50\nrefund-03,3 tools,3,0,5.80\n",
+             [("task", "the name of the task. The same task has one row for every run"),
+              ("group", "optional. A label to split the results by, for example how many tools the task needs"),
+              ("run", "which run the row is. The check ignores it; it helps you read the file"),
+              ("passed", "1 if that run worked, 0 if it did not"),
+              ("cost", "what that run cost, retries included, as a plain number in one unit, for example rupees")],
+             "These rows are made up. Every task needs at least 3 runs, or set a smaller --k. "
+             "Add --bar for a verdict.", "trustlayer-evals cost cost.csv"),
     "gate": ("release.json",
              '[\n  {"item": "passes every time",         "run": ["passk", "passk.csv", "--k", "3"]},\n'
              '  {"item": "judge agrees with a human", "run": ["judge", "judge.csv"]}\n]\n',
@@ -111,6 +123,17 @@ EXAMPLES = {
               ("run", "the check and its file, as you would type them after trustlayer-evals")],
              "It runs passk.csv and judge.csv: make them with trustlayer-evals init passk and init judge.",
              "trustlayer-evals gate release.json"),
+    "policy": ("trustlayer.json",
+               '{\n  "version": 1,\n  "bars": {\n    "passk": {"k": 3, "bar": 0.80},\n    "judge": {"bar": 0.70},\n'
+               '    "team": {"bar": 0.90},\n    "calibrate": {"bar": 10}\n  },\n  "items": [\n'
+               '    {"item": "passes every time",         "run": ["passk", "passk.csv"]},\n'
+               '    {"item": "judge agrees with a human", "run": ["judge", "judge.csv"]}\n  ]\n}\n',
+               [("version", "1, the version of the policy format"),
+                ("bars", "for each check, its flags without the dashes and the value to use, for example passk k and bar"),
+                ("items", "the release checklist: each line in your own words, and the check and file to run for it")],
+               "Every check uses these bars with --policy trustlayer.json. A flag you type still wins.\n"
+               "It runs passk.csv and judge.csv: make them with trustlayer-evals init passk and init judge.",
+               "trustlayer-evals gate"),
 }
 
 

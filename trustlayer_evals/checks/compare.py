@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import random
+from math import fsum
 
 from ..common import BadInput, as_bool, numbered, read_rows
 from .passk import pass_hat_k
@@ -36,13 +37,13 @@ def change_interval(diffs: list[float], seed: int, n_boot: int = N_BOOT) -> tupl
     """Paired bootstrap 95% percentile interval for the mean change: resample whole tasks, each with its old and new."""
     rng = random.Random(seed)
     n = len(diffs)
-    means = sorted(sum(diffs[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_boot))
+    means = sorted(fsum(diffs[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_boot))
     return means[int(0.025 * n_boot)], means[int(0.975 * n_boot) - 1]
 
 
 def _side(counts: list[tuple[int, int]], k: int) -> dict:
-    return {"pass@1": sum(c / n for n, c in counts) / len(counts),
-            f"pass^{k}": sum(pass_hat_k(n, c, k) for n, c in counts) / len(counts)}
+    return {"pass@1": fsum(c / n for n, c in counts) / len(counts),
+            f"pass^{k}": fsum(pass_hat_k(n, c, k) for n, c in counts) / len(counts)}
 
 
 def _summary(tasks: list[dict], k: int) -> dict:
