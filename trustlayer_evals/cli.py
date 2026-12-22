@@ -1,4 +1,4 @@
-"""The trustlayer-evals command: one subcommand per check, plus gate, demo and init."""
+"""The trustlayer-evals command: one subcommand per check, plus gate, trend, demo and init."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +14,7 @@ from .checks.passk import cmd_passk
 from .checks.team import cmd_team
 from .common import BadInput, MissingColumns
 from .gate import cmd_gate
+from .history import cmd_trend, save_history
 from .report import run_with_json, run_with_report
 from .start import EXAMPLES, cmd_demo, cmd_init, welcome
 from .trace import cmd_trace
@@ -69,6 +70,16 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--gate", action="store_true", help="exit with code 1 when the bar is missed")
         s.add_argument("--report", metavar="FILE.html", help="also save the result as one HTML page")
         s.add_argument("--json", action="store_true", help="print the numbers as one JSON object instead of text")
+        s.add_argument("--save", action="store_true", help="also add this run to the history (.trustlayer/history.jsonl)")
+        s.add_argument("--history", metavar="FILE", help="the history file --save adds to")
+        s.add_argument("--label", default="", metavar="TEXT", help="a name for this run in the history, such as a release")
+
+    p = sub.add_parser("trend", help="how each check's numbers moved across the runs saved with --save")
+    p.add_argument("--history", metavar="FILE", help="the history file to read (default .trustlayer/history.jsonl)")
+    p.add_argument("--check", dest="only", metavar="NAME", help="only this check")
+    p.add_argument("--last", type=int, metavar="N", help="only the last N runs of each check")
+    p.add_argument("--json", dest="as_json", action="store_true", help="print one JSON object instead of text")
+    p.set_defaults(run=cmd_trend)
 
     p = sub.add_parser("demo", help="the team check on a sample built into the tool. Needs no files")
     p.set_defaults(run=cmd_demo)
@@ -96,10 +107,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.check == "passk" and args.k < 1:
         parser.error("--k must be 1 or more")
+    if args.check == "trend" and args.last is not None and args.last < 1:
+        parser.error("--last must be 1 or more")
     try:
         if getattr(args, "json", False):
-            return run_with_json(args)
-        return run_with_report(args) if getattr(args, "report", None) else args.run(args)
+            code = run_with_json(args)
+        else:
+            code = run_with_report(args) if getattr(args, "report", None) else args.run(args)
+        if getattr(args, "save", False):
+            sys.stdout.flush()
+            save_history(args)
+        return code
     except MissingColumns as err:
         print(f"trustlayer-evals: {err}", file=sys.stderr)
         print(f"trustlayer-evals: to see a file with the right columns, run: trustlayer-evals init {args.check}",

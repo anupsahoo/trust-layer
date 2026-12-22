@@ -1,0 +1,145 @@
+"""--save keeps a history, trend reads it. Every test writes into a temporary folder, never the repo.
+Run from the repo root:  python3 -m unittest discover -s tests
+"""
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from test_check import S, run
+
+from trustlayer_evals import history
+
+CHECKS = [("passk", "runs.csv"), ("judge", "labels_rubric_judge.csv"), ("effects", "effects.csv"),
+          ("team", "team.csv"), ("drift", "scores.csv"), ("calibrate", "answers.csv")]
+
+
+class Save(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = str(Path(self.tmp.name) / "h.jsonl")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def lines(self) -> list[dict]:
+        return [json.loads(x) for x in Path(self.path).read_text(encoding="utf-8").splitlines()]
+
+    def test_output_and_exit_code_unchanged(self):
+        for check, name in CHECKS:
+            for extra in ([], ["--json"], ["--gate"], ["--json", "--gate"]):
+                argv = [check, str(S / name), *extra]
+                plain = run(*argv)
+                saved = run(*argv, "--save", "--history", self.path)
+                self.assertEqual(saved[:2], plain[:2], argv)
+                self.assertEqual(saved[2], plain[2] + f"trustlayer-evals: saved to {self.path}\n", argv)
+        self.assertEqual(len(self.lines()), len(CHECKS) * 4)
+
+    def test_line_holds_the_json_object(self):
+        code, out, _ = run("passk", str(S / "runs.csv"), "--json")
+        run("passk", str(S / "runs.csv"), "--save", "--history", self.path, "--label", "release 25.9")
+        (line,) = self.lines()
+        self.assertEqual(set(line), {"when", "label", "check", "file", "numbers", "ok", "verdict", "version"})
+        self.assertEqual(line["numbers"], json.loads(out))
+        self.assertEqual((line["label"], line["check"], line["file"]), ("release 25.9", "passk", str(S / "runs.csv")))
+        self.assertEqual((line["ok"], line["verdict"]), (False, "DO NOT SHIP"))
+        self.assertEqual(line["version"], history.__version__)
+        self.assertRegex(line["when"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+
+    def test_gate_saves_its_items(self):
+        root = S.parent
+        cwd = os.getcwd()
+        os.chdir(root)  # the list names samples/... relative to the repo
+        try:
+            plain = run("gate", "samples/release.json")
+            saved = run("gate", "samples/release.json", "--save", "--history", self.path)
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(saved[:2], plain[:2])
+        (line,) = self.lines()
+        self.assertEqual((line["check"], line["numbers"]["passed"], line["numbers"]["total"]), ("gate", 1, 5))
+        self.assertEqual(line["verdict"], "STOP THE LAUNCH")
+
+    def test_default_path_in_current_folder(self):
+        cwd = os.getcwd()
+        os.chdir(self.tmp.name)
+        try:
+            code, _, err = run("team", str(S / "team.csv"), "--save")
+            self.assertEqual(code, 0)
+            self.assertIn("saved to .trustlayer", err)
+            self.assertTrue(Path(".trustlayer/history.jsonl").is_file())
+            self.assertEqual(run("trend")[0], 0)
+        finally:
+            os.chdir(cwd)
+
+    def test_unreadable_input_saves_nothing(self):
+        code, _, _ = run("passk", str(S / "no-such-file.csv"), "--save", "--history", self.path)
+        self.assertEqual(code, 2)
+        self.assertFalse(Path(self.path).exists())
+
+
+class Trend(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = str(Path(self.tmp.name) / "deep" / "h.jsonl")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_no_history_exits_2(self):
+        code, out, err = run("trend", "--history", self.path)
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("--save", err)
+
+    def test_runs_over_time(self):
+        run("judge", str(S / "labels_tone_judge.csv"), "--save", "--history", self.path, "--label", "r1")
+        run("judge", str(S / "labels_rubric_judge.csv"), "--save", "--history", self.path, "--label", "r2")
+        run("passk", str(S / "runs.csv"), "--save", "--history", self.path)
+        code, out, _ = run("trend", "--history", self.path)
+        self.assertEqual(code, 0)
+        self.assertIn("judge: kappa over 2 runs", out)
+        self.assertIn("since last: better, 0.00 -> 0.93 (+0.93)", out)
+        self.assertIn("trend: [_#]", out)
+        self.assertIn("passk: pass^k over 1 run", out)
+        self.assertIn("nothing to compare yet", out)
+        out.encode("ascii")  # safe on any console
+
+        code, out, _ = run("trend", "--history", self.path, "--check", "judge", "--last", "1", "--json")
+        result = json.loads(out)
+        self.assertEqual(list(result["checks"]), ["judge"])
+        (only,) = result["checks"]["judge"]["runs"]
+        self.assertEqual(only["label"], "r2")
+        self.assertAlmostEqual(only["value"], 0.92537, places=4)
+        self.assertEqual(run("trend", "--history", self.path, "--check", "team")[0], 2)
+
+    def test_worse_and_lower_is_better(self):
+        rows = [{"check": "drift", "numbers": {"slices": {"a": {"flag": None}}}},
+                {"check": "drift", "numbers": {"slices": {"a": {"flag": {"week": 3}}, "b": {"flag": None}}}}]
+        t = history.trend_numbers([{**history.read_one(r)} for r in rows])["drift"]
+        self.assertEqual((t["direction"], t["change"]), ("worse", 1.0))
+
+    def test_reads_future_lines(self):
+        Path(self.path).parent.mkdir(parents=True)
+        lines = ['{"check": "team", "numbers": {"right_rate": 0.7}, "when": "2026-01-01T00:00:00Z", "new_key": 1}',
+                 "not json", "[1, 2]", '{"no_check": true}',
+                 '{"check": "team", "numbers": {"right_rate": 0.75}, "label": "next", "extra": {"x": 1}}',
+                 '{"check": "brand-new", "numbers": {}}']
+        Path(self.path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        code, out, _ = run("trend", "--history", self.path, "--json")
+        self.assertEqual(code, 0)
+        checks = json.loads(out)["checks"]
+        self.assertEqual(checks["team"]["direction"], "better")
+        self.assertAlmostEqual(checks["team"]["change"], 0.05)
+        self.assertIsNone(checks["brand-new"]["runs"][0]["value"])
+
+    def test_sparkline_is_ascii(self):
+        self.assertEqual(history.sparkline([0.1, 0.5, 0.9]), "_-#")
+        self.assertEqual(history.sparkline([0.5, None, 0.5]), "- -")
+        self.assertEqual(history.sparkline([None]), "")
+
+
+if __name__ == "__main__":
+    unittest.main()
