@@ -1,0 +1,19 @@
+{
+  "_comment": "Hand-made, not a real export. Shape of a page from Phoenix GET /v1/projects/{project}/spans/otlpv1 (schemas OtlpSpansResponseBody, OtlpSpan, OtlpAnyValue) as documented at https://arize.com/docs/phoenix/sdk-api-reference/rest-api/api-reference/spans/search-spans-with-simple-filters-no-dsl, with OpenInference attributes from https://github.com/Arize-ai/openinference/blob/main/spec/attributes/semantic-conventions.md",
+  "data": [
+    {"trace_id": "obGyw9TlprLD1OX2obLD1A==", "span_id": "AAAAAAAAAAE=", "parent_span_id": null, "name": "refund agent",
+     "start_time_unix_nano": 1000, "end_time_unix_nano": 9000,
+     "attributes": [{"key": "openinference.span.kind", "value": {"string_value": "AGENT"}},
+                    {"key": "trustlayer.task", "value": {"string_value": "R-8"}}]},
+    {"trace_id": "obGyw9TlprLD1OX2obLD1A==", "span_id": "AAAAAAAAAAI=", "parent_span_id": "AAAAAAAAAAE=", "name": "pay",
+     "start_time_unix_nano": 2000, "end_time_unix_nano": 3000,
+     "attributes": [{"key": "openinference.span.kind", "value": {"string_value": "TOOL"}},
+                    {"key": "tool.name", "value": {"string_value": "issue_refund"}}]},
+    {"trace_id": "obGyw9TlprLD1OX2obLD1A==", "span_id": "AAAAAAAAAAM=", "parent_span_id": "AAAAAAAAAAE=", "name": "outcome",
+     "start_time_unix_nano": 8000, "end_time_unix_nano": 8000,
+     "attributes": [{"key": "trustlayer.type", "value": {"string_value": "outcome"}},
+                    {"key": "trustlayer.passed", "value": {"bool_value": true}},
+                    {"key": "trustlayer.run", "value": {"int_value": 2}}]}
+  ],
+  "next_cursor": null
+}

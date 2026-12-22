@@ -66,6 +66,8 @@ Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail
 
 ![python3 check.py judge samples/labels_tone_judge.csv](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_judge.svg)
 
+Add `--interval` to also see how much kappa could move if the labelled items were drawn again: a 95% percentile bootstrap interval from 2,000 resamples of whole items, as in edition 17. Resamples where kappa is undefined are skipped. It is seeded, so it prints the same on every machine; `--seed 17` is the default. The bar and `--gate` still use kappa itself. On the rubric sample the line reads `kappa 0.93   95% interval 0.72 to 1.00`.
+
 **effects** counts the tasks where the reply looked right and the system of record says nothing happened.
 
 **team** shows how many wrong results passed every agent's own test, and whether they had a repeated action or a gap in a handoff.
@@ -88,6 +90,14 @@ Add `--report result.html` to any check, or to `gate`, and it also saves one pag
 
 ![The page --report saves for the team check](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/report_team.png)
 
+### Machine-readable output
+
+Add `--json` to any check, or to `gate`, and it prints one JSON object instead of the text, for a CI step or a dashboard: `trustlayer-evals passk runs.csv --json`
+
+The object holds the numbers the check already computes, plus `check`, the `bar` it used, `ok` (the bar was met) and `verdict` (the verdict line, or `null` when the check prints none). Rates are fractions from 0 to 1; calibrate's are points from 0 to 100, as it prints them. An undefined kappa is `null`. The judge table has human labels as outer keys and judge labels as inner keys. `gate` lists every item with its `result` and exit `code`. Keys are sorted, so the output is stable.
+
+The exit code is the same as without `--json`, with or without `--gate`. A file that cannot be read still prints the error on stderr and exits with code 2. With `--report`, the page still shows the text.
+
 ### Read a trace instead of a CSV
 
 `passk`, `effects`, `team` and `cost` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.
@@ -104,9 +114,35 @@ Already have logs? `adapt` writes a trace from them and never overwrites a file.
 # --final-tool marks the ones a customer would feel twice. Spans can also carry trustlayer.* attributes.
 trustlayer-evals adapt otel export.json --out run.jsonl --final-tool issue_refund
 
+# Arize Phoenix: OTLP JSON, or a page from its REST API (/v1/projects/{project}/spans or .../spans/otlpv1).
+# Spans of OpenInference kind TOOL become actions named after tool.name.
+trustlayer-evals adapt phoenix spans.json --out run.jsonl --final-tool issue_refund
+
+# Langfuse: observations from /api/public/v2/observations (ask for the metadata field group).
+# Observations of type TOOL become actions; trustlayer.* keys in metadata work like the span attributes above.
+trustlayer-evals adapt langfuse observations.json --out run.jsonl --final-tool issue_refund
+
+# LangSmith: runs from /api/v1/runs/query, a list of runs, or one run per line.
+# Runs with run_type tool become actions; trustlayer.* keys go in the run's metadata (extra.metadata).
+trustlayer-evals adapt langsmith runs.json --out run.jsonl --final-tool issue_refund
+
 # any JSON-lines log: --map renames keys, --type sets the event type
 trustlayer-evals adapt jsonl log.jsonl --out run.jsonl --map case_id=task --map ok=passed --type outcome
 ```
+
+### Or JSON Lines
+
+Every check also reads flat JSON Lines: a `.jsonl` or `.ndjson` file with one JSON object per line and the CSV's columns as keys. Keys match without case, extra keys are ignored, and pass or fail can be `true` or `false`. A file whose first line has a `type` key is read as a trace.
+
+```bash
+python3 check.py passk samples/runs.jsonl
+```
+
+```json
+{"human": "good", "judge": "bad"}
+```
+
+A line that is not a JSON object stops the check with its line number.
 
 ### Block a release in CI
 
@@ -121,7 +157,7 @@ Or use it as a GitHub Action, with nothing to copy into your repo. The result is
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: anupsahoo/trust-layer@v0.4.0
+- uses: anupsahoo/trust-layer@v0.5.0
   with:
     check: passk        # or any check above, or gate with a JSON list
     file: runs.csv

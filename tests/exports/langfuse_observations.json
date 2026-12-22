@@ -1,0 +1,31 @@
+{
+  "_comment": "Hand-made, not a real export. Shape of a page from Langfuse GET /api/public/v2/observations?fields=core,basic,metadata (schemas ObservationsV2Response, ObservationV2) as published in https://cloud.langfuse.com/generated/api/openapi.yml; observation types from https://langfuse.com/docs/observability/features/observation-types. trustlayer.task sits in trace metadata, so Langfuse shows it on every observation; the copy on the generation under the eval is the kind the adapter must not count twice.",
+  "data": [
+    {"id": "obs-1", "traceId": "trace-R7", "startTime": "2026-01-05T10:00:00.000Z", "endTime": "2026-01-05T10:00:09.000Z",
+     "projectId": "p1", "parentObservationId": null, "type": "AGENT", "name": "refund agent", "level": "DEFAULT",
+     "metadata": {"trustlayer.task": "R-7"}},
+    {"id": "obs-2", "traceId": "trace-R7", "startTime": "2026-01-05T10:00:01.000Z", "endTime": "2026-01-05T10:00:02.000Z",
+     "projectId": "p1", "parentObservationId": "obs-1", "type": "EVALUATOR", "name": "eval payer", "level": "DEFAULT",
+     "metadata": {"trustlayer.task": "R-7", "trustlayer": {"type": "eval", "agent": "payer", "passed": true}}},
+    {"id": "obs-3", "traceId": "trace-R7", "startTime": "2026-01-05T10:00:01.500Z", "endTime": "2026-01-05T10:00:01.900Z",
+     "projectId": "p1", "parentObservationId": "obs-2", "type": "GENERATION", "name": "judge", "level": "DEFAULT",
+     "metadata": {"trustlayer.task": "R-7", "trustlayer": {"type": "eval", "agent": "payer", "passed": true}}},
+    {"id": "obs-4", "traceId": "trace-R7", "startTime": "2026-01-05T10:00:03.000Z", "endTime": "2026-01-05T10:00:08.000Z",
+     "projectId": "p1", "parentObservationId": "obs-1", "type": "CHAIN", "name": "handoff", "level": "DEFAULT",
+     "metadata": {"trustlayer.task": "R-7", "trustlayer.type": "handoff", "trustlayer.from": "triage", "trustlayer.to": "payer",
+                  "trustlayer.fields": {"order": 41}, "trustlayer.required": ["order", "refunded"]}},
+    {"id": "obs-5", "traceId": "trace-R7", "startTime": "2026-01-05T10:00:04.000Z", "endTime": "2026-01-05T10:00:05.000Z",
+     "projectId": "p1", "parentObservationId": "obs-4", "type": "TOOL", "name": "lookup_order", "level": "DEFAULT",
+     "metadata": {"trustlayer.task": "R-7"}},
+    {"id": "obs-6", "traceId": "trace-R7", "startTime": "2026-01-05T10:00:05.000Z", "endTime": "2026-01-05T10:00:06.000Z",
+     "projectId": "p1", "parentObservationId": "obs-4", "type": "TOOL", "name": "issue_refund", "level": "DEFAULT",
+     "metadata": {"trustlayer.task": "R-7"}},
+    {"id": "obs-7", "traceId": "trace-R7", "startTime": "2026-01-05T10:00:07.000Z", "endTime": "2026-01-05T10:00:08.000Z",
+     "projectId": "p1", "parentObservationId": "obs-4", "type": "TOOL", "name": "issue_refund", "level": "DEFAULT",
+     "metadata": {"trustlayer.task": "R-7"}},
+    {"id": "obs-8", "traceId": "trace-R7", "startTime": "2026-01-05T10:00:09.000Z", "endTime": "2026-01-05T10:00:09.000Z",
+     "projectId": "p1", "parentObservationId": "obs-1", "type": "EVENT", "name": "outcome", "level": "DEFAULT",
+     "metadata": {"trustlayer.task": "R-7", "trustlayer.type": "outcome", "trustlayer.passed": false}}
+  ],
+  "meta": {"cursor": null}
+}

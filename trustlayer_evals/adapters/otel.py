@@ -12,8 +12,7 @@ from __future__ import annotations
 import json
 
 from ..common import BadInput
-
-PREFIX = "trustlayer."
+from .tree import tree_events
 
 
 def _value(v: dict):
@@ -52,51 +51,24 @@ def _spans(path: str) -> list[dict]:
     return spans
 
 
-def otel_events(path: str, final_tools: tuple[str, ...] = ()) -> list[dict]:
-    spans = _spans(path)
-    attrs = {}
-    by_id = {}
+def span_nodes(spans: list[dict], tool_name) -> list[dict]:
+    """OTLP JSON spans as tree nodes (see tree.py). tool_name(span, attributes) is the tool's name or None."""
+    nodes = []
     for s in spans:
         a = {x["key"]: _value(x.get("value", {})) for x in s.get("attributes", [])}
-        attrs[id(s)] = a
-        if s.get("spanId"):
-            by_id[(s.get("traceId"), s["spanId"])] = s
+        nodes.append({"trace": s.get("traceId"), "id": s.get("spanId"), "parent": s.get("parentSpanId"),
+                      "start": int(s.get("startTimeUnixNano", 0) or 0), "attrs": a, "tool": tool_name(s, a)})
+    return nodes
 
-    def task_of(s: dict):
-        seen = set()
-        while s is not None and id(s) not in seen:
-            seen.add(id(s))
-            a = attrs[id(s)]
-            if PREFIX + "task" in a:
-                return a[PREFIX + "task"], a.get(PREFIX + "run")
-            s = by_id.get((s.get("traceId"), s.get("parentSpanId")))
-        return None, None
 
-    events = []
-    for s in sorted(spans, key=lambda s: int(s.get("startTimeUnixNano", 0) or 0)):
-        a = attrs[id(s)]
-        task, run = task_of(s)
-        if task is None:
-            task = s.get("traceId")
-        if PREFIX + "type" in a:
-            e = {k[len(PREFIX):]: v for k, v in a.items() if k.startswith(PREFIX)}
-            if isinstance(e.get("fields"), str):
-                try:
-                    e["fields"] = json.loads(e["fields"])
-                except ValueError:
-                    raise BadInput(f"{path}: span {s.get('spanId')} has trustlayer.fields that is not JSON") from None
-        elif a.get("gen_ai.operation.name") == "execute_tool":
-            name = a.get("gen_ai.tool.name") or s.get("name", "")
-            e = {"type": "action", "name": name}
-            if name in final_tools:
-                e["final"] = True
-        else:
-            continue
-        e.setdefault("task", task)
-        if run is not None:
-            e.setdefault("run", run)
-        e = {"type": e.pop("type"), "task": e.pop("task"), **e}
-        events.append(e)
+def gen_ai_tool(s: dict, a: dict):
+    if a.get("gen_ai.operation.name") == "execute_tool":
+        return a.get("gen_ai.tool.name") or s.get("name", "")
+    return None
+
+
+def otel_events(path: str, final_tools: tuple[str, ...] = ()) -> list[dict]:
+    events = tree_events(path, span_nodes(_spans(path), gen_ai_tool), final_tools, "span")
     if not events:
         raise BadInput(f"{path}: no span has trustlayer.* attributes or is a tool call, so there is nothing to write")
     return events

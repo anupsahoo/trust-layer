@@ -176,7 +176,8 @@ class Gate(unittest.TestCase):
             good = ["judge", str(S / "labels_rubric_judge.csv")]
             p.write_text(json.dumps([{"item": "judge", "run": good}]), encoding="utf-8")
             self.assertEqual(run("gate", str(p))[0], 0)
-            p.write_text(json.dumps([{"item": "judge", "run": good}, {"item": "gone", "run": ["effects", "nope.csv"]}]), encoding="utf-8")
+            p.write_text(json.dumps([{"item": "judge", "run": good}, {"item": "gone", "run": ["effects", "nope.csv"]}]),
+                         encoding="utf-8")
             code, out, _ = run("gate", str(p))
             self.assertEqual(code, 1)
             self.assertIn("DID NOT RUN  gone", out)
@@ -208,6 +209,8 @@ class Start(unittest.TestCase):
     def test_one_version_everywhere(self):
         self.assertIn(f'version = "{check.__version__}"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertIn(f'VERSION = "{check.__version__}"', (ROOT / "telemetry.py").read_text(encoding="utf-8"))
+        self.assertIn(f"\nversion: {check.__version__}\n", (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertIn(f"anupsahoo/trust-layer@v{check.__version__}", (ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_demo_runs_anywhere(self):
         with tempfile.TemporaryDirectory() as d, inside(d):
@@ -295,6 +298,187 @@ class Report(unittest.TestCase):
         self.assertNotIn("<i>", text)
         self.assertIn("&lt;i&gt;", text)
         self.assertIn("x&amp;y.csv", text)
+
+
+def flat_jsonl(csv_path: Path, out: Path) -> str:
+    """The CSV as flat JSON Lines: pass and fail as true and false, other whole numbers as numbers."""
+    import csv
+
+    def value(k: str, v: str):
+        if k.endswith(("pass", "passed", "complete")):
+            return v == "1"
+        return int(v) if v.isdigit() else v
+    with open(csv_path, newline="", encoding="utf-8") as f, open(out, "w", encoding="utf-8") as w:
+        for row in csv.DictReader(f):
+            typed = {k: value(k, v) for k, v in row.items()}
+            w.write(json.dumps(typed) + "\n")
+    return str(out)
+
+
+class JSONLines(unittest.TestCase):
+    CASES = [("passk", "runs.csv"), ("judge", "labels_tone_judge.csv"), ("effects", "effects.csv"),
+             ("team", "team.csv"), ("drift", "scores.csv"), ("calibrate", "answers.csv")]
+
+    def test_every_check_prints_the_same_from_flat_rows(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, sample in self.CASES:
+                with self.subTest(check=name):
+                    path = flat_jsonl(S / sample, Path(d) / "rows.jsonl")
+                    want = run(name, str(S / sample))
+                    got = run(name, path)
+                    self.assertEqual(got[0], want[0])
+                    self.assertEqual(got[1].replace(path, "F"), want[1].replace(str(S / sample), "F"))
+
+    def test_passk_sample(self):
+        r = check.passk_numbers(str(S / "runs.jsonl"), 3)
+        self.assertEqual((r["tasks"], r["runs"]), (2, 6))
+        self.assertAlmostEqual(r["pass^3"], 0.5)
+
+    def test_keys_without_case_extra_keys_and_null(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "effects.ndjson"
+            p.write_text('{"Task":"A","Text_Pass":true,"Effect_Pass":false,"extra":[1]}\n\n'
+                         '{"task":"B","text_pass":"1","effect_pass":1,"note":null}\n', encoding="utf-8")
+            self.assertEqual(check.effects_numbers(str(p))["said_not_done"], ["A"])
+            self.assertEqual(run("effects", str(p), "--gate")[0], 1)
+
+    def test_a_trace_is_still_read_as_a_trace(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "t.jsonl"
+            p.write_text('{"type": "meta", "format": "trustlayer-trace", "version": 1}\n'
+                         '{"type": "outcome", "task": "a", "passed": true}\n', encoding="utf-8")
+            self.assertEqual(check.passk_numbers(str(p), 1)["runs"], 1)
+            self.assertIn("not a trace", run("judge", str(p))[2])
+
+    def test_bad_lines_give_the_line_number(self):
+        cases = [('{"task":"A","passed":1}\n{"task":', "line 2: not valid JSON"),
+                 ('{"task":"A","passed":1}\n\n[]', "line 3: each line must be one JSON object"),
+                 ('{"task":"A","passed":[1]}', "line 1: passed must be text"),
+                 ('{"task":"A"}', "Missing: passed"),
+                 ('{"task":"A","passed":true}\n\n{"task":"A","passed":"maybe"}', "row 3: cannot read")]
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "bad.jsonl"
+            for content, expected in cases:
+                with self.subTest(content=content):
+                    p.write_text(content, encoding="utf-8")
+                    code, _, err = run("passk", str(p))
+                    self.assertEqual(code, 2)
+                    self.assertIn(expected, err)
+
+
+class JsonOutput(unittest.TestCase):
+    def json_run(self, *argv: str) -> dict:
+        code, out, err = run(*argv, "--json")
+        self.assertEqual(err, "")
+        self.assertEqual(code, run(*argv)[0])            # the same exit code as the text
+        data = json.loads(out)
+        self.assertEqual(out, json.dumps(data, sort_keys=True) + "\n")
+        return data
+
+    def test_passk_json(self):
+        path = str(S / "runs.csv")
+        data = self.json_run("passk", path)
+        expected = check.passk_numbers(path, 3)
+        expected["interval"] = list(expected["interval"])
+        for key in ("tasks", "runs", "pass@1", "pass@3", "pass^3", "interval", "never_failed", "never_passed"):
+            self.assertEqual(data[key], expected[key])
+        self.assertEqual(data["groups"]["5 tools"]["tasks"], 50)
+        self.assertEqual((data["check"], data["k"], data["bar"]), ("passk", 3, 0.7))
+        self.assertFalse(data["ok"])
+        self.assertEqual(data["verdict"], "DO NOT SHIP")
+
+    def test_judge_json(self):
+        path = str(S / "labels_rubric_judge.csv")
+        data = self.json_run("judge", path)
+        expected = check.judge_numbers(path)
+        for key in ("n", "agreement", "luck", "kappa", "human", "judge"):
+            self.assertEqual(data[key], expected[key])
+        for h, row in data["table"].items():
+            for j, count in row.items():
+                self.assertEqual(count, expected["table"][(h, j)])
+        self.assertEqual(sum(sum(row.values()) for row in data["table"].values()), expected["n"])
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["verdict"], "TRUST THE JUDGE")
+
+    def test_effects_json(self):
+        path = str(S / "effects.csv")
+        data = self.json_run("effects", path)
+        for key, value in check.effects_numbers(path).items():
+            self.assertEqual(data[key], value)
+        self.assertEqual((data["text_rate"], data["effect_rate"], data["said_not_done_count"]), (1.0, 0.25, 9))
+        self.assertFalse(data["ok"])
+
+    def test_team_json(self):
+        data = self.json_run("team", str(S / "team.csv"))
+        self.assertEqual((data["n"], data["evals"], data["right"], data["hidden"]), (200, 187, 150, 38))
+        self.assertEqual((data["right_rate"], data["bar"], data["ok"], data["verdict"]), (0.75, 0.9, False, "DO NOT SHIP"))
+
+    def test_drift_json(self):
+        data = self.json_run("drift", str(S / "scores.csv"))
+        flags = {name: s["flag"] for name, s in data["slices"].items() if s["flag"]}
+        self.assertEqual(flags, {"refunds": {"week": 4, "direction": "down"}, "product": {"week": 9, "direction": "up"}})
+        self.assertEqual(set(data["slices"]["account"]["weeks"][0]), {"week", "passed", "total"})
+        self.assertFalse(data["ok"])
+        self.assertEqual(data["verdict"], "A SLICE GOT WORSE")
+
+    def test_calibrate_json(self):
+        data = self.json_run("calibrate", str(S / "answers.csv"))
+        self.assertEqual((data["n"], data["min_bucket"], len(data["buckets"])), (1000, 30, 4))
+        self.assertAlmostEqual(data["right"], 86.1)
+        self.assertEqual(data["verdict"], "DO NOT TRUST THE NUMBER YET")
+
+    def test_gate_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "list.json"
+            good = ["judge", str(S / "labels_rubric_judge.csv")]
+            p.write_text(json.dumps([{"item": "judge", "run": good}, {"item": "gone", "run": ["effects", "nope.csv"]}]),
+                         encoding="utf-8")
+            data = self.json_run("gate", str(p))
+        self.assertEqual([(i["item"], i["result"], i["code"]) for i in data["items"]],
+                         [("judge", "ok", 0), ("gone", "DID NOT RUN", 2)])
+        self.assertEqual((data["passed"], data["total"], data["ok"], data["verdict"]), (1, 2, False, "STOP THE LAUNCH"))
+
+    def test_json_preserves_gate_exit_codes(self):
+        cases = [
+            ("passk", "runs.csv", "--gate"),
+            ("passk", "runs.csv", "--gate", "--bar", "0.5"),
+            ("judge", "labels_tone_judge.csv", "--gate"),
+            ("judge", "labels_rubric_judge.csv", "--gate"),
+            ("effects", "effects.csv", "--gate"),
+            ("team", "team.csv", "--gate"),
+            ("team", "team.csv", "--gate", "--bar", "0.7"),
+            ("drift", "scores.csv", "--gate"),
+            ("calibrate", "answers.csv", "--gate"),
+            ("calibrate", "answers.csv", "--gate", "--bar", "50"),
+            ("gate", "release.json"),
+        ]
+        for name, sample, *flags in cases:
+            with self.subTest(check=name, sample=sample, flags=flags), inside(str(ROOT)):
+                data = self.json_run(name, str(S / sample), *flags)
+                self.assertEqual(data["ok"], run(name, str(S / sample), *flags)[0] == 0)
+
+    def test_undefined_kappa_is_null(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "labels.csv"
+            p.write_text("human,judge\ngood,good\n", encoding="utf-8")
+            data = self.json_run("judge", str(p), "--gate")
+        self.assertIsNone(data["kappa"])
+        self.assertIsNone(data["verdict"])
+        self.assertFalse(data["ok"])
+
+    def test_json_invalid_input(self):
+        code, out, err = run("judge", "no_such_file.csv", "--json")
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("cannot open", err)
+
+    def test_json_with_report_keeps_the_text_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = Path(d) / "team.html"
+            code, out, err = run("team", str(S / "team.csv"), "--json", "--report", str(page))
+            self.assertEqual((code, json.loads(out)["right"]), (0, 150))
+            self.assertIn("report saved", err)
+            self.assertIn("187 of 200", page.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
