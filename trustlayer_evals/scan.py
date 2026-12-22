@@ -1,0 +1,244 @@
+"""scan: point it at a file or a folder of logs. It works out what each file is, runs every check that can run
+on it with the default bars, and prints one line per file and check, then one verdict.
+
+A file is read as one of:
+  a CSV, or flat JSON Lines, whose columns name the checks it can feed (task and passed: passk, and so on)
+  a trace (spec/trace-v1.md): passk, effects and team, as far as its events allow
+  an OpenTelemetry, Phoenix, Langfuse or LangSmith export: turned into a trace in a temporary folder by the
+  adapter for it, then read as a trace. Nothing is written next to the user's files.
+Each check runs through the command line itself, with --json, so it prints and counts exactly as it does alone.
+A check this version does not have is left out. A check that cannot run is never counted as a pass.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import json
+import tempfile
+from pathlib import Path
+
+from .common import BadInput, read_json_lines, read_rows
+from .trace import TRACE_SUFFIXES, _attempts, is_trace, read_trace
+
+# The checks scan tries, in the order it prints them, and the columns that tell it a file can feed one.
+CHECK_COLUMNS = (
+    ("passk", ("task", "passed")),
+    ("judge", ("human", "judge")),
+    ("effects", ("task", "text_pass", "effect_pass")),
+    ("team", ("task", "outcome_pass", "agent_evals_pass", "handoff_complete", "actions")),
+    ("drift", ("week", "slice", "passed")),
+    ("calibrate", ("confidence", "passed")),
+    ("cost", ("cost",)),
+)
+ORDER = [c for c, _ in CHECK_COLUMNS]
+ALL_COLUMNS = tuple(dict.fromkeys(col for _, cols in CHECK_COLUMNS for col in cols))
+SUFFIXES = (".csv", ".json") + TRACE_SUFFIXES
+
+# The bars each check uses when run on its own. A policy file can supply others later, through bars_for.
+DEFAULT_BARS = {"passk": {"k": 3, "bar": 0.70}, "judge": {"bar": 0.70}, "team": {"bar": 0.90}, "calibrate": {"bar": 10}}
+
+
+def bars_for(check: str) -> dict:
+    """The options a check runs with in a scan, as {"bar": 0.7}: each becomes --bar 0.7. Empty means its own defaults."""
+    return dict(DEFAULT_BARS.get(check, {}))
+
+
+# What a file is ----------------------------------------------------------------------------
+def export_kind(path: str) -> str | None:
+    """The adapter for a vendor export, from the first record's keys, or None. Parsing is the adapters' own."""
+    from .adapters.tree import read_records
+    records = [r for r in read_records(path, ("data", "runs")) if isinstance(r, dict)]
+    if not records:
+        return None
+    r = records[0]
+    if "resourceSpans" in r:
+        return "otel"
+    if "context" in r or "span_id" in r or "spanId" in r:
+        return "phoenix"
+    if "run_type" in r:
+        return "langsmith"
+    if {"id", "traceId", "type"} <= set(r):
+        return "langfuse"
+    if {"item", "run"} <= set(r):
+        return "gate"
+    return None
+
+
+def trace_checks(path: str) -> list[str]:
+    """The checks a trace can feed, as trace validate lists them."""
+    events, errors, _ = read_trace(path)
+    if errors:
+        raise BadInput(f"not a valid trace. {errors[0]}. Run: trustlayer-evals trace validate {path}")
+    attempts = _attempts(events).values()
+    fits = {"passk": any("outcome" in a for a in attempts),
+            "effects": any("outcome" in a and "reply" in a for a in attempts),
+            "team": any("outcome" in a and "eval" in a for a in attempts)}
+    return [c for c in ORDER if fits.get(c)]
+
+
+def column_checks(columns) -> list[str]:
+    have = set(columns)
+    return [check for check, needed in CHECK_COLUMNS if set(needed) <= have]
+
+
+def to_trace(source: str, path: str, folder: str) -> str:
+    """The export as a trace in folder, written by adapt itself."""
+    from .adapters import cmd_adapt
+    out = str(Path(folder) / f"{len(list(Path(folder).iterdir()))}.jsonl")
+    args = argparse.Namespace(source=source, file=path, out=out, final_tool=None, map=None, type=None)
+    with contextlib.redirect_stderr(io.StringIO()):
+        code = cmd_adapt(args)
+    if code:
+        raise BadInput(f"the {source} adapter wrote events that break the trace format")
+    return out
+
+
+def classify(path: str, folder: str) -> tuple[str, str, list[str]]:
+    """(kind, the path the checks read, the checks to run). Raises BadInput when the file cannot be read."""
+    suffix = Path(path).suffix.lower()
+    if suffix not in SUFFIXES:
+        raise BadInput(f"skipped, scan reads {', '.join(SUFFIXES)} files")
+    if suffix != ".csv":
+        try:
+            source = export_kind(path)
+        except BadInput:
+            if suffix == ".json":
+                raise
+            source = None
+        if source == "gate":
+            raise BadInput(f"a gate checklist, which scan does not run. Run: trustlayer-evals gate {path}")
+        if source:
+            trace = to_trace(source, path, folder)
+            return f"{source} export", trace, trace_checks(trace)
+        if suffix == ".json":
+            raise BadInput("a JSON file scan does not recognise. It reads OpenTelemetry, Phoenix, Langfuse "
+                           "and LangSmith exports")
+        if is_trace(path):
+            return "trace", path, trace_checks(path)
+        rows = read_json_lines(path, (), ALL_COLUMNS)
+        return "json lines", path, column_checks(rows[0])
+    rows = read_rows(path, (), ALL_COLUMNS)
+    return "csv", path, column_checks(rows[0])
+
+
+# Running one check -------------------------------------------------------------------------
+def headline(check: str, r: dict) -> str:
+    """The one number that says how the check went."""
+    if check == "passk":
+        k = r["k"]
+        return f"pass^{k} {r[f'pass^{k}']:.1%}"
+    if check == "judge":
+        return "kappa not defined" if r["kappa"] is None else f"kappa {r['kappa']:.2f}"
+    if check == "effects":
+        return f"said it, did not do it: {r['said_not_done_count']} of {r['n']}"
+    if check == "team":
+        return f"right for the customer {r['right_rate']:.1%}"
+    if check == "drift":
+        worse = sum(1 for s in r["slices"].values() if s["flag"] and s["flag"]["direction"] == "down")
+        return f"{worse} of {len(r['slices'])} slices got worse"
+    if check == "calibrate":
+        gaps = [b["said"] - b["right"] for b in r["buckets"] if b["n"] >= r["min_bucket"]]
+        return f"most oversure group {max(gaps):+.0f} points" if gaps else f"no group has {r['min_bucket']} answers yet"
+    return ""
+
+
+def run_check(check: str, path: str, shown: str) -> dict | None:
+    """The check's own --json result on path, or None when this version has no such check."""
+    from .cli import main
+    argv = [check, path]
+    for key, value in sorted(bars_for(check).items()):
+        argv += [f"--{key}", str(value)]
+    out, err = io.StringIO(), io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(argv + ["--json"])
+    except SystemExit:
+        return None
+    except Exception as e:  # a check must never stop the scan
+        return {"check": check, "status": "could not run", "reason": f"{type(e).__name__}: {e}".replace(path, shown)}
+    if code != 0:
+        lines = [x.removeprefix("trustlayer-evals: ") for x in err.getvalue().splitlines() if x.strip()]
+        reason = next((x for x in lines if not x.startswith("to see a file")), "it stopped with no message")
+        return {"check": check, "status": "could not run", "reason": reason.replace(path, shown)}
+    result = json.loads(out.getvalue())
+    return {"check": check, "status": "passed" if result["ok"] else "did not pass", "verdict": result.get("verdict"),
+            "headline": headline(check, result), "result": result}
+
+
+# The scan ----------------------------------------------------------------------------------
+def files_in(path: Path, recursive: bool) -> list[tuple[str, Path]]:
+    """(name to show, file), sorted by name."""
+    if path.is_file():
+        return [(str(path), path)]
+    if not path.is_dir():
+        raise BadInput(f"cannot open {path}: no such file or folder")
+    found = path.rglob("*") if recursive else path.iterdir()
+    files = [(p.relative_to(path).as_posix(), p) for p in found if p.is_file() and not p.name.startswith(".")]
+    return sorted(files)
+
+
+def scan_numbers(path: str, recursive: bool = False) -> dict:
+    out = []
+    with tempfile.TemporaryDirectory(prefix="trustlayer-scan-") as folder:
+        for shown, p in files_in(Path(path), recursive):
+            entry = {"file": shown, "kind": None, "note": None, "checks": []}
+            out.append(entry)
+            try:
+                entry["kind"], target, checks = classify(str(p), folder)
+            except BadInput as e:
+                entry["note"] = str(e).replace(str(p), shown)
+                continue
+            except Exception as e:  # an unreadable file is one line, never a crash
+                entry["note"] = f"cannot read it: {type(e).__name__}: {e}".replace(str(p), shown)
+                continue
+            for check in checks:
+                r = run_check(check, target, shown)
+                if r is not None:
+                    entry["checks"].append(r)
+            if not entry["checks"]:
+                entry["note"] = "no check fits its columns" if entry["kind"] in ("csv", "json lines") else \
+                    "no check can run on its events"
+    results = [r for f in out for r in f["checks"]]
+    ran = [r for r in results if r["status"] != "could not run"]
+    failed = sum(r["status"] == "did not pass" for r in ran)
+    if not ran:
+        verdict = "NOTHING COULD BE CHECKED"
+    elif failed:
+        verdict = f"{failed} OF {len(ran)} CHECKS DID NOT PASS"
+    else:
+        verdict = f"ALL {len(ran)} CHECKS THAT RAN PASSED"
+    return {"path": path, "files": out, "ran": len(ran), "failed": failed,
+            "could_not_run": len(results) - len(ran), "verdict": verdict, "ok": bool(ran) and not failed,
+            "bars": {c: bars_for(c) for c in ORDER if bars_for(c)}}
+
+
+def print_scan(r: dict) -> None:
+    files = r["files"]
+    width = max([len(f["file"]) for f in files] + [4]) + 2
+    kinds = max([len(f["kind"] or "") for f in files] + [1]) + 2
+    print(f"scan of {r['path']}: {len(files)} file{'' if len(files) == 1 else 's'}")
+    for f in files:
+        for c in f["checks"]:
+            if c["status"] == "could not run":
+                print(f"{f['file']:<{width}}{f['kind']:<{kinds}}{c['check']:<11}could not run   {c['reason']}")
+                continue
+            verdict = f"   {c['verdict']}" if c["verdict"] else ""
+            print(f"{f['file']:<{width}}{f['kind']:<{kinds}}{c['check']:<11}{c['status']:<16}{c['headline']}{verdict}".rstrip())
+        if f["note"]:
+            print(f"{f['file']:<{width}}{f['kind'] or '-':<{kinds}}{'-':<11}{f['note']}")
+    print(f"{r['ran']} check{'' if r['ran'] == 1 else 's'} ran, {r['failed']} did not pass")
+    if r["could_not_run"]:
+        print(f"{r['could_not_run']} could not run, and none of them counts as a pass")
+    print(f"verdict: {r['verdict']}")
+
+
+def cmd_scan(args) -> int:
+    r = scan_numbers(args.path, args.recursive)
+    if args.as_json:
+        print(json.dumps(r, sort_keys=True))
+    else:
+        print_scan(r)
+    if not r["ran"]:
+        return 2
+    return 1 if args.gate and r["failed"] else 0

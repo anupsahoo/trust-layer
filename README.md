@@ -29,6 +29,33 @@ trustlayer-evals team team.csv --report team.html
 
 The demo is sample data, not your agent. It shows the trap the `team` check catches: every agent's own test passed, and the customer still got the wrong result. Type `trustlayer-evals` on its own to see every check, and `trustlayer-evals --version` to see which version you have.
 
+## Scan a folder
+
+Point it at a log file or a folder of logs. It works out what each file is, runs every check that can run on it with the default bars, and prints one line per file and check, then one verdict.
+
+```bash
+trustlayer-evals scan logs/
+```
+
+```
+scan of samples: 10 files
+answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
+build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
+effects.csv              csv         effects    did not pass    said it, did not do it: 9 of 12
+labels_rubric_judge.csv  csv         judge      passed          kappa 0.93   TRUST THE JUDGE
+...
+8 checks ran, 7 did not pass
+verdict: 7 OF 8 CHECKS DID NOT PASS
+```
+
+- A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
+- A trace feeds `passk`, `effects` and `team`, as far as its events allow.
+- An OpenTelemetry, Phoenix, Langfuse or LangSmith export is turned into a trace in a temporary folder, as `adapt` would, and read as a trace. Nothing is written next to your files.
+- A file it cannot read gets one line saying why. A check that cannot run says why too, and is never counted as a pass.
+- Each check prints the same numbers it prints when run on its own. Files are read in name order.
+
+`--recursive` also reads the folders inside the folder. `--json` prints every result as one JSON object, keys sorted, with each check's own `--json` object under `result`. `--gate` exits with code 1 when a check that ran did not pass. Without it the exit code is 0, and it is 2 when no check could run at all.
+
 ## Check your own agent
 
 `trustlayer-evals init <check>` writes an example file for any check below, explains each column in plain words, and prints the command to run next. It never overwrites a file you already have.

@@ -15,6 +15,7 @@ from .checks.team import cmd_team
 from .common import BadInput, MissingColumns
 from .gate import cmd_gate
 from .report import run_with_json, run_with_report
+from .scan import cmd_scan
 from .start import EXAMPLES, cmd_demo, cmd_init, welcome
 from .trace import cmd_trace
 
@@ -92,6 +93,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--map", action="append", metavar="OLD=NEW", help="jsonl: rename a key on every line (repeat it)")
     p.add_argument("--type", help="jsonl: the type for lines that have none, such as outcome")
     p.set_defaults(run=cmd_adapt)
+
+    p = sub.add_parser("scan", help="point it at a file or a folder of logs: it finds what each file is, "
+                                    "runs every check that can run on it, and prints one verdict")
+    p.add_argument("path", help="a file, or a folder of .csv, .jsonl, .ndjson and .json files")
+    p.add_argument("--recursive", action="store_true", help="also read the folders inside the folder")
+    p.add_argument("--json", dest="as_json", action="store_true", help="print every result as one JSON object")
+    p.add_argument("--gate", action="store_true", help="exit with code 1 when a check that ran did not pass")
+    p.set_defaults(run=cmd_scan)
 
     args = parser.parse_args(argv)
     if args.check == "passk" and args.k < 1:
