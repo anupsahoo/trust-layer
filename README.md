@@ -29,6 +29,37 @@ trustlayer-evals team team.csv --report team.html
 
 The demo is sample data, not your agent. It shows the trap the `team` check catches: every agent's own test passed, and the customer still got the wrong result. Type `trustlayer-evals` on its own to see every check, and `trustlayer-evals --version` to see which version you have.
 
+## Scan a folder
+
+Point it at a log file or a folder of logs. It works out what each file is, runs every check that can run on it with the default bars, and prints one line per file and check, then one verdict.
+
+```bash
+trustlayer-evals scan logs/
+```
+
+```
+scan of samples: 11 files
+answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
+build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
+cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
+cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
+...
+10 checks ran, 8 did not pass
+1 ran with no bar: numbers only, neither a pass nor a fail
+verdict: 8 OF 10 CHECKS DID NOT PASS
+```
+
+- A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
+- A trace feeds `passk`, `effects` and `team`, as far as its events allow.
+- An OpenTelemetry, Phoenix, Langfuse or LangSmith export is turned into a trace in a temporary folder, as `adapt` would, and read as a trace. Nothing is written next to your files.
+- A file it cannot read gets one line saying why. A check that cannot run says why too, is never counted as a pass, and the verdict line says how many could not run.
+- Each check prints the same numbers it prints when run on its own. Files are read in name order.
+- `cost` has no default bar, so without a policy bar scan runs it without one: it reports the numbers and is neither a pass nor a fail.
+
+`--policy trustlayer.json` takes every check's bars from a release policy, passed to each check as its own `--policy`, so a check prints the verdict it would print alone with that policy. With no flag, scan uses `trustlayer.json` in the current folder when there is one, and says so in one line: `bars from trustlayer.json`. A policy that cannot be read stops the scan with its error and exit code 2. With a policy bar for `cost`, cost gets a real verdict instead of numbers only.
+
+`--recursive` also reads the folders inside the folder. `--json` prints every result as one JSON object, keys sorted, with each check's own `--json` object under `result`. `--gate` exits with code 1 when a check did not pass or could not run, as in `gate`: a missing log is never a pass. Without it the exit code is 0. Either way it is 2 when no check could run at all.
+
 ## Check your own agent
 
 `trustlayer-evals init <check>` writes an example file for any check below, explains each column in plain words, and prints the command to run next. It never overwrites a file you already have.
@@ -214,6 +245,60 @@ Or use it as a GitHub Action, with nothing to copy into your repo. The result is
     file: runs.csv
     k: 3
     bar: "0.70"
+```
+
+### Did this release make it worse?
+
+`compare` reads two `passk` files, the old release first and the new one second, and answers task by task. Each file takes the
+same columns as `passk` (`task`, `passed`, one row per run, optional `group`) as a CSV, flat JSON Lines or a trace.
+
+```bash
+trustlayer-evals compare runs_old.csv runs_new.csv
+```
+
+For every task in both files it counts runs and passes on each side. A task got worse when its pass rate dropped (a task that
+passed every run before and not now is marked "was reliable, now not"), better when it rose, and is the same otherwise. Tasks
+in only one file are listed apart and left out of the numbers. Then it prints pass@1 and pass^k, old to new, on the tasks in
+both files, and a 95% interval for the change in pass^k: a paired bootstrap that resamples whole tasks 2,000 times, each with
+its old and new runs. The verdict is one sentence: "worse" when the interval is entirely below 0, "better" when it is entirely
+above 0, and "no clear change" when it includes 0. With a `group` column in both files it also prints one line per group.
+
+- `--k 3` the runs that must all pass, as in `passk`. A task with fewer than k runs stops the check, as in `passk`
+- `--seed 17` the seed for the interval, so it prints the same on every machine
+- `--top 10` how many of the tasks that got worse to print, biggest drop first
+- `--json` print the numbers as one JSON object instead of the text, keys sorted
+- `--gate` exit with code 1 when the release is clearly worse (the interval is entirely below 0)
+- `--strict` with `--gate`, also exit with code 1 when any task passed every run before and not now
+- `--policy trustlayer.json` take `k`, `seed`, `top` and `strict` from `bars.compare` in a policy file; flags given here
+  still win. A policy's `items` can run `compare` too, for example `"run": ["compare", "runs_old.csv", "runs_new.csv"]`
+
+A file that cannot be read, or two files with no task in common, exits with code 2.
+
+On the repo's samples: [`samples/runs_new.csv`](https://github.com/anupsahoo/trust-layer/blob/main/samples/runs_new.csv)
+is made up, not from an edition. It is the 200 tasks of `samples/runs.csv` run 5 times each, drawn at each task's old
+pass rate, with the 3 tool tasks made 25 points worse on purpose.
+
+```
+$ python3 check.py compare samples/runs.csv samples/runs_new.csv --top 5
+200 tasks in both files
+tasks that got worse: 88, the 5 biggest drops first
+task         old      new
+L3-01      14/20      0/5
+L3-21      14/20      0/5
+L3-37      17/20      1/5
+L3-03      12/20      0/5
+L3-49      12/20      0/5
+tasks that got better: 73   the same: 39   reliable before, not now: 1
+group     tasks  pass@1 old     new  pass^3 old     new  worse
+1 tool       50       92.0%   93.6%       78.0%   84.8%      9
+2 tools      50       85.1%   79.2%       63.5%   55.2%     21
+3 tools      50       75.2%   50.8%       43.6%   14.6%     40
+5 tools      50       67.0%   70.0%       30.2%   38.4%     18
+all groups together:
+pass@1    79.8% ->  73.4%   -6.4 points
+pass^3    53.8% ->  48.2%   -5.6 points
+change in pass^3: 95% interval -10.4 points to -1.3 points (paired bootstrap over tasks, 2000 resamples, seed 17)
+verdict: worse. On the tasks in both files, the interval is entirely below 0, so this release is worse.
 ```
 
 ### One policy file for the whole release
