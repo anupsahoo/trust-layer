@@ -51,6 +51,7 @@ python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 | `team` | Every agent passed. Was the customer right? | `task`, `outcome_pass`, `agent_evals_pass`, `handoff_complete`, `actions`. Optional `baseline_pass` | 20 |
 | `drift` | Did one topic get worse while the average held? | `week`, `slice`, `passed`, one row per question per week | 21 |
 | `calibrate` | When it says it is sure, is it right? | `confidence` (0 to 100), `passed` | 22 |
+| `cost` | What does one reliably solved task cost, and which tasks eat the spend? | `task`, `passed`, `cost`, one row per run. Optional `group` | 24 |
 | `gate` | Can we ship? Runs every check on your list | A JSON list, see [`samples/release.json`](https://github.com/anupsahoo/trust-layer/blob/main/samples/release.json) | 23 |
 
 Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](https://github.com/anupsahoo/trust-layer/tree/main/samples).
@@ -74,6 +75,12 @@ Add `--interval` to also see how much kappa could move if the labelled items wer
 **drift** compares each topic with its own first three weeks, using the control rules hospital labs use. It flags a pattern, not one bad week.
 
 **calibrate** groups answers by how sure the agent said it was. A group under 30 answers is shown but not judged.
+
+**cost** puts a price on pass^k. Cost per reliably solved task is the average cost of one run divided by the share of tasks that pass all k runs, so failed runs and retries are paid for by the tasks that come out right every time. It prints that next to the usual cost per solved task (the same sum with pass@1), the share of the spend that bought no reliable result, and the tasks that lost the most. The `cost` column is what one run cost, retries included, as a plain number in one unit, for example rupees. `--k 5` changes k (default 3). `--bar 5.00` sets the most one reliably solved task may cost and prints a verdict; there is no default bar, because only you know your prices, so `--gate` needs `--bar`. Add a `group` column and it prints one line per group, with each group's share of the spend lost. The sample [`samples/cost.csv`](https://github.com/anupsahoo/trust-layer/blob/main/samples/cost.csv) is made up: 120 tasks from the seeded simulation in edition 24, with prices in rupees.
+
+```bash
+python3 check.py cost samples/cost.csv --k 3 --bar 5.00
+```
 
 **gate** runs your whole list. A check that cannot run counts as a fail, because a missing log is never a pass.
 
@@ -110,11 +117,11 @@ judge: kappa over 2 runs
   since last: better, 0.00 -> 0.93 (+0.93)
 ```
 
-`trend` shows each check in the history: one row per run with its file, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. Only comparable runs share a table: passk runs are grouped by their `--k`, so pass^3 and pass^5 are shown apart. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
+`trend` shows each check in the history: one row per run with its file, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. Only comparable runs share a table: passk and cost runs are grouped by their `--k`, so pass^3 and pass^5 are shown apart. With `--policy`, the saved numbers hold the bars the policy set. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate, `per_reliable` for cost (lower is better) and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
 
 ### Read a trace instead of a CSV
 
-`passk`, `effects` and `team` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.
+`passk`, `effects`, `team` and `cost` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.
 
 ```bash
 trustlayer-evals trace validate run.jsonl   # broken lines by number, and which checks it can feed
@@ -178,6 +185,41 @@ Or use it as a GitHub Action, with nothing to copy into your repo. The result is
     k: 3
     bar: "0.70"
 ```
+
+### One policy file for the whole release
+
+Put every bar and the release checklist in one file, `trustlayer.json`, at the top of your repo. The team reviews the bars in pull requests like any other code, and every check and every CI job reads the same numbers. The format is written down in [spec/policy-v1.md](spec/policy-v1.md).
+
+```json
+{
+  "version": 1,
+  "bars": {
+    "passk": {"k": 3, "bar": 0.80},
+    "judge": {"bar": 0.70},
+    "team": {"bar": 0.90},
+    "calibrate": {"bar": 10}
+  },
+  "items": [
+    {"item": "passes every time",         "run": ["passk", "runs.csv"]},
+    {"item": "judge agrees with a human", "run": ["judge", "labels.csv"]}
+  ]
+}
+```
+
+`bars` holds, for each check, its flags without the dashes and the value to use. `items` is the release checklist, the same as a `gate` list. `trustlayer-evals init policy` writes this example; like every `init`, it never overwrites a file.
+
+```bash
+trustlayer-evals passk runs.csv --policy trustlayer.json            # k 3 and bar 0.80 from the policy
+trustlayer-evals passk runs.csv --policy trustlayer.json --k 5      # a flag you type still wins
+trustlayer-evals gate                                               # reads ./trustlayer.json
+trustlayer-evals gate release.json --policy trustlayer.json         # a plain list, with the policy's bars
+```
+
+- `--policy FILE` works on every check and on `gate`. The policy's bars become the defaults; a flag on the command line still wins. Without `--policy` nothing changes: a check never looks for the file on its own.
+- `gate` reads either a JSON list, exactly as before, or a policy. With a policy it runs the items and gives each one the policy's bars, unless the item's own `run` sets the flag. With no file named, `gate` reads `./trustlayer.json`.
+- A policy is checked before anything runs. An unknown check, an unknown flag, a wrong type or an unknown key stops with code 2 and names the key, for example `trustlayer.json (line 4): bars.passk.kk is not a flag of passk. It has: k, bar`.
+
+In the GitHub Action, run the whole checklist with `check: gate` and `file: trustlayer.json`, or give any single check `policy: trustlayer.json`. `k` and `bar`, when set, still win.
 
 ## The editions
 

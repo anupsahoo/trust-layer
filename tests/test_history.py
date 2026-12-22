@@ -14,7 +14,8 @@ from test_check import S, run
 from trustlayer_evals import history
 
 CHECKS = [("passk", "runs.csv"), ("judge", "labels_rubric_judge.csv"), ("effects", "effects.csv"),
-          ("team", "team.csv"), ("drift", "scores.csv"), ("calibrate", "answers.csv")]
+          ("team", "team.csv"), ("drift", "scores.csv"), ("calibrate", "answers.csv"),
+          ("cost", "cost.csv")]
 
 
 class Save(unittest.TestCase):
@@ -31,7 +32,7 @@ class Save(unittest.TestCase):
     def test_output_and_exit_code_unchanged(self):
         for check, name in CHECKS:
             for extra in ([], ["--json"], ["--gate"], ["--json", "--gate"]):
-                argv = [check, str(S / name), *extra]
+                argv = [check, str(S / name), *extra, *(["--bar", "5"] if check == "cost" and "--gate" in extra else [])]
                 plain = run(*argv)
                 saved = run(*argv, "--save", "--history", self.path)
                 self.assertEqual(saved[:2], plain[:2], argv)
@@ -74,6 +75,38 @@ class Save(unittest.TestCase):
             self.assertEqual(run("trend")[0], 0)
         finally:
             os.chdir(cwd)
+
+    def test_saved_numbers_use_the_policy_bar(self):
+        policy = Path(self.tmp.name) / "trustlayer.json"
+        policy.write_text(json.dumps({"version": 1, "bars": {"passk": {"k": 5, "bar": 0.30},
+                                                             "cost": {"bar": 5}}}), encoding="utf-8")
+        for check, name in (("passk", "runs.csv"), ("cost", "cost.csv")):
+            argv = [check, str(S / name), "--policy", str(policy)]
+            plain = run(*argv)
+            self.assertEqual(run(*argv, "--save", "--history", self.path)[:2], plain[:2])
+        passk, cost = self.lines()
+        self.assertEqual((passk["numbers"]["k"], passk["numbers"]["bar"]), (5, 0.30))
+        self.assertEqual((passk["ok"], passk["verdict"]), (True, "SHIP"))
+        self.assertEqual((cost["numbers"]["bar"], cost["ok"]), (5, True))
+
+    def test_cost_without_a_bar_saves_numbers_only(self):
+        run("cost", str(S / "cost.csv"), "--save", "--history", self.path)
+        run("cost", str(S / "cost.csv"), "--k", "5", "--save", "--history", self.path)
+        a, b = self.lines()
+        self.assertEqual((a["ok"], a["verdict"], a["numbers"]["bar"]), (None, None, None))
+        self.assertAlmostEqual(a["numbers"]["per_reliable"], 4.4215, places=4)
+        result = json.loads(run("trend", "--history", self.path, "--json")[1])["checks"]
+        self.assertEqual(sorted(result), ["cost k=3", "cost k=5"])
+        self.assertEqual((result["cost k=3"]["headline"], result["cost k=3"]["higher_is_better"]),
+                         ("per_reliable at pass^3", False))
+
+    def test_policy_refuses_history_flags_as_bars(self):
+        for flag in ("save", "history", "label"):
+            policy = Path(self.tmp.name) / f"{flag}.json"
+            policy.write_text(json.dumps({"version": 1, "bars": {"passk": {flag: True}}}), encoding="utf-8")
+            code, _, err = run("passk", str(S / "runs.csv"), "--policy", str(policy))
+            self.assertEqual(code, 2, flag)
+            self.assertIn(f"bars.passk.{flag} is not a flag of passk", err)
 
     def test_unreadable_input_saves_nothing(self):
         code, _, _ = run("passk", str(S / "no-such-file.csv"), "--save", "--history", self.path)
@@ -133,6 +166,12 @@ class Trend(unittest.TestCase):
     def test_short_file(self):
         self.assertEqual(history.short_file("a/b/runs.csv"), "runs.csv")
         self.assertEqual(history.short_file("C:\\logs\\a_very_long_file_name_for_runs.csv"), "a_very_long_file_name...")
+
+    def test_cost_lower_is_better(self):
+        rows = [{"check": "cost", "numbers": {"k": 3, "per_reliable": 4.5}},
+                {"check": "cost", "numbers": {"k": 3, "per_reliable": 4.0}}]
+        t = history.trend_numbers([history.read_one(r) for r in rows])["cost k=3"]
+        self.assertEqual(t["direction"], "better")
 
     def test_worse_and_lower_is_better(self):
         rows = [{"check": "drift", "numbers": {"slices": {"a": {"flag": None}}}},

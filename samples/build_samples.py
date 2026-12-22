@@ -53,3 +53,7 @@ write("scores.csv", list(scores[0]), [list(r.values()) for r in scores])
 # Edition 22: how sure the agent said it was, and whether it was right.
 answers = read(ED / "tl-22-sure" / "answers.csv")
 write("answers.csv", list(answers[0]), [list(r.values()) for r in answers])
+
+# Edition 24: the lean setup, one row per run with what the run cost in rupees. Made up: a seeded simulation.
+lean = read(ED / "tl-24-cost" / "runs_lean.csv")
+write("cost.csv", list(lean[0]), [list(r.values()) for r in lean])

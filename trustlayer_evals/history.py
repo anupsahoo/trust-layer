@@ -25,8 +25,10 @@ HEADLINE = {
     "team": ("right_rate", lambda n: n.get("right_rate"), True, "rate"),
     "drift": ("slices flagged", lambda n: sum(1 for s in (n.get("slices") or {}).values() if s.get("flag")), False, "count"),
     "calibrate": ("right", lambda n: n.get("right"), True, "points"),
+    "cost": ("per_reliable", lambda n: n.get("per_reliable"), False, "plain"),
     "gate": ("items ok", lambda n: n["passed"] / n["total"] if n.get("total") else None, True, "rate"),
 }
+BY_K = ("passk", "cost")    # their headline depends on k, so runs with another k are not compared
 SPARK = "_.-=#"
 
 
@@ -42,9 +44,10 @@ def numbers_of(args) -> dict:
 
 def save_history(args) -> None:
     numbers = numbers_of(args)
+    no_bar = args.check == "cost" and numbers.get("bar") is None    # cost with no bar gives numbers, not a verdict
     line = {"when": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "label": args.label or "",
             "check": args.check, "file": args.list if args.check == "gate" else args.csv, "numbers": numbers,
-            "ok": numbers.get("ok"), "verdict": numbers.get("verdict"), "version": __version__}
+            "ok": None if no_bar else numbers.get("ok"), "verdict": numbers.get("verdict"), "version": __version__}
     path = Path(args.history or DEFAULT_HISTORY)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,12 +115,13 @@ def sparkline(values: list[float | None]) -> str:
 
 
 def group_of(run: dict) -> tuple[str, str]:
-    """Only comparable runs share a line: passk by its k, every other check by name. Gives (key, headline name)."""
+    """Only comparable runs share a line: passk and cost by their k, every other check by name.
+    Gives (key, headline name)."""
     check = run["check"]
     name = HEADLINE.get(check, ("",))[0]
     k = run["numbers"].get("k")
-    if check == "passk" and isinstance(k, int) and not isinstance(k, bool):
-        return f"passk k={k}", f"pass^{k}"
+    if check in BY_K and isinstance(k, int) and not isinstance(k, bool):
+        return f"{check} k={k}", f"pass^{k}" if check == "passk" else f"{name} at pass^{k}"
     return check, name
 
 
@@ -141,7 +145,7 @@ def trend_numbers(runs: list[dict]) -> dict:
         if len(rows) > 1 and rows[-1]["value"] is not None and rows[-2]["value"] is not None:
             change = rows[-1]["value"] - rows[-2]["value"]
             direction = "same" if abs(change) < 1e-12 else "better" if (change > 0) == higher else "worse"
-        out[key] = {"check": check, "k": rs[0]["numbers"].get("k") if check == "passk" else None, "headline": name,
+        out[key] = {"check": check, "k": rs[0]["numbers"].get("k") if check in BY_K else None, "headline": name,
                     "higher_is_better": higher, "format": fmt, "runs": rows, "change": change, "direction": direction}
     return out
 

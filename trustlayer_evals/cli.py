@@ -7,6 +7,7 @@ import sys
 from ._version import __version__
 from .adapters import cmd_adapt
 from .checks.calibrate import cmd_calibrate
+from .checks.cost import cmd_cost
 from .checks.drift import cmd_drift
 from .checks.effects import cmd_effects
 from .checks.judge import cmd_judge
@@ -15,16 +16,14 @@ from .checks.team import cmd_team
 from .common import BadInput, MissingColumns
 from .gate import cmd_gate
 from .history import cmd_trend, save_history
+from .policy import bars_for, load, subparsers
 from .report import run_with_json, run_with_report
 from .start import EXAMPLES, cmd_demo, cmd_init, welcome
 from .trace import cmd_trace
 
 
-def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else list(argv)
-    if not argv:
-        print(welcome())
-        return 0
+def build_parser() -> argparse.ArgumentParser:
+    """Every subcommand and its options. policy.py reads the checks and their flags from here."""
     parser = argparse.ArgumentParser(prog="trustlayer-evals", description="Run The Trust Layer checks on your own agent's logs.")
     parser.add_argument("--version", action="version", version=f"trustlayer-evals {__version__}")
     sub = parser.add_subparsers(dest="check", required=True)
@@ -62,8 +61,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bar", type=float, default=10, help="points a group may be oversure (default 10)")
     p.set_defaults(run=cmd_calibrate)
 
-    p = sub.add_parser("gate", help="run every check on a JSON list. Always exits 1 when one fails or cannot run")
-    p.add_argument("list")
+    p = sub.add_parser("cost", help="cost per reliably solved task. CSV columns: task, passed, cost (one row per run), "
+                                    "optional group")
+    p.add_argument("csv")
+    p.add_argument("--k", type=int, default=3, help="runs that must all pass (default 3)")
+    p.add_argument("--bar", type=float, default=None, help="the most one reliably solved task may cost (no default)")
+    p.set_defaults(run=cmd_cost)
+
+    p = sub.add_parser("gate", help="run every check on a JSON list or a trustlayer.json policy. "
+                                    "Always exits 1 when one fails or cannot run")
+    p.add_argument("list", nargs="?", help="the list or policy file (default ./trustlayer.json)")
     p.set_defaults(run=cmd_gate)
 
     for s in sub.choices.values():
@@ -73,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--save", action="store_true", help="also add this run to the history (.trustlayer/history.jsonl)")
         s.add_argument("--history", metavar="FILE", help="the history file --save adds to")
         s.add_argument("--label", default="", metavar="TEXT", help="a name for this run in the history, such as a release")
+        s.add_argument("--policy", metavar="FILE", help="take the bars from this trustlayer.json; flags given here still win")
 
     p = sub.add_parser("trend", help="how each check's numbers moved across the runs saved with --save")
     p.add_argument("--history", metavar="FILE", help="the history file to read (default .trustlayer/history.jsonl)")
@@ -103,12 +111,32 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--map", action="append", metavar="OLD=NEW", help="jsonl: rename a key on every line (repeat it)")
     p.add_argument("--type", help="jsonl: the type for lines that have none, such as outcome")
     p.set_defaults(run=cmd_adapt)
+    return parser
 
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if not argv:
+        print(welcome())
+        return 0
+    parser = build_parser()
     args = parser.parse_args(argv)
-    if args.check == "passk" and args.k < 1:
+    if getattr(args, "policy", None) and args.check != "gate":
+        try:
+            bars = bars_for(load(args.policy), args.check)
+        except BadInput as err:
+            print(f"trustlayer-evals: {err}", file=sys.stderr)
+            return 2
+        subparsers(parser)[args.check].set_defaults(**bars)    # defaults only: a flag on the command line still wins
+        args = parser.parse_args(argv)
+    if args.check == "gate" and not args.list:
+        args.list = "trustlayer.json"
+    if args.check in ("passk", "cost") and args.k < 1:
         parser.error("--k must be 1 or more")
     if args.check == "trend" and args.last is not None and args.last < 1:
         parser.error("--last must be 1 or more")
+    if args.check == "cost" and args.gate and args.bar is None:
+        parser.error("cost --gate needs --bar, the most one reliably solved task may cost, in your cost unit")
     try:
         if getattr(args, "json", False):
             code = run_with_json(args)
