@@ -116,13 +116,17 @@ def sparkline(values: list[float | None]) -> str:
 
 
 def group_of(run: dict) -> tuple[str, str]:
-    """Only comparable runs share a line: passk and cost by their k, every other check by name.
+    """Only comparable runs share a line: passk and cost by their k, giveup by its --handoff-age when it has one,
+    every other check by name.
     Gives (key, headline name)."""
     check = run["check"]
     name = HEADLINE.get(check, ("",))[0]
     k = run["numbers"].get("k")
     if check in BY_K and isinstance(k, int) and not isinstance(k, bool):
         return f"{check} k={k}", f"pass^{k}" if check == "passk" else f"{name} at pass^{k}"
+    age = run["numbers"].get("handoff_age")
+    if check == "giveup" and isinstance(age, (int, float)) and not isinstance(age, bool):
+        return f"giveup handoff-age={age:g}", f"{name}, handoffs picked up within {age:g} hours"
     return check, name
 
 

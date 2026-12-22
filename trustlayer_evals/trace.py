@@ -128,6 +128,25 @@ def _cost(a: dict, path: str, task: str, run: int) -> str:
     return repr(total)
 
 
+def _picked_up(a: dict, path: str) -> str:
+    """picked_up_hours from the outcome line, for giveup --handoff-age only: hours from the handoff until a named
+    person took it, or null when nobody did. An outcome with ended handoff must have it; a run with no outcome has none."""
+    if "outcome" not in a:
+        return ""
+    o = a["outcome"][0]
+    if "picked_up_hours" not in o:
+        if o.get("ended") == "handoff":
+            raise BadInput(f"{path}, line {o['line']}: giveup --handoff-age reads picked_up_hours from every outcome "
+                           "with ended handoff: the hours until a named person took it, or null if nobody did")
+        return ""
+    h = o["picked_up_hours"]
+    if h is None:
+        return ""
+    if isinstance(h, bool) or not isinstance(h, (int, float)) or not math.isfinite(h) or h < 0:
+        raise BadInput(f"{path}, line {o['line']}: picked_up_hours must be a number of hours, 0 or more, or null, got {h!r}")
+    return repr(float(h))
+
+
 def _giveup_row(a: dict, path: str) -> dict:
     """How one task run ended, for the giveup check. No outcome line is outcome none. An outcome's optional ended
     (done, failed or handoff) says how it ended; without it, passed true is done and false is failed. Told comes
@@ -166,8 +185,9 @@ def _attempts(events: list[dict]) -> dict:
     return out
 
 
-def rows_for(path: str, needed: tuple[str, ...]) -> list[dict]:
-    """The rows a check would read from a CSV, made from a trace."""
+def rows_for(path: str, needed: tuple[str, ...], optional: tuple[str, ...] = ()) -> list[dict]:
+    """The rows a check would read from a CSV, made from a trace. Of the optional columns, only giveup's
+    picked_up_hours is read here, and only when asked for."""
     events, errors, _ = read_trace(path)
     if errors:
         raise BadInput(f"{path} is not a valid trace. {errors[0]}. Run: trustlayer-evals trace validate {path}")
@@ -222,6 +242,9 @@ def rows_for(path: str, needed: tuple[str, ...]) -> list[dict]:
             rows.append(row)
     elif needed == GIVEUP:      # every task run, with or without an outcome line
         rows = [{"task": name(task, run), **_giveup_row(a, path)} for (task, run), a in attempts.items()]
+        if "picked_up_hours" in optional:
+            for row, a in zip(rows, attempts.values()):
+                row["picked_up_hours"] = _picked_up(a, path)
     else:
         raise BadInput(f"{path}: this check reads a CSV file for now, not a trace. "
                        "Flat JSON Lines with its columns as keys work too")
