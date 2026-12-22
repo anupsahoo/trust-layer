@@ -2,10 +2,13 @@
 # Windows, Mac and Linux, three Python versions, a fresh checkout, standard library only.
 name: CI
 
+# Text-only changes (docs, the journal, images) do not run the 12 jobs below.
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "assets/**", "journal/**", "CITATION.cff"]
   pull_request:
+    paths-ignore: ["**.md", "assets/**", "journal/**", "CITATION.cff"]
 
 concurrency:
   group: ci-${{ github.ref }}
