@@ -20,6 +20,7 @@ QUESTIONS = (
     ("calibrate", "When it says it is sure, is it right?"),
     ("cost", "What does one reliably solved task cost, and which tasks eat the spend?"),
     ("giveup", "Which tasks ended with nothing done, and nobody told the customer?"),
+    ("approvals", "Does the person who approves read the request, or approve everything?"),
     ("audit", "How often is the record's status label wrong?"),
     ("gate", "Can we ship? Runs every check on your list."),
 )
@@ -143,6 +144,17 @@ EXAMPLES = {
                        "These rows are made up. With --handoff-age 24, T02 and T03 were picked up in time. T04 (late) "
                        "and T05 (never) were\nquietly given up, T06 was told it stopped and T07 said done, not done.",
                        "trustlayer-evals giveup giveup_handoff.csv --handoff-age 24"),
+    "approvals": ("approvals.csv",
+                  "request,decision,seconds,planted\nA01,approved,14.2,0\nA02,approved,2.1,0\nA03,rejected,21.5,1\n"
+                  "A04,approved,1.8,1\nA05,approved,9.7,\nA06,approved,3.0,0\nA07,rejected,17.4,0\nA08,approved,2.4,1\n",
+                  [("request", "the id of the approval request"),
+                   ("decision", "approved or rejected"),
+                   ("seconds", "time from the request being shown to the decision"),
+                   ("planted", "optional. 1 if it was a known-bad request planted to test the reviewer, 0 if not, "
+                               "empty if unknown")],
+                  "These rows are made up. A03, A04 and A08 were planted: the reviewer caught 1 of 3. "
+                  "Without planted rows the check cannot measure the catch rate and gives no verdict.",
+                  "trustlayer-evals approvals approvals.csv"),
     "audit": ("audit.csv",
               "item,recorded,verified\nR01,done,done\nR02,done,failed\nR03,failed,failed\nR04,done,done\n"
               "R05,handoff,handoff\nR06,none,none\nR07,failed,done\nR08,done,done\n",

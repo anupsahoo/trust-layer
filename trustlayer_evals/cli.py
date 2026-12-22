@@ -6,6 +6,7 @@ import sys
 
 from ._version import __version__
 from .adapters import cmd_adapt
+from .checks.approvals import cmd_approvals
 from .checks.audit import cmd_audit
 from .checks.calibrate import cmd_calibrate
 from .checks.compare import cmd_compare
@@ -82,6 +83,15 @@ def build_parser() -> argparse.ArgumentParser:
                         "Reads the picked_up_hours column")
     p.set_defaults(run=cmd_giveup)
 
+    p = sub.add_parser("approvals", help="a person in the loop who approves everything. "
+                                         "CSV columns: request, decision, seconds, optional planted")
+    p.add_argument("csv")
+    p.add_argument("--bar", type=float, default=0.80, help="the least catch rate on planted bad requests (default 0.80)")
+    p.add_argument("--min-seconds", type=float, default=5.0, help="count decisions made in under this many seconds (default 5)")
+    p.add_argument("--real-bad", type=float, default=None, metavar="SHARE",
+                   help="your estimate of the share of real requests that are bad; warns when plants are comparable")
+    p.add_argument("--seed", type=int, default=17, help="seed for the catch rate's bootstrap interval (default 17)")
+    p.set_defaults(run=cmd_approvals)
     p = sub.add_parser("audit", help="how often the record is wrong, from a sample checked against a second source. "
                                      "CSV columns: item, recorded, verified")
     p.add_argument("csv")
@@ -135,12 +145,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(run=cmd_trace)
 
     p = sub.add_parser("adapt", help="turn an OpenTelemetry, Phoenix, Langfuse or LangSmith export, "
-                                     "or any JSON-lines log, into a trace")
-    p.add_argument("source", choices=["otel", "phoenix", "langfuse", "langsmith", "jsonl"])
+                                     "tau2-bench results, or any JSON-lines log, into a trace")
+    p.add_argument("source", choices=["otel", "phoenix", "langfuse", "langsmith", "tau2", "jsonl"])
     p.add_argument("file")
     p.add_argument("-o", "--out", required=True, help="the trace to write. An existing file is never overwritten")
     p.add_argument("--final-tool", action="append", metavar="NAME",
-                   help="otel, phoenix, langfuse, langsmith: a tool whose call is final (repeat it)")
+                   help="otel, phoenix, langfuse, langsmith, tau2: a tool whose call is final (repeat it)")
     p.add_argument("--map", action="append", metavar="OLD=NEW", help="jsonl: rename a key on every line (repeat it)")
     p.add_argument("--type", help="jsonl: the type for lines that have none, such as outcome")
     p.set_defaults(run=cmd_adapt)

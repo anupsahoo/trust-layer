@@ -63,6 +63,11 @@ write("cost.csv", list(lean[0]), [list(r.values()) for r in lean])
 shipped = read(ED / "tl-25-giveup" / "tickets_shipped.csv")
 write("giveup.csv", list(shipped[0]), [list(r.values()) for r in shipped])
 
+# Edition 27: two weeks of approval requests with known-bad ones planted, one row per request: the decision and the
+# seconds it took. Made up: a seeded simulation.
+planted = read(ED / "tl-27-approvals" / "requests_planted.csv")
+write("approvals.csv", list(planted[0]), [list(r.values()) for r in planted])
+
 # Edition 28: 100 records taken at random from the record as shipped, each checked against the payment and order
 # systems. Made up: a seeded simulation.
 audited = read(ED / "tl-28-audit" / "sample.csv")

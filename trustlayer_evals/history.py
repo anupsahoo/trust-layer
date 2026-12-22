@@ -27,6 +27,7 @@ HEADLINE = {
     "calibrate": ("right", lambda n: n.get("right"), True, "points"),
     "cost": ("per_reliable", lambda n: n.get("per_reliable"), False, "plain"),
     "giveup": ("quiet_share", lambda n: n.get("quiet_share"), False, "rate"),
+    "approvals": ("catch_rate", lambda n: n.get("catch_rate"), True, "rate"),
     "audit": ("error_rate", lambda n: n.get("error_rate"), False, "rate"),
     "gate": ("items ok", lambda n: n["passed"] / n["total"] if n.get("total") else None, True, "rate"),
 }
@@ -47,6 +48,7 @@ def numbers_of(args) -> dict:
 def save_history(args) -> None:
     numbers = numbers_of(args)
     no_bar = args.check == "cost" and numbers.get("bar") is None    # cost with no bar gives numbers, not a verdict
+    no_bar = no_bar or args.check == "approvals" and numbers.get("bar") is None    # and approvals with no planted rows
     line = {"when": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "label": args.label or "",
             "check": args.check, "file": args.list if args.check == "gate" else args.csv, "numbers": numbers,
             "ok": None if no_bar else numbers.get("ok"), "verdict": numbers.get("verdict"), "version": __version__}
