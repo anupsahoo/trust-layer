@@ -14,7 +14,7 @@ from .checks.passk import cmd_passk
 from .checks.team import cmd_team
 from .common import BadInput, MissingColumns
 from .gate import cmd_gate
-from .report import run_with_report
+from .report import run_with_json, run_with_report
 from .start import EXAMPLES, cmd_demo, cmd_init, welcome
 from .trace import cmd_trace
 
@@ -37,6 +37,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("judge", help="agreement and Cohen's kappa. CSV columns: human, judge")
     p.add_argument("csv")
     p.add_argument("--bar", type=float, default=0.70, help="kappa the judge must reach (default 0.70)")
+    p.add_argument("--interval", action="store_true", help="also print a seeded 95%% bootstrap interval for kappa")
+    p.add_argument("--seed", type=int, default=17, help="seed for --interval (default 17, as in edition 17)")
     p.set_defaults(run=cmd_judge)
 
     p = sub.add_parser("effects", help="said it against did it. CSV columns: task, text_pass, effect_pass")
@@ -66,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     for s in sub.choices.values():
         s.add_argument("--gate", action="store_true", help="exit with code 1 when the bar is missed")
         s.add_argument("--report", metavar="FILE.html", help="also save the result as one HTML page")
+        s.add_argument("--json", action="store_true", help="print the numbers as one JSON object instead of text")
 
     p = sub.add_parser("demo", help="the team check on a sample built into the tool. Needs no files")
     p.set_defaults(run=cmd_demo)
@@ -94,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.check == "passk" and args.k < 1:
         parser.error("--k must be 1 or more")
     try:
+        if getattr(args, "json", False):
+            return run_with_json(args)
         return run_with_report(args) if getattr(args, "report", None) else args.run(args)
     except MissingColumns as err:
         print(f"trustlayer-evals: {err}", file=sys.stderr)

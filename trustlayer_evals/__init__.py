@@ -15,6 +15,7 @@ Six checks and a gate, one package, standard library only.
 
 Add --gate to exit with code 1 when the bar is missed, so CI can block a release.
 Add --report result.html to also save the result as one page to share or print.
+Add --json to print the numbers as one JSON object instead of text, for CI or a dashboard.
 The CSV formats are in the README and in samples/.
 """
 from __future__ import annotations
@@ -23,7 +24,7 @@ from ._version import __version__
 from .checks.calibrate import MIN_BUCKET, calibrate_numbers, cmd_calibrate
 from .checks.drift import BASELINE_WEEKS, cmd_drift, drift_flags, drift_numbers
 from .checks.effects import cmd_effects, effects_numbers
-from .checks.judge import cmd_judge, judge_numbers
+from .checks.judge import agreement_stats, cmd_judge, judge_numbers, judge_pairs, kappa_interval
 from .checks.passk import cmd_passk, interval, pass_at_k, pass_hat_k, passk_numbers, passk_summary
 from .checks.team import cmd_team, team_numbers
 from .cli import main
