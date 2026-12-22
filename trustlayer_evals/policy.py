@@ -36,10 +36,11 @@ def subparsers(parser: argparse.ArgumentParser) -> dict[str, argparse.ArgumentPa
 
 
 def checks() -> dict[str, argparse.ArgumentParser]:
-    """The checks the command knows at runtime: every subcommand that takes --gate, gate itself excluded."""
+    """The checks the command knows at runtime: every subcommand that takes --gate, gate and scan excluded:
+    both run other checks and have no bars of their own."""
     from .cli import build_parser    # here, because cli imports this module
     return {name: p for name, p in subparsers(build_parser()).items()
-            if name != "gate" and any("--gate" in a.option_strings for a in p._actions)}
+            if name not in ("gate", "scan") and any("--gate" in a.option_strings for a in p._actions)}
 
 
 def options(parser: argparse.ArgumentParser) -> dict[str, argparse.Action]:

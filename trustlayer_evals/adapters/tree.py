@@ -71,7 +71,8 @@ def read_records(path: str, lists: tuple[str, ...]) -> list:
     """The records in a JSON export: one document or one per line. A document is a list of records,
     an object holding the list under one of the keys in lists (an API page), or one record."""
     try:
-        text = open(path, encoding="utf-8-sig").read()
+        with open(path, encoding="utf-8-sig") as f:
+            text = f.read()
     except OSError as err:
         raise BadInput(f"cannot open {path}: {err.strerror}") from None
     try:
