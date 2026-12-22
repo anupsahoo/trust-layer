@@ -21,7 +21,7 @@ trustlayer-evals team trace.jsonl
 | `task` | string | The task this belongs to, for example a ticket id. |
 | `run` | whole number, 1 or more | Which attempt at the task. Optional, 1 when missing. |
 
-Any other field is kept by your own tools and ignored by the checks. A line whose `type` is not listed here is counted and skipped, so a newer trace still reads in an older version.
+Any line may also carry an optional `cost`, see [Cost](#cost-optional-added-in-version-1). Any other field is kept by your own tools and ignored by the checks. A line whose `type` is not listed here is counted and skipped, so a newer trace still reads in an older version.
 
 Pass and fail are JSON `true` or `false`. `1` and `0` are accepted too.
 
@@ -43,11 +43,29 @@ Pass and fail are JSON `true` or `false`. `1` and `0` are accepted too.
 | --- | --- | --- |
 | `passk` | `outcome` | One row per task and run. `group` comes from the outcome. |
 | `effects` | `reply` and `outcome` | One row per task and run that has both. Said it is the reply, did it is the outcome. |
+| `cost` | `outcome`, and `cost` on at least one line of each task and run | One row per task and run, like `passk`. The cost of a run is the sum of `cost` over all its lines. |
 | `team` | `outcome` and at least one `eval` | One row per task and run. Every agent eval passed when all its `eval` lines passed. The handoff was complete when every `handoff` line was. Actions counts the `action` lines marked final. Baseline comes from `baseline` when the trace has any. |
 
 `judge`, `drift` and `calibrate` read a CSV file, or flat JSON Lines with the CSV's columns as keys, not a trace. A `.jsonl` file whose first line has no `type` field is read as flat rows.
 
 When a trace has more than one run of a task, rows for `effects` and `team` are named `task#run`, for example `T001#2`.
+
+## Cost (optional, added in version 1)
+
+Any line of the types above may carry `cost`: a number, 0 or more, in one unit you choose, such as rupees. It is what that step cost, for example one tool call and its retry. The cost of a task run is the sum of `cost` over the lines of that task and run.
+
+```json
+{"type": "action", "task": "T001", "name": "refund.lookup", "cost": 0.80}
+{"type": "action", "task": "T001", "name": "refund.pay", "final": true, "cost": 1.20}
+{"type": "outcome", "task": "T001", "passed": true}
+```
+
+This is an additive change to version 1, and the version stays 1:
+
+- `cost` is optional. A trace without it is as valid as before, and every other check reads it exactly as before.
+- `trace validate` does not look at `cost`. Only the `cost` check reads it, and it stops with the line number when a value is not a number of 0 or more (`true`, a string or `null` included).
+- A reader that does not know `cost` ignores it, as it ignores any field not listed here.
+- The `cost` check needs a cost on at least one line of every task and run that has an outcome. A run with no cost is an error, not a free run.
 
 ## Rules
 

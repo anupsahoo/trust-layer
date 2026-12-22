@@ -13,6 +13,7 @@ from pathlib import Path
 
 from ._version import __version__
 from .checks.calibrate import MIN_BUCKET, calibrate_numbers
+from .checks.cost import cost_numbers
 from .checks.drift import BASELINE_WEEKS, drift_numbers
 from .checks.effects import effects_numbers
 from .checks.judge import judge_numbers
@@ -22,7 +23,7 @@ from .common import BadInput
 from .gate import cmd_gate, gate_numbers
 
 
-GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP"}
+GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP", "WITHIN BUDGET"}
 
 
 def limit_used(args) -> str:
@@ -32,6 +33,8 @@ def limit_used(args) -> str:
             "team": lambda: f"right for the customer at least {args.bar:.0%}",
             "drift": lambda: f"control rules 1-3s, 2-2s and 4-1s against each topic's first {BASELINE_WEEKS} weeks",
             "calibrate": lambda: f"no group oversure by more than {args.bar:.0f} points",
+            "cost": lambda: "no bar set" if args.bar is None else
+            f"cost per reliably solved task (pass^{args.k}) at most {args.bar:,.2f}",
             "gate": lambda: "every item on the list runs and passes"}[args.check]()
 
 
@@ -163,6 +166,14 @@ def numbers_for(args) -> dict:
             for name, s in drift_numbers(args.csv).items()}}
     if args.check == "calibrate":
         return {**calibrate_numbers(args.csv), "bar": args.bar, "min_bucket": MIN_BUCKET}
+    if args.check == "cost":
+        def tops(x: dict) -> dict:
+            return {**x, "top": [{"task": t, f"pass^{args.k}": rel, "a_run": run, "lost_share": share}
+                                 for t, rel, run, share in x["top"]]}
+        r = tops(cost_numbers(args.csv, args.k))
+        if "groups" in r:
+            r["groups"] = {g: tops(x) for g, x in r["groups"].items()}
+        return {**r, "k": args.k, "bar": args.bar}
     raise ValueError(args.check)
 
 
