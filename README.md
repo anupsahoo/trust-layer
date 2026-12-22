@@ -97,6 +97,18 @@ Already have logs? `adapt` writes a trace from them and never overwrites a file.
 # --final-tool marks the ones a customer would feel twice. Spans can also carry trustlayer.* attributes.
 trustlayer-evals adapt otel export.json --out run.jsonl --final-tool issue_refund
 
+# Arize Phoenix: OTLP JSON, or a page from its REST API (/v1/projects/{project}/spans or .../spans/otlpv1).
+# Spans of OpenInference kind TOOL become actions named after tool.name.
+trustlayer-evals adapt phoenix spans.json --out run.jsonl --final-tool issue_refund
+
+# Langfuse: observations from /api/public/v2/observations (ask for the metadata field group).
+# Observations of type TOOL become actions; trustlayer.* keys in metadata work like the span attributes above.
+trustlayer-evals adapt langfuse observations.json --out run.jsonl --final-tool issue_refund
+
+# LangSmith: runs from /api/v1/runs/query, a list of runs, or one run per line.
+# Runs with run_type tool become actions; trustlayer.* keys go in the run's metadata (extra.metadata).
+trustlayer-evals adapt langsmith runs.json --out run.jsonl --final-tool issue_refund
+
 # any JSON-lines log: --map renames keys, --type sets the event type
 trustlayer-evals adapt jsonl log.jsonl --out run.jsonl --map case_id=task --map ok=passed --type outcome
 ```
