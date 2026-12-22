@@ -97,11 +97,31 @@ class Scan(unittest.TestCase):
 
     def test_bars_are_the_checks_own_defaults(self):
         for check, name in (("passk", "runs.csv"), ("judge", "labels_rubric_judge.csv"), ("team", "team.csv"),
-                            ("calibrate", "answers.csv"), ("effects", "effects.csv"), ("drift", "scores.csv")):
+                            ("calibrate", "answers.csv"), ("effects", "effects.csv"), ("drift", "scores.csv"),
+                            ("cost", "cost.csv")):
             _, alone, _ = run(check, str(S / name), "--json")
             result = json.loads(alone)
             for key, value in bars_for(check).items():
                 self.assertEqual(result[key], value, (check, key))
+
+    def test_cost_has_no_bar_and_is_never_a_pass(self):
+        d = self.dir / "cost"
+        d.mkdir()
+        shutil.copy(S / "cost.csv", d / "cost.csv")
+        code, out, _ = self.scan(str(d / "cost.csv"), "--json")
+        r = json.loads(out)
+        checks = r["files"][0]["checks"]
+        self.assertEqual([(c["check"], c["status"]) for c in checks], [("passk", "did not pass"), ("cost", "no bar")])
+        _, alone, _ = run("cost", str(S / "cost.csv"), "--json")
+        self.assertEqual(checks[1]["result"], json.loads(alone))
+        self.assertIsNone(checks[1]["verdict"])
+        self.assertEqual((r["ran"], r["failed"], r["no_bar"]), (2, 1, 1))
+        (d / "cost.csv").write_text("task,passed,cost\n" + "".join(f"T{i},1,0.5\n" for i in (1, 1, 1, 2, 2, 2)),
+                                    encoding="utf-8")
+        code, out, _ = self.scan(str(d), "--gate")
+        self.assertEqual(code, 0)
+        self.assertIn("cost per reliably solved task 0.50 (pass^3 100.0%)", out)
+        self.assertEqual(out.splitlines()[-1], "verdict: 1 OF 2 CHECKS PASSED, 1 HAD NO BAR")
 
     def test_exit_codes(self):
         d = self.folder()

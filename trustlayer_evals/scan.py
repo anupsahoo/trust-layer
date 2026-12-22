@@ -30,14 +30,16 @@ CHECK_COLUMNS = (
     ("team", ("task", "outcome_pass", "agent_evals_pass", "handoff_complete", "actions")),
     ("drift", ("week", "slice", "passed")),
     ("calibrate", ("confidence", "passed")),
-    ("cost", ("cost",)),
+    ("cost", ("task", "passed", "cost")),
 )
 ORDER = [c for c, _ in CHECK_COLUMNS]
 ALL_COLUMNS = tuple(dict.fromkeys(col for _, cols in CHECK_COLUMNS for col in cols))
 SUFFIXES = (".csv", ".json") + TRACE_SUFFIXES
 
 # The bars each check uses when run on its own. A policy file can supply others later, through bars_for.
-DEFAULT_BARS = {"passk": {"k": 3, "bar": 0.70}, "judge": {"bar": 0.70}, "team": {"bar": 0.90}, "calibrate": {"bar": 10}}
+# cost has no default bar: it runs without one, reports its numbers, and is neither a pass nor a fail.
+DEFAULT_BARS = {"passk": {"k": 3, "bar": 0.70}, "judge": {"bar": 0.70}, "team": {"bar": 0.90}, "calibrate": {"bar": 10},
+                "cost": {"k": 3}}
 
 
 def bars_for(check: str) -> dict:
@@ -141,6 +143,9 @@ def headline(check: str, r: dict) -> str:
     if check == "calibrate":
         gaps = [b["said"] - b["right"] for b in r["buckets"] if b["n"] >= r["min_bucket"]]
         return f"most oversure group {max(gaps):+.0f} points" if gaps else f"no group has {r['min_bucket']} answers yet"
+    if check == "cost":
+        k, per = r["k"], r["per_reliable"]
+        return f"cost per reliably solved task {'none' if per is None else f'{per:,.2f}'} (pass^{k} {r[f'pass^{k}']:.1%})"
     return ""
 
 
@@ -163,7 +168,11 @@ def run_check(check: str, path: str, shown: str) -> dict | None:
         reason = next((x for x in lines if not x.startswith("to see a file")), "it stopped with no message")
         return {"check": check, "status": "could not run", "reason": reason.replace(path, shown)}
     result = json.loads(out.getvalue())
-    return {"check": check, "status": "passed" if result["ok"] else "did not pass", "verdict": result.get("verdict"),
+    if "bar" in result and result["bar"] is None:
+        status = "no bar"           # numbers only: a check run without a bar neither passes nor fails
+    else:
+        status = "passed" if result["ok"] else "did not pass"
+    return {"check": check, "status": status, "verdict": result.get("verdict"),
             "headline": headline(check, result), "result": result}
 
 
@@ -204,15 +213,18 @@ def scan_numbers(path: str, recursive: bool = False) -> dict:
     ran = [r for r in results if r["status"] != "could not run"]
     failed = sum(r["status"] == "did not pass" for r in ran)
     stopped = len(results) - len(ran)
+    no_bar = sum(r["status"] == "no bar" for r in ran)
     if not ran:
         verdict = "NOTHING COULD BE CHECKED"
     elif failed:
         verdict = f"{failed} OF {len(ran)} CHECKS DID NOT PASS"
+    elif no_bar:
+        verdict = f"{len(ran) - no_bar} OF {len(ran)} CHECKS PASSED, {no_bar} HAD NO BAR"
     else:
         verdict = "THE 1 CHECK THAT RAN PASSED" if len(ran) == 1 else f"ALL {len(ran)} CHECKS THAT RAN PASSED"
     if stopped:
         verdict += f", {stopped} COULD NOT RUN"
-    return {"path": path, "files": out, "ran": len(ran), "failed": failed,
+    return {"path": path, "files": out, "ran": len(ran), "failed": failed, "no_bar": no_bar,
             "could_not_run": stopped, "verdict": verdict, "ok": bool(ran) and not failed and not stopped,
             "bars": {c: bars_for(c) for c in ORDER if bars_for(c)}}
 
@@ -232,6 +244,8 @@ def print_scan(r: dict, gate: bool = False) -> None:
         if f["note"]:
             print(f"{f['file']:<{width}}{f['kind'] or '-':<{kinds}}{'-':<11}{f['note']}")
     print(f"{r['ran']} check{'' if r['ran'] == 1 else 's'} ran, {r['failed']} did not pass")
+    if r["no_bar"]:
+        print(f"{r['no_bar']} ran with no bar: numbers only, neither a pass nor a fail")
     if r["could_not_run"]:
         print(f"{r['could_not_run']} could not run, and none of them counts as a pass"
               f"{'. With --gate each one counts as a fail' if gate else ''}")

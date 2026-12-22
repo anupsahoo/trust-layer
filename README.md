@@ -38,14 +38,15 @@ trustlayer-evals scan logs/
 ```
 
 ```
-scan of samples: 10 files
+scan of samples: 11 files
 answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
 build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
-effects.csv              csv         effects    did not pass    said it, did not do it: 9 of 12
-labels_rubric_judge.csv  csv         judge      passed          kappa 0.93   TRUST THE JUDGE
+cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
+cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
 ...
-8 checks ran, 7 did not pass
-verdict: 7 OF 8 CHECKS DID NOT PASS
+10 checks ran, 8 did not pass
+1 ran with no bar: numbers only, neither a pass nor a fail
+verdict: 8 OF 10 CHECKS DID NOT PASS
 ```
 
 - A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
@@ -53,6 +54,7 @@ verdict: 7 OF 8 CHECKS DID NOT PASS
 - An OpenTelemetry, Phoenix, Langfuse or LangSmith export is turned into a trace in a temporary folder, as `adapt` would, and read as a trace. Nothing is written next to your files.
 - A file it cannot read gets one line saying why. A check that cannot run says why too, is never counted as a pass, and the verdict line says how many could not run.
 - Each check prints the same numbers it prints when run on its own. Files are read in name order.
+- `cost` has no default bar, so scan runs it without one: it reports the numbers and is neither a pass nor a fail.
 
 `--recursive` also reads the folders inside the folder. `--json` prints every result as one JSON object, keys sorted, with each check's own `--json` object under `result`. `--gate` exits with code 1 when a check did not pass or could not run, as in `gate`: a missing log is never a pass. Without it the exit code is 0. Either way it is 2 when no check could run at all.
 
