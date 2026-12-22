@@ -253,6 +253,10 @@ class Start(unittest.TestCase):
 
 
 class Init(unittest.TestCase):
+    def test_every_check_on_one_file_has_an_example(self):
+        from trustlayer_evals import policy
+        self.assertLessEqual(set(policy.checks()) - {"compare"}, set(check.EXAMPLES))
+
     def test_every_example_is_read_by_its_check(self):
         with tempfile.TemporaryDirectory() as d, inside(d):
             for name, (file, *_, nxt) in check.EXAMPLES.items():
