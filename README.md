@@ -130,6 +130,36 @@ trustlayer-evals adapt langsmith runs.json --out run.jsonl --final-tool issue_re
 trustlayer-evals adapt jsonl log.jsonl --out run.jsonl --map case_id=task --map ok=passed --type outcome
 ```
 
+### Why did this task fail?
+
+A number says how many runs failed. `why` tells the story of one task in a trace: every line of every run in order,
+the actions with any extra fields the trace has (such as `args` or `cost`), each handoff with what it passed and which
+required fields it lost, what the reply said against the outcome, and the first line where the trace shows something
+went wrong. It only says what the trace holds and never guesses.
+
+```bash
+trustlayer-evals why run.jsonl          # the tasks that failed at least one run, worst first, and the next command
+trustlayer-evals why run.jsonl R-7      # the timeline of task R-7
+```
+
+```
+why R-7 in run.jsonl: 1 run
+run 1
+  line 2    eval     payer passed its own eval
+  line 3    handoff  triage -> payer  passed {"order": 41}  missing refunded   <- first thing wrong
+  line 4    action   lookup_order
+  line 5    action   issue_refund  (final)
+  line 6    action   issue_refund  (final)  ran again
+  line 7    outcome  failed for the customer  (effect_pass 0)
+run 1: failed - the handoff from triage to payer lost refunded; issue_refund ran twice
+0 of 1 runs passed. pass^1 for this task: no
+```
+
+It names a problem when the lines show one: a handoff missing a required field, a final action that ran more than
+once, an agent that failed its own eval, a wrong reply, or a reply that looked right while the outcome failed.
+`--json` prints the same as one JSON object with sorted keys. It exits with 0, or with 2 when the trace cannot be read
+or has no such task; then it lists the task names closest to the one you typed. It reads any trace `adapt` writes.
+
 ### Or JSON Lines
 
 Every check also reads flat JSON Lines: a `.jsonl` or `.ndjson` file with one JSON object per line and the CSV's columns as keys. Keys match without case, extra keys are ignored, and pass or fail can be `true` or `false`. A file whose first line has a `type` key is read as a trace.
