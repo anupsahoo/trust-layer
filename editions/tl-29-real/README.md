@@ -52,7 +52,7 @@ One file at a time, with the tool itself:
 ```bash
 trustlayer-evals adapt tau2 <one results file>.json --out run.jsonl
 trustlayer-evals trace validate run.jsonl
-trustlayer-evals passk run.jsonl --k 4    # its interval is not the one this edition uses, see below
+trustlayer-evals passk run.jsonl --k 4    # the same pass^4 and interval as the table below
 trustlayer-evals effects run.jsonl      # airline and retail
 ```
 
@@ -60,19 +60,19 @@ trustlayer-evals effects run.jsonl      # airline and retail
 
 ```
 agent / domain      tasks  runs  graded  pass^1  95% interval  pass^4  95% interval    gap  95% interval
-agent A / airline      50   200  100.0%   59.0%    47% to 70%   38.0%    24% to 52%  21.0%    13% to 29%
-agent A / retail      114   456  100.0%   71.5%    65% to 78%   45.6%    37% to 55%  25.9%    20% to 32%
+agent A / airline      50   200  100.0%   59.0%    48% to 70%   38.0%    26% to 52%  21.0%    14% to 29%
+agent A / retail      114   456  100.0%   71.5%    66% to 77%   45.6%    38% to 54%  25.9%    20% to 31%
 agent A / telecom     114   456  100.0%   42.1%    35% to 50%   26.3%    18% to 34%  15.8%    11% to 20%
-agent B / airline      50   200  100.0%   56.0%    44% to 67%   40.0%    26% to 54%  16.0%     9% to 23%
-agent B / retail      114   456  100.0%   74.1%    68% to 80%   52.6%    43% to 62%  21.5%    16% to 27%
-agent B / telecom     114   456   99.3%   34.2%    27% to 41%   19.3%    12% to 26%  14.9%    11% to 20%
-agent C / airline      50   200  100.0%   50.0%    38% to 62%   36.0%    22% to 50%  14.0%     8% to 21%
-agent C / retail      114   456  100.0%   78.7%    73% to 84%   59.6%    51% to 68%  19.1%    14% to 25%
-agent C / telecom     114   456   99.8%   49.3%    42% to 57%   25.4%    18% to 33%  23.9%    18% to 29%
-agent D / airline      50   200  100.0%   50.5%    39% to 62%   26.0%    14% to 40%  24.5%    15% to 34%
+agent B / airline      50   200  100.0%   56.0%    44% to 66%   40.0%    26% to 54%  16.0%    10% to 23%
+agent B / retail      114   456  100.0%   74.1%    67% to 80%   52.6%    43% to 61%  21.5%    16% to 27%
+agent B / telecom     114   456   99.3%   34.2%    27% to 42%   19.3%    12% to 26%  14.9%    10% to 19%
+agent C / airline      50   200  100.0%   50.0%    38% to 62%   36.0%    22% to 50%  14.0%     8% to 20%
+agent C / retail      114   456  100.0%   78.7%    73% to 84%   59.6%    51% to 68%  19.1%    14% to 24%
+agent C / telecom     114   456   99.8%   49.3%    42% to 57%   25.4%    18% to 34%  23.9%    19% to 30%
+agent D / airline      50   200  100.0%   50.5%    40% to 62%   26.0%    14% to 40%  24.5%    16% to 34%
 agent D / retail      114   456  100.0%   66.0%    59% to 72%   38.6%    30% to 47%  27.4%    22% to 33%
 agent D / telecom     114   456   93.0%   43.9%    37% to 51%   17.5%    11% to 25%  26.3%    21% to 32%
-Intervals: tasks resampled, 2000 draws, seed 29, percentile; the gap is paired (see the README).
+Intervals: tasks resampled, 1000 draws, seed 191, percentile; the gap is paired (see the README).
 
 How each run ended (giveup's rule; told is not recorded, so quiet is the most it could be)
 agent / domain          finished  handed over   hit limit  passed, no tool  quiet at most  left expecting transfer
@@ -120,11 +120,10 @@ What the columns are:
   4,448 runs (0.8%) were not graded, 32 of them agent D's telecom runs.
 - pass^1 and pass^4: the points come from the `passk` check on the 4 runs of each task. pass^1 is the mean share of
   runs that passed; pass^4 is the chance that all 4 runs of a task pass. gap is pass^1 minus pass^4.
-- The intervals are this edition's own (`trustlayer_evals/intervals.py`, new and used only here), not the `passk` check's. The check redraws each task's runs from its pass rate
-  c/4, which pulls pass^4 toward (c/4)^4, below its unbiased point, and its basic interval then mirrors that pull and sits
-  too low. Here only the tasks are resampled (2,000 draws, seed 29, 2.5th and 97.5th percentiles), each keeping its own
-  4 runs, and the same draw gives pass^1, pass^4 and the gap, so the gap's interval is paired. The check itself is not
-  changed by this edition.
+- The intervals for pass^1 and pass^4 are the `passk` check's own, as fixed in 0.8.0: whole tasks resampled with their
+  own 4 runs, 1,000 draws, seed 191, 2.5th and 97.5th percentiles. Before 0.8.0 the check also redrew each task's runs,
+  which pulled its interval below the point. The gap's interval (`trustlayer_evals/intervals.py`) uses the same helper
+  and seed, so every draw uses the same tasks for all three: the gap is paired.
 - finished, handed over, quiet at most: the `giveup` rule run by run. Finished is a run the benchmark passed with at
   least one tool call. Handed over is a run where the agent called `transfer_to_human_agents`, passed or not. Quiet at
   most is every other run. tau2-bench does not record what the customer was told, so these cannot be split into "told
@@ -190,7 +189,7 @@ say nothing about any agent. CI runs them.
 agent / domain        tasks  runs  graded  pass^1  95% interval  pass^4  95% interval    gap  95% interval
 synthetic / airline       3    12  100.0%   66.7%    50% to 75%    0.0%      0% to 0%  66.7%    50% to 75%
 synthetic / telecom       2     8   75.0%   75.0%    75% to 75%    0.0%      0% to 0%  75.0%    75% to 75%
-Intervals: tasks resampled, 2000 draws, seed 29, percentile; the gap is paired (see the README).
+Intervals: tasks resampled, 1000 draws, seed 191, percentile; the gap is paired (see the README).
 
 How each run ended (giveup's rule; told is not recorded, so quiet is the most it could be)
 agent / domain            finished  handed over   hit limit  passed, no tool  quiet at most  left expecting transfer

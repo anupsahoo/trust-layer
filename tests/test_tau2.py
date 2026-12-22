@@ -12,7 +12,8 @@ from pathlib import Path
 
 from test_check import run
 from trustlayer_evals.adapters.tau2 import passed
-from trustlayer_evals.intervals import task_bootstrap
+from trustlayer_evals.checks.passk import interval, pass_hat_k, task_interval
+from trustlayer_evals.intervals import gap_interval
 
 EXPORTS = Path(__file__).parent / "exports"
 MODEL = "acme-chat-9-2031"       # a made-up model name; it must never reach the trace
@@ -223,32 +224,38 @@ class SyntheticFixture(unittest.TestCase):
         self.assertEqual(sum(not o["graded"] for o in outs.values()), 2)
 
 
-class TaskBootstrap(unittest.TestCase):
-    """trustlayer_evals.intervals.task_bootstrap, the interval edition 29 uses for pass^1, pass^4 and the gap."""
+class GapInterval(unittest.TestCase):
+    """trustlayer_evals.intervals.gap_interval: pass^1 - pass^k, paired with the passk check's own intervals."""
 
-    def test_seeded_and_exact_when_every_run_passes(self):
-        self.assertEqual(task_bootstrap([(4, 4)] * 30, 4),
-                         {"pass^1": [1.0, 1.0], "pass^4": [1.0, 1.0], "gap": [0.0, 0.0]})
-        counts = [(4, c) for c in (4, 4, 3, 2, 4, 0, 1, 4, 3, 4)] * 5
-        self.assertEqual(task_bootstrap(counts, 4), task_bootstrap(counts, 4))
-        self.assertNotEqual(task_bootstrap(counts, 4), task_bootstrap(counts, 4, seed=30))
+    def test_exact_when_every_run_passes_or_fails(self):
+        self.assertEqual(gap_interval([(4, 4)] * 30, 4), (0.0, 0.0))
+        self.assertEqual(gap_interval([(4, 0)] * 30, 4), (0.0, 0.0))
 
-    def test_centred_on_the_point_not_below_it(self):
+    def test_centred_on_the_gap_and_seeded(self):
         counts = [(4, 4)] * 40 + [(4, 3)] * 40 + [(4, 1)] * 20      # pass^1 0.75, pass^4 0.40
-        ci = task_bootstrap(counts, 4)
-        lo, hi = ci["pass^4"]
-        self.assertLess(lo, 0.40)
-        self.assertGreater(hi, 0.40)
-        self.assertLess(abs((lo + hi) / 2 - 0.40), 0.02)
-        g_lo, g_hi = ci["gap"]          # paired: within a task pass^1 is never below pass^4
-        self.assertGreater(g_lo, 0)
-        self.assertLess(abs((g_lo + g_hi) / 2 - 0.35), 0.02)
+        lo, hi = gap_interval(counts, 4)
+        self.assertGreater(lo, 0)                       # within a task pass^1 is never below pass^4
+        self.assertLess(lo, 0.35)
+        self.assertGreater(hi, 0.35)
+        self.assertLess(abs((lo + hi) / 2 - 0.35), 0.02)
+        self.assertEqual(gap_interval(counts, 4), gap_interval(counts, 4))
+
+    def test_paired_with_the_passk_intervals(self):
+        """The same seed draws the same tasks: the helper gives passk's interval exactly, and the gap's bounds sit
+        within what pass^1 and pass^4 allow."""
+        counts = [(4, c) for c in (4, 4, 3, 2, 4, 0, 1, 4, 3, 4, 2, 1)] * 4
+        self.assertEqual(task_interval([pass_hat_k(n, c, 4) for n, c in counts]), interval(counts, 4))
+        lo1, hi1 = interval(counts, 1)
+        lo4, hi4 = interval(counts, 4)
+        lo, hi = gap_interval(counts, 4)
+        self.assertLessEqual(lo, hi1 - lo4)
+        self.assertGreaterEqual(hi, lo1 - hi4)
 
     def test_needs_k_runs(self):
         with self.assertRaises(ValueError):
-            task_bootstrap([(3, 3)], 4)
+            gap_interval([(3, 3)], 4)
         with self.assertRaises(ValueError):
-            task_bootstrap([], 4)
+            gap_interval([], 4)
 
 
 class BadInputs(unittest.TestCase):

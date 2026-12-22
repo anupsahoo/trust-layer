@@ -3,7 +3,7 @@
 No simulation of our own. Every number here comes from conversations recorded by tau2-bench, a public benchmark
 for customer-service agents (airline, retail, telecom), each task run 4 times. The runs are read by the tool's own
 importer (trustlayer-evals adapt tau2) and counted with the tool's own checks:
-  passk    pass^1 and pass^4 across the 4 runs of each task. The intervals are this edition's own (see interval())
+  passk    pass^1 and pass^4 across the 4 runs of each task, with the check's own intervals, and the gap between
   giveup   only as far as the fields allow. tau2 records how a run ended (handed over, step limit, graded pass
            or fail) but not what the customer was told, so told is unknown. A run that failed and was not
            handed over is counted, and is the most that could have been quietly given up
@@ -36,16 +36,16 @@ sys.path.insert(0, str(ROOT))
 
 from trustlayer_evals.checks.effects import effects_numbers  # noqa: E402
 from trustlayer_evals.checks.giveup import REASONS, how_it_ended  # noqa: E402
-from trustlayer_evals.checks.passk import passk_numbers  # noqa: E402
+from trustlayer_evals.checks.passk import interval as passk_interval, passk_numbers  # noqa: E402
 from trustlayer_evals.cli import main as tool  # noqa: E402
-from trustlayer_evals.intervals import task_bootstrap  # noqa: E402
+from trustlayer_evals.intervals import gap_interval  # noqa: E402
 
 SYNTHETIC = sorted((ROOT / "tests" / "exports").glob("tau2_synthetic_*.json"))
 FULL = re.compile(r"_(airline|retail|telecom)_(default|base)_.*\.json$")    # the paper's main runs, not the ablations
 LABELS = {"a358ef057495f423": "agent A", "0ff1a2bedba035fe": "agent B",     # first 16 hex digits of the SHA-256
           "afc6dcfc4a3e5286": "agent C", "483479e4a39fa903": "agent D"}     # of each agent's model name
 K = 4
-BOOT, SEED = 2000, 29
+BOOT, SEED = 1000, 191          # the passk check's own draws and seed
 
 
 # 1. The files and their labels --------------------------------------------------------------
@@ -82,10 +82,10 @@ def imported(f: Path, folder: str) -> tuple[str, list[dict]]:
 
 # 2. The interval -------------------------------------------------------------------------------
 def interval(counts: list[tuple[int, int]], k: int = K) -> dict:
-    """Seeded 95% percentile intervals for pass^1, pass^k and the gap, resampling tasks only, paired.
-    Not the passk check's interval: that one redraws each task's runs from c/n, which pulls pass^k toward (c/n)^k,
-    below the unbiased point. The edition uses this one instead and does not change the check."""
-    return task_bootstrap(counts, k, BOOT, SEED)
+    """95% intervals for pass^1 and pass^k (the passk check's own: tasks resampled, percentile) and for the gap
+    between them. All three use the same seed, so the same resampled tasks: the gap is paired."""
+    return {"pass^1": list(passk_interval(counts, 1, BOOT, SEED)), f"pass^{k}": list(passk_interval(counts, k, BOOT, SEED)),
+            "gap": list(gap_interval(counts, k, BOOT, SEED))}
 
 
 # 3. The numbers of one agent in one domain --------------------------------------------------------
