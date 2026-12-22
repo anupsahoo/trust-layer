@@ -138,6 +138,27 @@ The object holds the numbers the check already computes, plus `check`, the `bar`
 
 The exit code is the same as without `--json`, with or without `--gate`. A file that cannot be read still prints the error on stderr and exits with code 2. With `--report`, the page still shows the text.
 
+### Keep a history, see the trend
+
+Add `--save` to any check, or to `gate`, and it also adds one line to `.trustlayer/history.jsonl` in the current folder: when it ran, the file, the same numbers `--json` prints, the verdict and the tool version. `--history FILE` saves to another file, and `--label TEXT` names the run, for example after a release. What the check prints and its exit code stay the same; the only extra is one line on stderr saying where it saved.
+
+```bash
+trustlayer-evals judge labels_tone_judge.csv --save --label 25.8
+trustlayer-evals judge labels_rubric_judge.csv --save --label 25.9
+trustlayer-evals trend
+```
+
+```
+judge: kappa over 2 runs
+  when              label          file                        value  verdict
+  2026-12-15 09:30  25.8           labels_tone_judge.csv        0.00  DO NOT TRUST THE JUDGE YET
+  2026-12-22 09:30  25.9           labels_rubric_judge.csv      0.93  TRUST THE JUDGE
+  trend: [_#]
+  since last: better, 0.00 -> 0.93 (+0.93)
+```
+
+`trend` shows each check in the history: one row per run with its file, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. Only comparable runs share a table: passk and cost runs are grouped by their `--k`, so pass^3 and pass^5 are shown apart. With `--policy`, the saved numbers hold the bars the policy set. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate, `per_reliable` for cost (lower is better) and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
+
 ### Read a trace instead of a CSV
 
 `passk`, `effects`, `team`, `cost` and `giveup` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.
@@ -227,7 +248,7 @@ Or use it as a GitHub Action, with nothing to copy into your repo. The result is
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: anupsahoo/trust-layer@v0.5.0
+- uses: anupsahoo/trust-layer@v0.6.0
   with:
     check: passk        # or any check above, or gate with a JSON list
     file: runs.csv

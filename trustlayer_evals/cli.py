@@ -1,4 +1,4 @@
-"""The trustlayer-evals command: one subcommand per check, plus gate, demo and init."""
+"""The trustlayer-evals command: one subcommand per check, plus gate, trend, demo and init."""
 from __future__ import annotations
 
 import argparse
@@ -17,6 +17,7 @@ from .checks.passk import cmd_passk
 from .checks.team import cmd_team
 from .common import BadInput, MissingColumns
 from .gate import cmd_gate
+from .history import cmd_trend, save_history
 from .policy import bars_for, load, subparsers
 from .report import run_with_json, run_with_report
 from .scan import cmd_scan
@@ -86,7 +87,17 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument("--gate", action="store_true", help="exit with code 1 when the bar is missed")
         s.add_argument("--report", metavar="FILE.html", help="also save the result as one HTML page")
         s.add_argument("--json", action="store_true", help="print the numbers as one JSON object instead of text")
+        s.add_argument("--save", action="store_true", help="also add this run to the history (.trustlayer/history.jsonl)")
+        s.add_argument("--history", metavar="FILE", help="the history file --save adds to")
+        s.add_argument("--label", default="", metavar="TEXT", help="a name for this run in the history, such as a release")
         s.add_argument("--policy", metavar="FILE", help="take the bars from this trustlayer.json; flags given here still win")
+
+    p = sub.add_parser("trend", help="how each check's numbers moved across the runs saved with --save")
+    p.add_argument("--history", metavar="FILE", help="the history file to read (default .trustlayer/history.jsonl)")
+    p.add_argument("--check", dest="only", metavar="NAME", help="only this check")
+    p.add_argument("--last", type=int, metavar="N", help="only the last N runs of each check")
+    p.add_argument("--json", dest="as_json", action="store_true", help="print one JSON object instead of text")
+    p.set_defaults(run=cmd_trend)
 
     p = sub.add_parser("compare", help="did this release make it worse? Two passk files, old then new, task by task")
     p.add_argument("old")
@@ -161,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
         args.list = "trustlayer.json"
     if args.check in ("passk", "cost") and args.k < 1:
         parser.error("--k must be 1 or more")
+    if args.check == "trend" and args.last is not None and args.last < 1:
+        parser.error("--last must be 1 or more")
     if args.check == "compare" and (args.k < 1 or args.top < 0):
         parser.error("--k must be 1 or more, and --top 0 or more")
     if args.check == "cost" and args.gate and args.bar is None:
@@ -169,8 +182,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.check == "compare":     # prints its own text or JSON
             return args.run(args)
         if getattr(args, "json", False):
-            return run_with_json(args)
-        return run_with_report(args) if getattr(args, "report", None) else args.run(args)
+            code = run_with_json(args)
+        else:
+            code = run_with_report(args) if getattr(args, "report", None) else args.run(args)
+        if getattr(args, "save", False):
+            sys.stdout.flush()
+            save_history(args)
+        return code
     except MissingColumns as err:
         print(f"trustlayer-evals: {err}", file=sys.stderr)
         print(f"trustlayer-evals: to see a file with the right columns, run: trustlayer-evals init "
