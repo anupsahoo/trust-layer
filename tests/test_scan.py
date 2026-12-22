@@ -177,6 +177,21 @@ class Scan(unittest.TestCase):
         self.assertIn("cost per reliably solved task 0.50 (pass^3 100.0%)", out)
         self.assertEqual(out.splitlines()[-1], "verdict: 1 OF 2 CHECKS PASSED, 1 HAD NO BAR")
 
+    def test_giveup_runs_on_its_columns_and_on_traces_that_say_how_runs_ended(self):
+        shutil.copy(S / "giveup.csv", self.dir / "giveup.csv")
+        told = [{**e, "told": "done"} if e["type"] == "reply" else e for e in TRACE]
+        (self.dir / "told.jsonl").write_text(lines(told), encoding="utf-8")
+        (self.dir / "plain.jsonl").write_text(lines(TRACE), encoding="utf-8")
+        code, out, err = self.scan(str(self.dir))
+        self.assertEqual((code, err), (0, ""))
+        checks = {(x.split()[0], x.split()[2]) for x in out.splitlines()[1:-2] if len(x.split()) > 2}
+        self.assertIn(("giveup.csv", "giveup"), checks)
+        self.assertIn(("told.jsonl", "giveup"), checks)
+        self.assertNotIn(("plain.jsonl", "giveup"), checks)
+        self.assertIn("quietly given up 71 of 400 (17.8%)", out)
+        alone = run("giveup", str(S / "giveup.csv"), "--json")[1]
+        self.assertEqual(json.loads(alone)["quiet"], 71)
+
     def test_exit_codes(self):
         d = self.folder()
         self.assertEqual(self.scan(str(d))[0], 0)

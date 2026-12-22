@@ -38,19 +38,19 @@ trustlayer-evals scan logs/
 ```
 
 ```
-scan of samples: 11 files
+scan of samples: 13 files
 answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
 build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
 cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
 cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
 ...
-10 checks ran, 8 did not pass
+12 checks ran, 10 did not pass
 1 ran with no bar: numbers only, neither a pass nor a fail
-verdict: 8 OF 10 CHECKS DID NOT PASS
+verdict: 10 OF 12 CHECKS DID NOT PASS
 ```
 
 - A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
-- A trace feeds `passk`, `effects` and `team`, as far as its events allow.
+- A trace feeds `passk`, `effects` and `team`, as far as its events allow. It feeds `giveup` only when its lines say how runs ended (`told` or `ended`), because without them every run would look given up.
 - An OpenTelemetry, Phoenix, Langfuse or LangSmith export is turned into a trace in a temporary folder, as `adapt` would, and read as a trace. Nothing is written next to your files.
 - A file it cannot read gets one line saying why. A check that cannot run says why too, is never counted as a pass, and the verdict line says how many could not run.
 - Each check prints the same numbers it prints when run on its own. Files are read in name order.
@@ -83,6 +83,7 @@ python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 | `drift` | Did one topic get worse while the average held? | `week`, `slice`, `passed`, one row per question per week | 21 |
 | `calibrate` | When it says it is sure, is it right? | `confidence` (0 to 100), `passed` | 22 |
 | `cost` | What does one reliably solved task cost, and which tasks eat the spend? | `task`, `passed`, `cost`, one row per run. Optional `group` | 24 |
+| `giveup` | Which tasks ended with nothing done, and nobody told the customer? | `task`, `outcome`, `actions`, `told`, one row per task or per run. Optional `hit_limit` | 25 |
 | `gate` | Can we ship? Runs every check on your list | A JSON list, see [`samples/release.json`](https://github.com/anupsahoo/trust-layer/blob/main/samples/release.json) | 23 |
 
 Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](https://github.com/anupsahoo/trust-layer/tree/main/samples).
@@ -112,6 +113,14 @@ Add `--interval` to also see how much kappa could move if the labelled items wer
 ```bash
 python3 check.py cost samples/cost.csv --k 3 --bar 5.00
 ```
+
+**giveup** counts the tasks an agent quietly gave up: the work was not done, nobody holds it, and the customer was not told it stopped. Each row says how a task ended in two places. `outcome` is what the system of record shows: `done`, `failed`, `handoff` (a person or a queue has it) or `none` (nothing was recorded). `told` is what the last message told the customer, in the same words: `done`, `failed` (it cannot be done), `handoff` (someone else will take it) or `none` (no closing message, or a soft stop such as "I'll look into it"). `actions` is how many things the agent did for the task: tool calls, records written, a handoff raised. An empty `outcome` or `told` is `none`. A task is fine when it finished (outcome `done` with at least one action), was handed over (outcome `handoff`), or stopped and said so (told `failed`). Every other task is quietly given up, with the first reason that applies: said done, not done; said handed over, nobody has it; hit the limit (the optional `hit_limit` column is 1 when a step, turn or time limit stopped the run); ended with no outcome; failed, customer not told. It prints how many tasks ended each way, the reasons, and the quiet tasks, worst first when a task has more than one run. `--bar 0.02` is the most share of tasks that may be quietly given up (default 0.02, one task in 50). The bar is low because an honest failure reaches a person and a quiet one reaches nobody: the customer waits for something that will never come, and the team does not know to look. The sample [`samples/giveup.csv`](https://github.com/anupsahoo/trust-layer/blob/main/samples/giveup.csv) is made up: 400 support tickets from the seeded simulation in edition 25, the agent as shipped.
+
+```bash
+python3 check.py giveup samples/giveup.csv --bar 0.02
+```
+
+In a trace, a task run with no `outcome` line is outcome `none`; an outcome's optional `ended` field (`done`, `failed` or `handoff`) says how it ended, and without it `passed` true is `done` and false is `failed`. `told` comes from the optional `told` field of the run's last `reply` line (no reply line is `none`), `actions` counts every `action` line, and any line with `"hit_limit": true` sets `hit_limit`. See [spec/trace-v1.md](spec/trace-v1.md).
 
 **gate** runs your whole list. A check that cannot run counts as a fail, because a missing log is never a pass.
 
@@ -152,7 +161,7 @@ judge: kappa over 2 runs
 
 ### Read a trace instead of a CSV
 
-`passk`, `effects`, `team` and `cost` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.
+`passk`, `effects`, `team`, `cost` and `giveup` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.
 
 ```bash
 trustlayer-evals trace validate run.jsonl   # broken lines by number, and which checks it can feed

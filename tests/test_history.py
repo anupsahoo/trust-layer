@@ -15,7 +15,7 @@ from trustlayer_evals import history
 
 CHECKS = [("passk", "runs.csv"), ("judge", "labels_rubric_judge.csv"), ("effects", "effects.csv"),
           ("team", "team.csv"), ("drift", "scores.csv"), ("calibrate", "answers.csv"),
-          ("cost", "cost.csv")]
+          ("cost", "cost.csv"), ("giveup", "giveup.csv")]
 
 
 class Save(unittest.TestCase):
@@ -172,6 +172,12 @@ class Trend(unittest.TestCase):
                 {"check": "cost", "numbers": {"k": 3, "per_reliable": 4.0}}]
         t = history.trend_numbers([history.read_one(r) for r in rows])["cost k=3"]
         self.assertEqual(t["direction"], "better")
+
+    def test_giveup_lower_is_better(self):
+        rows = [{"check": "giveup", "numbers": {"quiet_share": 0.1775}},
+                {"check": "giveup", "numbers": {"quiet_share": 0.0275}}]
+        t = history.trend_numbers([history.read_one(r) for r in rows])["giveup"]
+        self.assertEqual((t["headline"], t["direction"]), ("quiet_share", "better"))
 
     def test_worse_and_lower_is_better(self):
         rows = [{"check": "drift", "numbers": {"slices": {"a": {"flag": None}}}},

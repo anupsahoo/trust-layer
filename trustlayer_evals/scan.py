@@ -34,6 +34,7 @@ CHECK_COLUMNS = (
     ("drift", ("week", "slice", "passed")),
     ("calibrate", ("confidence", "passed")),
     ("cost", ("task", "passed", "cost")),
+    ("giveup", ("task", "outcome", "actions", "told")),
 )
 ORDER = [c for c, _ in CHECK_COLUMNS]
 ALL_COLUMNS = tuple(dict.fromkeys(col for _, cols in CHECK_COLUMNS for col in cols))
@@ -70,7 +71,9 @@ def trace_checks(path: str) -> list[str]:
     attempts = _attempts(events).values()
     fits = {"passk": any("outcome" in a for a in attempts),
             "effects": any("outcome" in a and "reply" in a for a in attempts),
-            "team": any("outcome" in a and "eval" in a for a in attempts)}
+            "team": any("outcome" in a and "eval" in a for a in attempts),
+            # giveup reads fields a trace adds on purpose; without them every run would look given up
+            "giveup": any("told" in e or "ended" in e for a in attempts for es in a.values() for e in es)}
     return [c for c in ORDER if fits.get(c)]
 
 
@@ -142,6 +145,8 @@ def headline(check: str, r: dict) -> str:
     if check == "cost":
         k, per = r["k"], r["per_reliable"]
         return f"cost per reliably solved task {'none' if per is None else f'{per:,.2f}'} (pass^{k} {r[f'pass^{k}']:.1%})"
+    if check == "giveup":
+        return f"quietly given up {r['quiet']} of {r['n']} ({r['quiet_share']:.1%})"
     return ""
 
 

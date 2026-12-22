@@ -17,6 +17,8 @@ PASSK = ("task", "passed")
 EFFECTS = ("task", "text_pass", "effect_pass")
 TEAM = ("task", "outcome_pass", "agent_evals_pass", "handoff_complete", "actions")
 COST = ("task", "passed", "cost")
+GIVEUP = ("task", "outcome", "actions", "told")
+ENDS = ("done", "failed", "handoff", "none")
 
 
 def is_trace(path: str) -> bool:
@@ -126,6 +128,36 @@ def _cost(a: dict, path: str, task: str, run: int) -> str:
     return repr(total)
 
 
+def _giveup_row(a: dict, path: str) -> dict:
+    """How one task run ended, for the giveup check. No outcome line is outcome none. An outcome's optional ended
+    (done, failed or handoff) says how it ended; without it, passed true is done and false is failed. Told comes
+    from the optional told field of the last reply line; no reply line is told none. Actions counts every action
+    line. hit_limit is 1 when any line has hit_limit true. Only this check reads ended, told and hit_limit."""
+    def field(e: dict, key: str, allowed: tuple[str, ...]) -> str:
+        v = e.get(key)
+        if v not in allowed:
+            raise BadInput(f"{path}, line {e['line']}: {key} must be {', '.join(allowed[:-1])} or {allowed[-1]}, got {v!r}")
+        return v
+
+    outcome = "none"
+    if "outcome" in a:
+        o = a["outcome"][0]
+        outcome = field(o, "ended", ENDS[:3]) if "ended" in o else "done" if _passed(o["passed"]) else "failed"
+    told = "none"
+    if "reply" in a:
+        last = a["reply"][-1]
+        if "told" not in last:
+            raise BadInput(f"{path}, line {last['line']}: giveup reads told from the last reply line of each task run: "
+                           "done, failed, handoff or none")
+        told = field(last, "told", ENDS)
+    lines = [e for kind in a.values() for e in kind]
+    for e in lines:
+        if "hit_limit" in e and not isinstance(e["hit_limit"], bool):
+            raise BadInput(f"{path}, line {e['line']}: hit_limit must be true or false")
+    return {"outcome": outcome, "actions": str(len(a.get("action", []))), "told": told,
+            "hit_limit": "1" if any(e.get("hit_limit") for e in lines) else "0"}
+
+
 def _attempts(events: list[dict]) -> dict:
     """Events grouped by (task, run), in the order each attempt first appears."""
     out: dict[tuple[str, int], dict[str, list[dict]]] = {}
@@ -188,6 +220,8 @@ def rows_for(path: str, needed: tuple[str, ...]) -> list[dict]:
             if with_baseline:
                 row["baseline_pass"] = flag(all(_passed(b["passed"]) for b in a["baseline"]))
             rows.append(row)
+    elif needed == GIVEUP:      # every task run, with or without an outcome line
+        rows = [{"task": name(task, run), **_giveup_row(a, path)} for (task, run), a in attempts.items()]
     else:
         raise BadInput(f"{path}: this check reads a CSV file for now, not a trace. "
                        "Flat JSON Lines with its columns as keys work too")

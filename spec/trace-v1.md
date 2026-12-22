@@ -45,6 +45,7 @@ Pass and fail are JSON `true` or `false`. `1` and `0` are accepted too.
 | `effects` | `reply` and `outcome` | One row per task and run that has both. Said it is the reply, did it is the outcome. |
 | `cost` | `outcome`, and `cost` on at least one line of each task and run | One row per task and run, like `passk`. The cost of a run is the sum of `cost` over all its lines. |
 | `team` | `outcome` and at least one `eval` | One row per task and run. Every agent eval passed when all its `eval` lines passed. The handoff was complete when every `handoff` line was. Actions counts the `action` lines marked final. Baseline comes from `baseline` when the trace has any. |
+| `giveup` | any line of the task run; `outcome` and `reply` when it has them | One row per task and run, with or without an outcome. See [Giving up](#giving-up-optional-added-in-version-1). |
 
 `judge`, `drift` and `calibrate` read a CSV file, or flat JSON Lines with the CSV's columns as keys, not a trace. A `.jsonl` file whose first line has no `type` field is read as flat rows.
 
@@ -66,6 +67,26 @@ This is an additive change to version 1, and the version stays 1:
 - `trace validate` does not look at `cost`. Only the `cost` check reads it, and it stops with the line number when a value is not a number of 0 or more (`true`, a string or `null` included).
 - A reader that does not know `cost` ignores it, as it ignores any field not listed here.
 - The `cost` check needs a cost on at least one line of every task and run that has an outcome. A run with no cost is an error, not a free run.
+
+## Giving up (optional, added in version 1)
+
+The `giveup` check reads three optional fields. A trace without them is as valid as before, and every other check reads it exactly as before.
+
+| Field | On | Meaning |
+| --- | --- | --- |
+| `ended` | `outcome` | How the task ended: `done`, `failed` or `handoff` (a person or a queue has it). Without it, `passed` true is `done` and false is `failed`. |
+| `told` | `reply` | What the message told the customer: `done`, `failed`, `handoff` or `none` (a soft stop such as "I'll look into it" is `none`). The check reads the last `reply` line of each task run, and stops with its line number when that line has no `told`. |
+| `hit_limit` | any line | `true` when a step, turn or time limit stopped the run. |
+
+A task run with no `outcome` line is outcome `none`, and one with no `reply` line is told `none`. Actions counts every `action` line. `trace validate` does not look at these fields; the `giveup` check stops with the line number when a value is not one listed here.
+
+```json
+{"type": "action", "task": "T002", "name": "order.lookup"}
+{"type": "action", "task": "T002", "name": "refund.pay", "hit_limit": true}
+{"type": "reply", "task": "T002", "passed": false, "told": "none"}
+```
+
+T002 has no outcome line: it hit the limit, nothing was recorded, and the customer was not told. It was quietly given up.
 
 ## Rules
 

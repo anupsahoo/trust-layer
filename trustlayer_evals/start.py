@@ -19,6 +19,7 @@ QUESTIONS = (
     ("drift", "Did one topic get worse while the average held?"),
     ("calibrate", "When it says it is sure, is it right?"),
     ("cost", "What does one reliably solved task cost, and which tasks eat the spend?"),
+    ("giveup", "Which tasks ended with nothing done, and nobody told the customer?"),
     ("gate", "Can we ship? Runs every check on your list."),
 )
 
@@ -116,6 +117,18 @@ EXAMPLES = {
               ("cost", "what that run cost, retries included, as a plain number in one unit, for example rupees")],
              "These rows are made up. Every task needs at least 3 runs, or set a smaller --k. "
              "Add --bar for a verdict.", "trustlayer-evals cost cost.csv"),
+    "giveup": ("giveup.csv",
+               "task,outcome,actions,told,hit_limit\nT01,done,3,done,0\nT02,none,2,none,0\nT03,handoff,2,handoff,0\n"
+               "T04,failed,1,failed,0\nT05,none,8,none,1\nT06,none,0,done,0\nT07,none,1,handoff,0\n",
+               [("task", "the name of the task. A task run more than once has one row for every run"),
+                ("outcome", "what the system of record shows at the end: done, failed, handoff (a person or queue "
+                            "has it) or none"),
+                ("actions", "how many things the agent did for the task: tool calls, records written, a handoff raised"),
+                ("told", "what the last message told the customer: done, failed (it cannot be done), handoff "
+                         "(someone else will take it) or none. A soft stop such as \"I'll look into it\" is none"),
+                ("hit_limit", "optional. 1 if a step, turn or time limit stopped the run")],
+               "These rows are made up. T02, T05, T06 and T07 were quietly given up.",
+               "trustlayer-evals giveup giveup.csv"),
     "gate": ("release.json",
              '[\n  {"item": "passes every time",         "run": ["passk", "passk.csv", "--k", "3"]},\n'
              '  {"item": "judge agrees with a human", "run": ["judge", "judge.csv"]}\n]\n',
