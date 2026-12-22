@@ -7,7 +7,8 @@ A file is read as one of:
   an OpenTelemetry, Phoenix, Langfuse or LangSmith export: turned into a trace in a temporary folder by the
   adapter for it, then read as a trace. Nothing is written next to the user's files.
 Each check runs through the command line itself, with --json, so it prints and counts exactly as it does alone.
-A check this version does not have is left out. A check that cannot run is never counted as a pass.
+A check this version does not have is left out. A check that cannot run is never counted as a pass,
+and with --gate it counts as a fail, as in gate: a missing log is never a pass.
 """
 from __future__ import annotations
 
@@ -202,18 +203,21 @@ def scan_numbers(path: str, recursive: bool = False) -> dict:
     results = [r for f in out for r in f["checks"]]
     ran = [r for r in results if r["status"] != "could not run"]
     failed = sum(r["status"] == "did not pass" for r in ran)
+    stopped = len(results) - len(ran)
     if not ran:
         verdict = "NOTHING COULD BE CHECKED"
     elif failed:
         verdict = f"{failed} OF {len(ran)} CHECKS DID NOT PASS"
     else:
-        verdict = f"ALL {len(ran)} CHECKS THAT RAN PASSED"
+        verdict = "THE 1 CHECK THAT RAN PASSED" if len(ran) == 1 else f"ALL {len(ran)} CHECKS THAT RAN PASSED"
+    if stopped:
+        verdict += f", {stopped} COULD NOT RUN"
     return {"path": path, "files": out, "ran": len(ran), "failed": failed,
-            "could_not_run": len(results) - len(ran), "verdict": verdict, "ok": bool(ran) and not failed,
+            "could_not_run": stopped, "verdict": verdict, "ok": bool(ran) and not failed and not stopped,
             "bars": {c: bars_for(c) for c in ORDER if bars_for(c)}}
 
 
-def print_scan(r: dict) -> None:
+def print_scan(r: dict, gate: bool = False) -> None:
     files = r["files"]
     width = max([len(f["file"]) for f in files] + [4]) + 2
     kinds = max([len(f["kind"] or "") for f in files] + [1]) + 2
@@ -229,7 +233,8 @@ def print_scan(r: dict) -> None:
             print(f"{f['file']:<{width}}{f['kind'] or '-':<{kinds}}{'-':<11}{f['note']}")
     print(f"{r['ran']} check{'' if r['ran'] == 1 else 's'} ran, {r['failed']} did not pass")
     if r["could_not_run"]:
-        print(f"{r['could_not_run']} could not run, and none of them counts as a pass")
+        print(f"{r['could_not_run']} could not run, and none of them counts as a pass"
+              f"{'. With --gate each one counts as a fail' if gate else ''}")
     print(f"verdict: {r['verdict']}")
 
 
@@ -238,7 +243,7 @@ def cmd_scan(args) -> int:
     if args.as_json:
         print(json.dumps(r, sort_keys=True))
     else:
-        print_scan(r)
+        print_scan(r, args.gate)
     if not r["ran"]:
         return 2
-    return 1 if args.gate and r["failed"] else 0
+    return 1 if args.gate and (r["failed"] or r["could_not_run"]) else 0

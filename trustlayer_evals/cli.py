@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("path", help="a file, or a folder of .csv, .jsonl, .ndjson and .json files")
     p.add_argument("--recursive", action="store_true", help="also read the folders inside the folder")
     p.add_argument("--json", dest="as_json", action="store_true", help="print every result as one JSON object")
-    p.add_argument("--gate", action="store_true", help="exit with code 1 when a check that ran did not pass")
+    p.add_argument("--gate", action="store_true", help="exit with code 1 when a check did not pass or could not run")
     p.set_defaults(run=cmd_scan)
 
     args = parser.parse_args(argv)

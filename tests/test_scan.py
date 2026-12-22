@@ -48,8 +48,8 @@ class Scan(unittest.TestCase):
         return code, out, err
 
     def test_folder_of_mixed_files(self):
-        code, out, _ = self.scan(str(self.folder()))
-        self.assertEqual(code, 0)
+        code, out, err = self.scan(str(self.folder()))
+        self.assertEqual((code, err), (0, ""))
         found = {(x.split()[0], x.split()[-1]) for x in out.splitlines()[1:-2]}
         self.assertIn(("runs.csv", "SHIP"), found)
         self.assertIn(("labels_rubric_judge.csv", "JUDGE"), found)
@@ -108,6 +108,19 @@ class Scan(unittest.TestCase):
         self.assertEqual(self.scan(str(d))[0], 0)
         self.assertEqual(self.scan(str(d), "--gate")[0], 1)
         self.assertEqual(self.scan(str(S / "labels_rubric_judge.csv"), "--gate")[0], 0)
+        mixed = self.dir / "mixed"
+        mixed.mkdir()
+        shutil.copy(S / "labels_rubric_judge.csv", mixed / "judge.csv")
+        (mixed / "once.csv").write_text("task,passed\nA,1\n", encoding="utf-8")
+        code, out, _ = self.scan(str(mixed))
+        self.assertEqual(code, 0)
+        self.assertIn("once.csv", out)
+        self.assertIn("1 could not run", out)
+        self.assertEqual(out.splitlines()[-1], "verdict: THE 1 CHECK THAT RAN PASSED, 1 COULD NOT RUN")
+        code, out, _ = self.scan(str(mixed), "--gate")
+        self.assertEqual(code, 1)
+        self.assertIn("With --gate each one counts as a fail", out)
+        self.assertFalse(json.loads(self.scan(str(mixed), "--json")[1])["ok"])
         empty = self.dir / "empty"
         empty.mkdir()
         (empty / "notes.txt").write_text("hello\n", encoding="utf-8")

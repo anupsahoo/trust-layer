@@ -51,10 +51,10 @@ verdict: 7 OF 8 CHECKS DID NOT PASS
 - A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
 - A trace feeds `passk`, `effects` and `team`, as far as its events allow.
 - An OpenTelemetry, Phoenix, Langfuse or LangSmith export is turned into a trace in a temporary folder, as `adapt` would, and read as a trace. Nothing is written next to your files.
-- A file it cannot read gets one line saying why. A check that cannot run says why too, and is never counted as a pass.
+- A file it cannot read gets one line saying why. A check that cannot run says why too, is never counted as a pass, and the verdict line says how many could not run.
 - Each check prints the same numbers it prints when run on its own. Files are read in name order.
 
-`--recursive` also reads the folders inside the folder. `--json` prints every result as one JSON object, keys sorted, with each check's own `--json` object under `result`. `--gate` exits with code 1 when a check that ran did not pass. Without it the exit code is 0, and it is 2 when no check could run at all.
+`--recursive` also reads the folders inside the folder. `--json` prints every result as one JSON object, keys sorted, with each check's own `--json` object under `result`. `--gate` exits with code 1 when a check did not pass or could not run, as in `gate`: a missing log is never a pass. Without it the exit code is 0. Either way it is 2 when no check could run at all.
 
 ## Check your own agent
 
