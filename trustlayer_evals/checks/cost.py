@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-from ..common import BadInput, as_bool, read_rows
+from ..common import BadInput, as_bool, numbered, read_rows
 from .passk import pass_hat_k
 
 TOP = 5     # tasks listed as losing the most
@@ -51,7 +51,7 @@ def cost_summary(tasks: dict[str, tuple[int, int, float]], k: int) -> dict:
 def cost_numbers(path: str, k: int) -> dict:
     tasks: dict[str, list[tuple[bool, float]]] = {}
     group_of: dict[str, str] = {}
-    for line, row in enumerate(read_rows(path, ("task", "passed", "cost"), optional=("group",)), start=2):
+    for line, row in numbered(read_rows(path, ("task", "passed", "cost"), optional=("group",))):
         if not row["task"]:
             raise BadInput(f"{path}, row {line}: the task column is empty")
         tasks.setdefault(row["task"], []).append((as_bool(row["passed"], path, line), as_cost(row["cost"], path, line)))
@@ -79,8 +79,6 @@ def cmd_cost(args) -> int:
     k = args.k
     if args.bar is not None and args.bar < 0:
         raise BadInput("--bar is the most one reliably solved task may cost, so it must be 0 or more")
-    if args.gate and args.bar is None:
-        raise BadInput("cost --gate needs --bar, the most one reliably solved task may cost, in your cost unit")
     r = cost_numbers(args.csv, k)
     print(f"{r['tasks']} tasks, {r['runs']} runs, {money(r['spent'])} spent. Costs are in the unit of your cost column.")
     if "groups" in r:

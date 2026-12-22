@@ -3,6 +3,8 @@ Run from the repo root:  python3 -m unittest discover -s tests
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -64,9 +66,11 @@ class Cost(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("at most 4.00   verdict: OVER BUDGET", out)
         self.assertEqual(run("cost", f, "--bar", "4")[0], 0)
-        code, _, err = run("cost", f, "--gate")
-        self.assertEqual(code, 2)
-        self.assertIn("needs --bar", err)
+        err = io.StringIO()
+        with self.assertRaises(SystemExit) as stop, contextlib.redirect_stderr(err):
+            check.main(["cost", f, "--gate"])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn("needs --bar", err.getvalue())
 
     def test_nothing_reliable_is_over_any_bar(self):
         with tempfile.TemporaryDirectory() as d:
@@ -101,6 +105,39 @@ class Cost(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("FAIL         affordable", out)
         self.assertIn("DID NOT RUN  no bar", out)
+
+
+class CostJson(unittest.TestCase):
+    def test_json(self):
+        code, out, err = run("cost", str(S / "cost.csv"), "--bar", "4", "--json")
+        self.assertEqual((code, err), (0, ""))
+        data = json.loads(out)
+        self.assertEqual(out, json.dumps(data, sort_keys=True) + "\n")
+        self.assertEqual((data["check"], data["k"], data["bar"], data["ok"], data["verdict"]),
+                         ("cost", 3, 4.0, False, "OVER BUDGET"))
+        self.assertAlmostEqual(data["per_reliable"], PUBLISHED["lean"]["per_reliable"], places=9)
+        self.assertEqual(data["top"][0]["task"], "T5-16")
+        self.assertEqual(set(data["top"][0]), {"task", "pass^3", "a_run", "lost_share"})
+        self.assertEqual(list(data["groups"]), ["1 tool", "3 tools", "5 tools"])
+        self.assertEqual(run("cost", str(S / "cost.csv"), "--bar", "4", "--json", "--gate")[0], 1)
+
+    def test_json_without_a_bar_has_no_verdict(self):
+        data = json.loads(run("cost", str(S / "cost.csv"), "--json")[1])
+        self.assertEqual((data["bar"], data["verdict"]), (None, None))
+
+    def test_flat_json_lines_same_as_csv(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "cost.jsonl"
+            with open(path, "w", encoding="utf-8") as f:
+                for r in rows("cost.csv"):
+                    f.write(json.dumps({"task": r["task"], "group": r["group"], "passed": r["passed"] == "1",
+                                        "cost": float(r["cost"])}) + "\n")
+            self.assertEqual(run("cost", str(path), "--bar", "5"), run("cost", str(S / "cost.csv"), "--bar", "5"))
+            path.write_text('{"task": "a", "passed": true, "cost": 1}\n\n{"task": "a", "passed": true, "cost": "x"}\n',
+                            encoding="utf-8")
+            code, _, err = run("cost", str(path), "--k", "1")
+        self.assertEqual(code, 2)
+        self.assertIn("row 3", err)
 
 
 class CostTrace(unittest.TestCase):

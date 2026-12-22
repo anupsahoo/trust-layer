@@ -13,6 +13,7 @@ from pathlib import Path
 
 from ._version import __version__
 from .checks.calibrate import MIN_BUCKET, calibrate_numbers
+from .checks.cost import cost_numbers
 from .checks.drift import BASELINE_WEEKS, drift_numbers
 from .checks.effects import effects_numbers
 from .checks.judge import judge_numbers
@@ -165,6 +166,14 @@ def numbers_for(args) -> dict:
             for name, s in drift_numbers(args.csv).items()}}
     if args.check == "calibrate":
         return {**calibrate_numbers(args.csv), "bar": args.bar, "min_bucket": MIN_BUCKET}
+    if args.check == "cost":
+        def tops(x: dict) -> dict:
+            return {**x, "top": [{"task": t, f"pass^{args.k}": rel, "a_run": run, "lost_share": share}
+                                 for t, rel, run, share in x["top"]]}
+        r = tops(cost_numbers(args.csv, args.k))
+        if "groups" in r:
+            r["groups"] = {g: tops(x) for g, x in r["groups"].items()}
+        return {**r, "k": args.k, "bar": args.bar}
     raise ValueError(args.check)
 
 

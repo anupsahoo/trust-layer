@@ -104,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.check in ("passk", "cost") and args.k < 1:
         parser.error("--k must be 1 or more")
+    if args.check == "cost" and args.gate and args.bar is None:
+        parser.error("cost --gate needs --bar, the most one reliably solved task may cost, in your cost unit")
     try:
         if getattr(args, "json", False):
             return run_with_json(args)
