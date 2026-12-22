@@ -22,12 +22,13 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from statistics import NormalDist
 
 from ..common import BadInput, numbered, read_rows
 
-Z = NormalDist().inv_cdf(0.975)     # 1.96: a two-sided 95% interval, its top a one-sided 97.5% bound
-Z_ONE_SIDED = NormalDist().inv_cdf(0.95)    # 1.64: a one-sided 95% upper bound, printed for reference only
+# The normal quantiles, written out: NormalDist().inv_cdf can differ in the last digit between builds, and the
+# numbers must come out the same on every machine.
+Z = 1.9599639845400543              # the 97.5% point: a two-sided 95% interval, its top a one-sided 97.5% bound
+Z_ONE_SIDED = 1.6448536269514729    # the 95% point: a one-sided 95% upper bound, printed for reference only
 COLUMNS = ("item", "recorded", "verified")
 
 

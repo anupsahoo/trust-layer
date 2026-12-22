@@ -55,7 +55,7 @@ SIZES = (25, 50, 100, 200, 400)    # sample sizes shown in sample
 MIN = 5                            # hand checks on each kind that only reads
 REPEATS = 10000                    # draws of the sample, same records, to show the weighted estimate is unbiased
 BAR = 0.05                         # the check's default: the record may be wrong on at most 1 in 20
-Z = statistics.NormalDist().inv_cdf(0.975)   # 1.96: a two-sided 95% interval
+Z = 1.9599639845400543             # the 97.5% normal point, written out so every machine gets the same digits
 QUIET = ("said done, not done", "said handed over, nobody has it", "hit the limit", "ended with no outcome",
          "failed, customer not told")
 
@@ -269,7 +269,13 @@ def repeated(rows: list[dict], seed: int) -> dict:
         s = stratified(rows, targeted_sample(rows, N, rng))
         est["weighted"].append(s["weighted"])
         est["unweighted"].append(s["unweighted"])
-    return {"draws": REPEATS, **{k: {"mean": statistics.fmean(v), "sd": statistics.pstdev(v)} for k, v in est.items()}}
+    return {"draws": REPEATS, **{k: {"mean": statistics.fmean(v), "sd": spread(v)} for k, v in est.items()}}
+
+
+def spread(values: list[float]) -> float:
+    """The standard deviation, by hand: plain float arithmetic, the same on every machine and Python version."""
+    m = statistics.fmean(values)
+    return math.sqrt(math.fsum((x - m) ** 2 for x in values) / len(values))
 
 
 def results(seed: int = SEED, deep: bool = True) -> tuple[dict, dict]:
