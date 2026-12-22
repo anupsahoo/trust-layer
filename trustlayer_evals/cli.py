@@ -83,7 +83,9 @@ def build_parser() -> argparse.ArgumentParser:
                                          "CSV columns: request, decision, seconds, optional planted")
     p.add_argument("csv")
     p.add_argument("--bar", type=float, default=0.80, help="the least catch rate on planted bad requests (default 0.80)")
-    p.add_argument("--min-seconds", type=float, default=5.0, help="faster than this, the request was not read (default 5)")
+    p.add_argument("--min-seconds", type=float, default=5.0, help="count decisions made in under this many seconds (default 5)")
+    p.add_argument("--real-bad", type=float, default=None, metavar="SHARE",
+                   help="your estimate of the share of real requests that are bad; warns when plants are comparable")
     p.add_argument("--seed", type=int, default=17, help="seed for the catch rate's bootstrap interval (default 17)")
     p.set_defaults(run=cmd_approvals)
 

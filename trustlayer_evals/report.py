@@ -183,7 +183,7 @@ def numbers_for(args) -> dict:
         r = giveup_numbers(args.csv)
         return {**r, "top": [{"task": t, "quiet": q, "runs": n, "how": how} for t, q, n, how in r["top"]], "bar": args.bar}
     if args.check == "approvals":     # no planted rows: no bar can apply, so bar is null, as for cost with no bar
-        r = approvals_numbers(args.csv, args.min_seconds, args.seed)
+        r = approvals_numbers(args.csv, args.min_seconds, args.seed, args.real_bad)
         return {**r, "bar": None if r["catch_rate"] is None else args.bar}
     raise ValueError(args.check)
 

@@ -130,7 +130,7 @@ class Position(unittest.TestCase):
         self.assertIsNone(r["by_position"][2]["catch_rate"])
         self.assertEqual(code, 0)
         self.assertIn("by place in the reviewer's session:", out)
-        self.assertIn("  51 or later          2     50.0%       5.5      1 of 2   50%", out)
+        self.assertIn("  51 or later          2     50.0%       5.5            1 of 2\n", out)
         self.assertIn("  26-50                2    100.0%       1.0                 -", out)
 
     def test_no_position_column_no_table(self):
@@ -147,14 +147,22 @@ class Position(unittest.TestCase):
                 self.assertEqual(code, 2, bad)
                 self.assertIn("row 3: position must be a whole number", err, bad)
 
-    def test_many_planted_is_flagged(self):
+    def test_planted_share_is_always_printed_and_real_bad_warns(self):
         with tempfile.TemporaryDirectory() as d:
-            few = planted_csv(d, 1, 0, "".join(f"x{i},approved,9,0\n" for i in range(19)))     # 1 in 20: 5%, not over
-            self.assertNotIn("over 5% planted", run("approvals", few)[1])
-            many = planted_csv(d, 1, 0, "".join(f"x{i},approved,9,0\n" for i in range(18)))    # 1 in 19
-            out = run("approvals", many)[1]
-        self.assertIn("planted bad requests:                  1     5.3%   of all requests", out)
-        self.assertIn("over 5% planted: bad requests are less rare than in real use", out)
+            path = planted_csv(d, 1, 0, "".join(f"x{i},approved,9,0\n" for i in range(99)))     # 1 in 100 planted
+            out = run("approvals", path)[1]
+            self.assertIn("planted bad requests:                  1     1.0%   of all requests", out)
+            self.assertIn("this catch rate holds at 1.0% planted", out)
+            self.assertNotIn("at least half as common", out)
+            self.assertNotIn("at least half as common", run("approvals", path, "--real-bad", "0.021")[1])
+            out = run("approvals", path, "--real-bad", "0.02")[1]          # 1% is half of 2%: comparable
+            self.assertIn("the plants are at least half as common as real bad requests (1.0% against an estimated 2.0%)", out)
+            self.assertTrue(json.loads(run("approvals", path, "--real-bad", "0.02", "--json")[1])["plants_comparable"])
+            self.assertFalse(json.loads(run("approvals", path, "--json")[1])["plants_comparable"])
+            for bad in ("0", "1.5", "-0.1"):
+                code, _, err = run("approvals", path, "--real-bad", bad)
+                self.assertEqual(code, 2, bad)
+                self.assertIn("--real-bad", err)
 
 
 class Verdict(unittest.TestCase):
@@ -208,7 +216,7 @@ class NoPlanted(unittest.TestCase):
             self.assertEqual((line["ok"], line["verdict"], line["numbers"]["bar"]), (None, None, None))
             r = scan.run_check("approvals", asis, "requests_asis.csv")
             self.assertEqual(r["status"], "no bar")
-            self.assertEqual(r["headline"], "approved 98.2%, catch rate not measured, no planted rows")
+            self.assertEqual(r["headline"], "approved 98.7%, catch rate not measured, no planted rows")
             listing = write_csv(d, json.dumps([{"item": "the reviewer reads", "run": ["approvals", asis]}]), "list.json")
             code, out, _ = run("gate", listing)
         self.assertEqual(code, 1)
@@ -298,7 +306,7 @@ class Output(unittest.TestCase):
             code, out, _ = run("trend", "--history", hist, "--check", "approvals")
         self.assertEqual(code, 0)
         self.assertIn("approvals: catch_rate over 2 runs", out)
-        self.assertIn("since last: same, 38.8% -> 38.8% (+0.0 points)", out)
+        self.assertIn("since last: same, 38.3% -> 38.3% (+0.0 points)", out)
         rows = [{"check": "approvals", "numbers": {"catch_rate": 0.44}}, {"check": "approvals", "numbers": {"catch_rate": 0.9}}]
         t = history.trend_numbers([history.read_one(r) for r in rows])["approvals"]
         self.assertEqual((t["headline"], t["direction"]), ("catch_rate", "better"))
@@ -306,7 +314,7 @@ class Output(unittest.TestCase):
     def test_scan_finds_the_sample(self):
         r = scan.run_check("approvals", SAMPLE, "approvals.csv")
         self.assertEqual((r["status"], r["verdict"]), ("did not pass", FAIL))
-        self.assertEqual(r["headline"], "approved 97.0%, catch rate 26 of 67 planted caught (38.8%)")
+        self.assertEqual(r["headline"], "approved 97.8%, catch rate 23 of 60 planted caught (38.3%)")
         self.assertEqual(scan.column_checks(["request", "decision", "seconds", "planted"]), ["approvals"])
 
     def test_init_example(self):
