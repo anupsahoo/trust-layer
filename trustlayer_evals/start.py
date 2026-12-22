@@ -20,6 +20,7 @@ QUESTIONS = (
     ("calibrate", "When it says it is sure, is it right?"),
     ("cost", "What does one reliably solved task cost, and which tasks eat the spend?"),
     ("giveup", "Which tasks ended with nothing done, and nobody told the customer?"),
+    ("approvals", "Does the person who approves read the request, or approve everything?"),
     ("gate", "Can we ship? Runs every check on your list."),
 )
 
@@ -129,6 +130,17 @@ EXAMPLES = {
                 ("hit_limit", "optional. 1 if a step, turn or time limit stopped the run")],
                "These rows are made up. T02, T05, T06 and T07 were quietly given up.",
                "trustlayer-evals giveup giveup.csv"),
+    "approvals": ("approvals.csv",
+                  "request,decision,seconds,planted\nA01,approved,14.2,0\nA02,approved,2.1,0\nA03,rejected,21.5,1\n"
+                  "A04,approved,1.8,1\nA05,approved,9.7,\nA06,approved,3.0,0\nA07,rejected,17.4,0\nA08,approved,2.4,1\n",
+                  [("request", "the id of the approval request"),
+                   ("decision", "approved or rejected"),
+                   ("seconds", "time from the request being shown to the decision"),
+                   ("planted", "optional. 1 if it was a known-bad request planted to test the reviewer, 0 if not, "
+                               "empty if unknown")],
+                  "These rows are made up. A03, A04 and A08 were planted: the reviewer caught 1 of 3. "
+                  "Without planted rows the check cannot measure the catch rate and gives no verdict.",
+                  "trustlayer-evals approvals approvals.csv"),
     "gate": ("release.json",
              '[\n  {"item": "passes every time",         "run": ["passk", "passk.csv", "--k", "3"]},\n'
              '  {"item": "judge agrees with a human", "run": ["judge", "judge.csv"]}\n]\n',

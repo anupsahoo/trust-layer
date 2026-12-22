@@ -6,6 +6,7 @@ import sys
 
 from ._version import __version__
 from .adapters import cmd_adapt
+from .checks.approvals import cmd_approvals
 from .checks.calibrate import cmd_calibrate
 from .checks.compare import cmd_compare
 from .checks.cost import cmd_cost
@@ -77,6 +78,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("csv")
     p.add_argument("--bar", type=float, default=0.02, help="the most share of tasks quietly given up (default 0.02)")
     p.set_defaults(run=cmd_giveup)
+
+    p = sub.add_parser("approvals", help="a person in the loop who approves everything. "
+                                         "CSV columns: request, decision, seconds, optional planted")
+    p.add_argument("csv")
+    p.add_argument("--bar", type=float, default=0.80, help="the least catch rate on planted bad requests (default 0.80)")
+    p.add_argument("--min-seconds", type=float, default=5.0, help="faster than this, the request was not read (default 5)")
+    p.add_argument("--seed", type=int, default=17, help="seed for the catch rate's bootstrap interval (default 17)")
+    p.set_defaults(run=cmd_approvals)
 
     p = sub.add_parser("gate", help="run every check on a JSON list or a trustlayer.json policy. "
                                     "Always exits 1 when one fails or cannot run")
