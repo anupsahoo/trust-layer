@@ -17,6 +17,7 @@ from .gate import cmd_gate
 from .report import run_with_json, run_with_report
 from .start import EXAMPLES, cmd_demo, cmd_init, welcome
 from .trace import cmd_trace
+from .why import cmd_why
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -92,6 +93,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--map", action="append", metavar="OLD=NEW", help="jsonl: rename a key on every line (repeat it)")
     p.add_argument("--type", help="jsonl: the type for lines that have none, such as outcome")
     p.set_defaults(run=cmd_adapt)
+
+    p = sub.add_parser("why", help="the timeline of one task in a trace, and where it went wrong. "
+                                   "With no task, the tasks that failed a run, worst first")
+    p.add_argument("trace")
+    p.add_argument("task", nargs="?")
+    p.add_argument("--json", dest="why_json", action="store_true", help="print the timeline as one JSON object")
+    p.set_defaults(run=cmd_why)
 
     args = parser.parse_args(argv)
     if args.check == "passk" and args.k < 1:
