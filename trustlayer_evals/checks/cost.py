@@ -28,21 +28,21 @@ def cost_summary(tasks: dict[str, tuple[int, int, float]], k: int) -> dict:
     """tasks: name -> (runs, passes, total cost of those runs)."""
     run = {t: s / n for t, (n, _, s) in tasks.items()}                       # average cost of one run
     reliable = {t: pass_hat_k(n, c, k) for t, (n, c, _) in tasks.items()}
-    solved = sum(c / n for n, c, _ in tasks.values())
-    spend = sum(run.values())
+    solved = math.fsum(c / n for n, c, _ in tasks.values())
+    spend = math.fsum(run.values())
     wasted = {t: run[t] * (1 - reliable[t]) for t in tasks}                 # run cost that bought no reliable result
     count = len(tasks)
     return {
         "tasks": count,
         "runs": sum(n for n, _, _ in tasks.values()),
-        "spent": sum(s for _, _, s in tasks.values()),
+        "spent": math.fsum(s for _, _, s in tasks.values()),
         "a_run": spend / count,
         "pass@1": solved / count,
-        f"pass^{k}": sum(reliable.values()) / count,
+        f"pass^{k}": math.fsum(reliable.values()) / count,
         "per_solved": spend / solved if solved else None,
-        "per_reliable": spend / sum(reliable.values()) if sum(reliable.values()) else None,
-        "lost": sum(wasted.values()),
-        "not_reliable": sum(wasted.values()) / spend if spend else 0.0,
+        "per_reliable": spend / math.fsum(reliable.values()) if any(reliable.values()) else None,
+        "lost": math.fsum(wasted.values()),
+        "not_reliable": math.fsum(wasted.values()) / spend if spend else 0.0,
         "top": [(t, reliable[t], run[t], wasted[t] / spend)
                 for t in sorted(tasks, key=lambda t: (-wasted[t], t))[:TOP] if wasted[t] > 0],
     }
@@ -63,7 +63,7 @@ def cost_numbers(path: str, k: int) -> dict:
     if short:
         raise BadInput(f"pass^{k} needs at least {k} runs of every task. "
                        f"{len(short)} task(s) have fewer, the first is {short[0]!r}.")
-    counts = {t: (len(runs), sum(ok for ok, _ in runs), sum(c for _, c in runs)) for t, runs in tasks.items()}
+    counts = {t: (len(runs), sum(ok for ok, _ in runs), math.fsum(c for _, c in runs)) for t, runs in tasks.items()}
     result = cost_summary(counts, k)
     names = list(dict.fromkeys(g for g in group_of.values() if g))
     if names:        # one summary per group, in the order the groups first appear

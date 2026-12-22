@@ -18,6 +18,8 @@ Run:  python cost.py
 """
 from __future__ import annotations
 
+import math
+
 import csv
 import json
 import random
@@ -76,15 +78,15 @@ def summary(rows: list[dict]) -> dict:
     by: dict[str, list[dict]] = {}
     for r in rows:
         by.setdefault(r["task"], []).append(r)
-    run = {t: sum(r["cost"] for r in x) / len(x) for t, x in by.items()}
+    run = {t: math.fsum(r["cost"] for r in x) / len(x) for t, x in by.items()}
     p1 = {t: sum(r["passed"] for r in x) / len(x) for t, x in by.items()}
     pk = {t: pass_hat_k(len(x), sum(r["passed"] for r in x), K) for t, x in by.items()}
-    spend = sum(run.values())
+    spend = math.fsum(run.values())
     lost = {t: run[t] * (1 - pk[t]) for t in by}
-    return {"tasks": len(by), "lost": sum(lost.values()), "a_run": spend / len(by),
-            "pass@1": sum(p1.values()) / len(by), "pass^3": sum(pk.values()) / len(by),
-            "per_solved": spend / sum(p1.values()), "per_reliable": spend / sum(pk.values()),
-            "not_reliable": sum(lost.values()) / spend,
+    return {"tasks": len(by), "lost": math.fsum(lost.values()), "a_run": spend / len(by),
+            "pass@1": math.fsum(p1.values()) / len(by), "pass^3": math.fsum(pk.values()) / len(by),
+            "per_solved": spend / math.fsum(p1.values()), "per_reliable": spend / math.fsum(pk.values()),
+            "not_reliable": math.fsum(lost.values()) / spend,
             "top": [[t, pk[t], lost[t] / spend] for t in sorted(by, key=lambda t: (-lost[t], t))[:TOP]]}
 
 
