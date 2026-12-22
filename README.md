@@ -187,6 +187,10 @@ trustlayer-evals adapt langfuse observations.json --out run.jsonl --final-tool i
 # Runs with run_type tool become actions; trustlayer.* keys go in the run's metadata (extra.metadata).
 trustlayer-evals adapt langsmith runs.json --out run.jsonl --final-tool issue_refund
 
+# tau2-bench: a results file from the public benchmark. One run per simulation, actions from the agent's tool calls,
+# the outcome from the benchmark's grade. How each field maps, and what it cannot say: spec/adapt-tau2.md.
+trustlayer-evals adapt tau2 results.json --out run.jsonl
+
 # any JSON-lines log: --map renames keys, --type sets the event type
 trustlayer-evals adapt jsonl log.jsonl --out run.jsonl --map case_id=task --map ok=passed --type outcome
 ```

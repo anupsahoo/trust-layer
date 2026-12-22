@@ -1,4 +1,4 @@
-"""Turn logs a team already has into a Trust Layer trace (spec/trace-v1.md).
+"""Turn logs a team already has, or a benchmark's recorded runs, into a Trust Layer trace (spec/trace-v1.md).
 
 Each adapter writes a new file and never overwrites one. Run trace validate on what it writes.
 """
@@ -14,8 +14,10 @@ from .langfuse import langfuse_events
 from .langsmith import langsmith_events
 from .otel import otel_events
 from .phoenix import phoenix_events
+from .tau2 import tau2_events
 
-SPANS = {"otel": otel_events, "phoenix": phoenix_events, "langfuse": langfuse_events, "langsmith": langsmith_events}
+SPANS = {"otel": otel_events, "phoenix": phoenix_events, "langfuse": langfuse_events, "langsmith": langsmith_events,
+         "tau2": tau2_events}
 
 
 def cmd_adapt(args) -> int:
@@ -42,4 +44,5 @@ def cmd_adapt(args) -> int:
     return 0
 
 
-__all__ = ["cmd_adapt", "jsonl_events", "langfuse_events", "langsmith_events", "otel_events", "parse_maps", "phoenix_events"]
+__all__ = ["cmd_adapt", "jsonl_events", "langfuse_events", "langsmith_events", "otel_events", "parse_maps", "phoenix_events",
+           "tau2_events"]

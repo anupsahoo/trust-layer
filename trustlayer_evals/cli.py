@@ -124,12 +124,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(run=cmd_trace)
 
     p = sub.add_parser("adapt", help="turn an OpenTelemetry, Phoenix, Langfuse or LangSmith export, "
-                                     "or any JSON-lines log, into a trace")
-    p.add_argument("source", choices=["otel", "phoenix", "langfuse", "langsmith", "jsonl"])
+                                     "tau2-bench results, or any JSON-lines log, into a trace")
+    p.add_argument("source", choices=["otel", "phoenix", "langfuse", "langsmith", "tau2", "jsonl"])
     p.add_argument("file")
     p.add_argument("-o", "--out", required=True, help="the trace to write. An existing file is never overwritten")
     p.add_argument("--final-tool", action="append", metavar="NAME",
-                   help="otel, phoenix, langfuse, langsmith: a tool whose call is final (repeat it)")
+                   help="otel, phoenix, langfuse, langsmith, tau2: a tool whose call is final (repeat it)")
     p.add_argument("--map", action="append", metavar="OLD=NEW", help="jsonl: rename a key on every line (repeat it)")
     p.add_argument("--type", help="jsonl: the type for lines that have none, such as outcome")
     p.set_defaults(run=cmd_adapt)
