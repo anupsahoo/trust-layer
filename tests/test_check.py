@@ -234,11 +234,12 @@ class Init(unittest.TestCase):
                 self.assertTrue(Path(file).exists())
                 self.assertIn(nxt, out)
             for name, (file, *_) in check.EXAMPLES.items():
-                if name != "gate":
+                if name not in ("gate", "policy"):
                     self.assertEqual(run(name, file)[0], 0, name)
-            code, out, _ = run("gate", "release.json")
-            self.assertEqual(code, 1)          # the tiny examples miss the bar, but both items run
-            self.assertNotIn("DID NOT RUN", out)
+            for checklist in ("release.json", "trustlayer.json"):
+                code, out, _ = run("gate", checklist)
+                self.assertEqual(code, 1)          # the tiny examples miss the bar, but both items run
+                self.assertNotIn("DID NOT RUN", out)
 
     def test_never_overwrites(self):
         with tempfile.TemporaryDirectory() as d, inside(d):

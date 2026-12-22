@@ -5,16 +5,19 @@ branding:
   color: orange
 inputs:
   check:
-    description: "Which check to run: passk, judge, effects, team, drift, calibrate, cost, or gate for a JSON checklist"
+    description: "Which check: passk, judge, effects, team, drift, calibrate, cost, or gate (a checklist or trustlayer.json)"
     required: true
   file:
-    description: Path to the CSV with your runs, labels or effects
+    description: "Path to the CSV with your runs, labels or effects. For gate: the checklist or trustlayer.json"
     required: true
   k:
-    description: "passk and cost: how many runs in a row must pass"
-    default: "3"
+    description: "passk and cost: how many runs in a row must pass. Empty uses the policy's k, or 3"
+    default: ""
   bar:
-    description: "The bar to reach: pass^k for passk, kappa for judge, share right for team, points for calibrate, the most one reliably solved task may cost for cost. Empty uses the check's default"
+    description: "pass^k for passk, kappa for judge, share right for team, points for calibrate, most per solved task for cost"
+    default: ""
+  policy:
+    description: "A trustlayer.json whose bars the check uses. k and bar given here still win. Empty uses none"
     default: ""
   gate:
     description: "true fails the job when the bar is missed, false only reports"
@@ -29,11 +32,13 @@ runs:
         TL_K: ${{ inputs.k }}
         TL_BAR: ${{ inputs.bar }}
         TL_GATE: ${{ inputs.gate }}
+        TL_POLICY: ${{ inputs.policy }}
       run: |
         PY=$(command -v python3 || command -v python)
         ARGS=("$TL_CHECK" "$TL_FILE")
-        case "$TL_CHECK" in passk|cost) ARGS+=(--k "$TL_K") ;; esac
+        case "$TL_CHECK" in passk|cost) if [ -n "$TL_K" ]; then ARGS+=(--k "$TL_K"); fi ;; esac
         case "$TL_CHECK" in passk|judge|team|calibrate|cost) if [ -n "$TL_BAR" ]; then ARGS+=(--bar "$TL_BAR"); fi ;; esac
+        if [ -n "$TL_POLICY" ]; then ARGS+=(--policy "$TL_POLICY"); fi
         if [ "$TL_GATE" = "true" ]; then ARGS+=(--gate); fi
         set +e
         OUT=$("$PY" "$GITHUB_ACTION_PATH/check.py" "${ARGS[@]}" 2>&1)
