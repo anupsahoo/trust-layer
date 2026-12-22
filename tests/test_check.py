@@ -260,9 +260,9 @@ class Init(unittest.TestCase):
                 self.assertEqual(code, 0, name)
                 self.assertTrue(Path(file).exists())
                 self.assertIn(nxt, out)
-            for name, (file, *_) in check.EXAMPLES.items():
-                if name not in ("gate", "policy"):
-                    self.assertEqual(run(name, file)[0], 0, name)
+            for name, (file, *_, nxt) in check.EXAMPLES.items():
+                if name not in ("gate", "policy"):     # the command init prints, as typed after trustlayer-evals
+                    self.assertEqual(run(*nxt.split()[1:])[0], 0, name)
             for checklist in ("release.json", "trustlayer.json"):
                 code, out, _ = run("gate", checklist)
                 self.assertEqual(code, 1)          # the tiny examples miss the bar, but both items run
