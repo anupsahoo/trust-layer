@@ -10,12 +10,17 @@ import sys
 from ..common import BadInput
 from ..trace import read_trace
 from .jsonl import jsonl_events, parse_maps
+from .langfuse import langfuse_events
+from .langsmith import langsmith_events
 from .otel import otel_events
+from .phoenix import phoenix_events
+
+SPANS = {"otel": otel_events, "phoenix": phoenix_events, "langfuse": langfuse_events, "langsmith": langsmith_events}
 
 
 def cmd_adapt(args) -> int:
-    if args.source == "otel":
-        events = otel_events(args.file, tuple(args.final_tool or ()))
+    if args.source in SPANS:
+        events = SPANS[args.source](args.file, tuple(args.final_tool or ()))
     else:
         events = jsonl_events(args.file, parse_maps(args.map or []), args.type)
     try:
@@ -37,4 +42,4 @@ def cmd_adapt(args) -> int:
     return 0
 
 
-__all__ = ["cmd_adapt", "jsonl_events", "otel_events", "parse_maps"]
+__all__ = ["cmd_adapt", "jsonl_events", "langfuse_events", "langsmith_events", "otel_events", "parse_maps", "phoenix_events"]
