@@ -13,6 +13,7 @@ from pathlib import Path
 
 from ._version import __version__
 from .checks.approvals import PASS as APPROVALS_PASS, approvals_numbers
+from .checks.audit import audit_numbers, needed, wilson
 from .checks.calibrate import MIN_BUCKET, calibrate_numbers
 from .checks.cost import cost_numbers
 from .checks.drift import BASELINE_WEEKS, drift_numbers
@@ -27,6 +28,7 @@ from .gate import cmd_gate, gate_numbers
 
 GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP", "WITHIN BUDGET"}
 GOOD.add(APPROVALS_PASS)
+GOOD.add("TRUST THE RECORD")
 
 
 def limit_used(args) -> str:
@@ -42,6 +44,7 @@ def limit_used(args) -> str:
                 "" if getattr(args, "handoff_age", None) is None else
                 f", a handoff picked up within {args.handoff_age:g} hours"),
             "approvals": lambda: f"catch rate on planted bad requests at least {args.bar:.1%}, when the log has them",
+            "audit": lambda: f"the record's label wrong at most {args.bar:.1%}, held to the one-sided 97.5% upper bound",
             "gate": lambda: "every item on the list runs and passes"}[args.check]()
 
 
@@ -187,6 +190,10 @@ def numbers_for(args) -> dict:
     if args.check == "approvals":     # no planted rows: no bar can apply, so bar is null, as for cost with no bar
         r = approvals_numbers(args.csv, args.min_seconds, args.seed, args.real_bad)
         return {**r, "bar": None if r["catch_rate"] is None else args.bar}
+    if args.check == "audit":
+        r = audit_numbers(args.csv)
+        return {**r, "bar": args.bar, "needed": needed(args.bar), "too_small": wilson(0, r["n"])[1] > args.bar,
+                "needed_with_errors": [needed(args.bar, e) for e in range(4)]}
     raise ValueError(args.check)
 
 

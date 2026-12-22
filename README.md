@@ -38,16 +38,17 @@ trustlayer-evals scan logs/
 ```
 
 ```
-scan of samples: 14 files
+scan of samples: 15 files
 answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
 approvals.csv            csv         approvals  did not pass    approved 97.8%, catch rate 23 of 60 planted caught (38.3%)   THE REVIEW IS A RUBBER STAMP
+audit.csv                csv         audit      did not pass    record wrong 3 of 100 (3.0%, 95% interval 1.0% to 8.5%)   DO NOT TRUST THE RECORD
 build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
 cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
 cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
 ...
-13 checks ran, 11 did not pass
+14 checks ran, 12 did not pass
 1 ran with no bar: numbers only, neither a pass nor a fail
-verdict: 11 OF 13 CHECKS DID NOT PASS
+verdict: 12 OF 14 CHECKS DID NOT PASS
 ```
 
 - A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
@@ -87,6 +88,7 @@ python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 | `cost` | What does one reliably solved task cost, and which tasks eat the spend? | `task`, `passed`, `cost`, one row per run. Optional `group` | 24 |
 | `giveup` | Which tasks ended with nothing done, and nobody told the customer? | `task`, `outcome`, `actions`, `told`, one row per task or per run. Optional `hit_limit`, and `picked_up_hours` for `--handoff-age` | 25, 26 |
 | `approvals` | Does the person who approves read the request, or approve everything? | `request`, `decision`, `seconds`, one row per approval request. Optional `planted`, `position` | 27 |
+| `audit` | How often is the record's status label wrong? | `item`, `recorded`, `verified`, one row per item checked by hand or against another system | 28 |
 | `gate` | Can we ship? Runs every check on your list | A JSON list, see [`samples/release.json`](https://github.com/anupsahoo/trust-layer/blob/main/samples/release.json) | 23 |
 
 Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](https://github.com/anupsahoo/trust-layer/tree/main/samples).
@@ -138,6 +140,12 @@ python3 check.py approvals samples/approvals.csv --bar 0.80 --min-seconds 5
 ```
 
 `approvals` reads a CSV, or flat JSON Lines with its columns as keys, not a trace. Planting only works blind: the reviewer, and the tool that shows the request, must not know which requests are planted, so the flag lives with the team that planted them, not in the agent's trace.
+
+**audit** measures how often the record's status label is wrong. Every other check reads the system of record and takes it as true; this one needs a sample of items that someone checked against a second, independent source, by hand or against another system such as payments or orders. `recorded` is what the record says, as a label (`done`, `failed`, `paid`, any words you use), and `verified` is what the second source says, in the same words. It compares one label per row: it measures label agreement, not that the record is right in every field (a refund for the wrong amount still matches `done`). Labels are compared without case and nothing else, so `complete` against `done` counts as an error: map synonyms to one word first. Each `item` is checked once; an empty or repeated cell stops the check with the row number. It prints the share of items where the two differ, with a 95% Wilson score interval (Wilson 1927; Brown, Cai and DasGupta 2001 compare it with the plain normal interval), the one-sided 95% upper bound for reference, the error rate by what the record says, and every pair that disagreed, such as how often the record said done when the check found failed. `--bar 0.05` is the most share of records that may be wrong (default 0.05, one record in 20). There are four verdicts. TRUST THE RECORD, the only pass: the one-sided 97.5% upper bound (the top of the two-sided 95% interval) is at the bar or under it, so a small clean sample cannot pass by luck. SHOWN OVER THE BAR: the bottom of the interval is over the bar. DO NOT TRUST THE RECORD: neither; the record is not shown to be under the bar, which is not the same as shown to be over it. SAMPLE TOO SMALL: even no errors would leave the top over the bar. A pass at 5% needs at least 73 items with no errors found, 110 with 1, 142 with 2 and 173 with 3, and the check prints these numbers for your bar. No errors is not a rate of 0: with none wrong in 100, the plain normal interval says 0.0% to 0.0%; one-sided 95% bounds are 2.6% (Wilson) and 3.0% (the rule of three); the verdict uses the one-sided 97.5% bound, 3.7%. One in 20 is the same order as the tolerable deviation rates auditors use when they test a control by sampling. If you then use the record to measure something smaller, such as the 2% bar of `giveup`, a record wrong 5% of the time can move that number by more than the bar: set a lower `--bar` and check more items. The interval assumes the items were taken at random from the records the number is about, and treats the records as an endless stream: when the sample is a large share of a small set of records, it is wider than it needs to be. The second source must be independent of the system being checked: the payment processor, the order system, a person looking at the account. The system's own logs, or a status field it wrote itself, share its mistakes and are not a check. Two blind spots: a sample of records cannot find a record that was never written, and duplicate records are found by a pass over every record for repeated ids, not by a sample. The sample [`samples/audit.csv`](https://github.com/anupsahoo/trust-layer/blob/main/samples/audit.csv) is made up: 100 records from the seeded simulation in edition 28, checked against the payment and order systems.
+
+```bash
+python3 check.py audit samples/audit.csv --bar 0.05
+```
 
 **gate** runs your whole list. A check that cannot run counts as a fail, because a missing log is never a pass.
 

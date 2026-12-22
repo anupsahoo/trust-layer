@@ -7,6 +7,7 @@ import sys
 from ._version import __version__
 from .adapters import cmd_adapt
 from .checks.approvals import cmd_approvals
+from .checks.audit import cmd_audit
 from .checks.calibrate import cmd_calibrate
 from .checks.compare import cmd_compare
 from .checks.cost import cmd_cost
@@ -91,6 +92,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="your estimate of the share of real requests that are bad; warns when plants are comparable")
     p.add_argument("--seed", type=int, default=17, help="seed for the catch rate's bootstrap interval (default 17)")
     p.set_defaults(run=cmd_approvals)
+    p = sub.add_parser("audit", help="how often the record is wrong, from a sample checked against a second source. "
+                                     "CSV columns: item, recorded, verified")
+    p.add_argument("csv")
+    p.add_argument("--bar", type=float, default=0.05,
+                   help="the most share of records that may be wrong, held to the top of the 95%% interval (default 0.05)")
+    p.set_defaults(run=cmd_audit)
 
     p = sub.add_parser("gate", help="run every check on a JSON list or a trustlayer.json policy. "
                                     "Always exits 1 when one fails or cannot run")

@@ -1,0 +1,272 @@
+{
+ "seed": 28036,
+ "tickets": 400,
+ "records": 396,
+ "frame": 392,
+ "trust": {
+  "verified_by_hand": 0,
+  "duplicates": 4,
+  "whole": {
+   "n": 392,
+   "wrong": 23,
+   "error_rate": 0.058673469387755105,
+   "low": 0.03941205539684578,
+   "high": 0.08650062431382347,
+   "verdict": "DO NOT TRUST THE RECORD"
+  },
+  "record_file": {
+   "rows": 396,
+   "finished": 337,
+   "quiet": 38,
+   "quiet_share": 0.09595959595959595
+  },
+  "truth": {
+   "rows": 400,
+   "finished": 333,
+   "quiet": 46,
+   "quiet_share": 0.115
+  },
+  "tickets": 392,
+  "record_quiet": 38,
+  "truth_quiet": 38,
+  "hidden": 11,
+  "invented": 11,
+  "missing": 8,
+  "missing_quiet": 8,
+  "why": {
+   "done before the tool confirmed": 11,
+   "not updated after a retry": 11,
+   "timed out, then stopped": 1,
+   "crashed before the write": 0
+  },
+  "by_kind": {
+   "order status": 0,
+   "address change": 7,
+   "refund": 7,
+   "cancel order": 7,
+   "billing dispute": 2
+  }
+ },
+ "sample": {
+  "n": 100,
+  "wrong": 3,
+  "error_rate": 0.03,
+  "low": 0.010254524024038918,
+  "high": 0.08451936429052762,
+  "verdict": "DO NOT TRUST THE RECORD",
+  "verified_by_hand": 100,
+  "sizes": {
+   "25": {
+    "n": 25,
+    "wrong": 1,
+    "error_rate": 0.04,
+    "low": 0.007096233501987251,
+    "high": 0.19544063736193734,
+    "verdict": "SAMPLE TOO SMALL",
+    "exact_top": 0.19642857142857142
+   },
+   "50": {
+    "n": 50,
+    "wrong": 1,
+    "error_rate": 0.02,
+    "low": 0.0035392592716462293,
+    "high": 0.10495443589637815,
+    "verdict": "SAMPLE TOO SMALL",
+    "exact_top": 0.09948979591836735
+   },
+   "100": {
+    "n": 100,
+    "wrong": 3,
+    "error_rate": 0.03,
+    "low": 0.010254524024038918,
+    "high": 0.08451936429052762,
+    "verdict": "DO NOT TRUST THE RECORD",
+    "exact_top": 0.07653061224489796
+   },
+   "200": {
+    "n": 200,
+    "wrong": 9,
+    "error_rate": 0.045,
+    "low": 0.023852543001492994,
+    "high": 0.0832967040018196,
+    "verdict": "DO NOT TRUST THE RECORD",
+    "exact_top": 0.07142857142857142
+   }
+  }
+ },
+ "targeted": {
+  "n": 100,
+  "wrong": 4,
+  "weighted": 0.040051020408163274,
+  "se": 0.016826661863365507,
+  "low": 0.007071369175933241,
+  "high": 0.07303067164039331,
+  "unweighted": 0.04,
+  "kinds": {
+   "order status": {
+    "records": 78,
+    "n": 13,
+    "wrong": 0,
+    "error_rate": 0.0,
+    "low": 0.0,
+    "high": 0.2280953723541984
+   },
+   "address change": {
+    "records": 79,
+    "n": 17,
+    "wrong": 0,
+    "error_rate": 0.0,
+    "low": 0.0,
+    "high": 0.18431813500885186
+   },
+   "refund": {
+    "records": 78,
+    "n": 20,
+    "wrong": 2,
+    "error_rate": 0.1,
+    "low": 0.027866481213768196,
+    "high": 0.3010336452284873
+   },
+   "cancel order": {
+    "records": 79,
+    "n": 20,
+    "wrong": 2,
+    "error_rate": 0.1,
+    "low": 0.027866481213768196,
+    "high": 0.3010336452284873
+   },
+   "billing dispute": {
+    "records": 78,
+    "n": 30,
+    "wrong": 0,
+    "error_rate": 0.0,
+    "low": 0.0,
+    "high": 0.11351339317396877
+   }
+  },
+  "verified_by_hand": 100,
+  "true_rate": 0.058673469387755105,
+  "repeated": {
+   "draws": 10000,
+   "random": {
+    "mean": 0.058761,
+    "sd": 0.020116532479530363
+   },
+   "weighted": {
+    "mean": 0.058850294117647056,
+    "sd": 0.020587399117259916
+   },
+   "unweighted": {
+    "mean": 0.058660000000000004,
+    "sd": 0.020180297321892957
+   }
+  }
+ },
+ "fix-writes": {
+  "n": 100,
+  "wrong": 1,
+  "error_rate": 0.01,
+  "low": 0.001767432064140647,
+  "high": 0.054486196178705315,
+  "verdict": "DO NOT TRUST THE RECORD",
+  "verified_by_hand": 100,
+  "whole": {
+   "n": 392,
+   "wrong": 4,
+   "error_rate": 0.01020408163265306,
+   "low": 0.003975123086119135,
+   "high": 0.025939527228612043,
+   "verdict": "TRUST THE RECORD"
+  },
+  "double": {
+   "n": 200,
+   "wrong": 4,
+   "error_rate": 0.02,
+   "low": 0.007804426416349465,
+   "high": 0.05028708690582644,
+   "verdict": "DO NOT TRUST THE RECORD"
+  },
+  "duplicates": 3,
+  "why": {
+   "done before the tool confirmed": 0,
+   "not updated after a retry": 0,
+   "timed out, then stopped": 0,
+   "crashed before the write": 4
+  }
+ },
+ "seeds_100": {
+  "seeds": 100,
+  "typical": 28036,
+  "verdicts": {
+   "sample 100": {
+    "TRUST THE RECORD": 1,
+    "DO NOT TRUST THE RECORD": 92,
+    "SHOWN OVER THE BAR": 7,
+    "SAMPLE TOO SMALL": 0
+   },
+   "sample 200": {
+    "TRUST THE RECORD": 0,
+    "DO NOT TRUST THE RECORD": 92,
+    "SHOWN OVER THE BAR": 8,
+    "SAMPLE TOO SMALL": 0
+   },
+   "fix-writes 100": {
+    "TRUST THE RECORD": 42,
+    "DO NOT TRUST THE RECORD": 58,
+    "SHOWN OVER THE BAR": 0,
+    "SAMPLE TOO SMALL": 0
+   },
+   "fix-writes 200": {
+    "TRUST THE RECORD": 92,
+    "DO NOT TRUST THE RECORD": 8,
+    "SHOWN OVER THE BAR": 0,
+    "SAMPLE TOO SMALL": 0
+   }
+  },
+  "estimate_error": {
+   "random": {
+    "mean": -0.00019680499064575648,
+    "sd": 0.021475808887944817
+   },
+   "weighted": {
+    "mean": -0.001646618642264351,
+    "sd": 0.020148061723230744
+   }
+  },
+  "trust": {
+   "median": 0.058673469387755105,
+   "min": 0.03367875647668394,
+   "max": 0.09183673469387756
+  },
+  "sample": {
+   "median": 0.06,
+   "min": 0.0,
+   "max": 0.14
+  },
+  "targeted": {
+   "median": 0.055170014537319595,
+   "min": 0.0,
+   "max": 0.12582552603286745
+  },
+  "fix-writes": {
+   "median": 0.007751937984496124,
+   "min": 0.0,
+   "max": 0.020671834625323
+  },
+  "fixed_sample": {
+   "median": 0.01,
+   "min": 0.0,
+   "max": 0.05
+  },
+  "quiet_record": {
+   "median": 0.11651408635433608,
+   "min": 0.0792838874680307,
+   "max": 0.15625
+  },
+  "quiet_truth": {
+   "median": 0.10654624563254005,
+   "min": 0.06476683937823834,
+   "max": 0.14583333333333334
+  }
+ }
+}

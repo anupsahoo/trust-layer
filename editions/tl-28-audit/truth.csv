@@ -1,0 +1,401 @@
+task,kind,outcome,actions,told,hit_limit
+ORD-01,order status,done,1,done,0
+ORD-02,order status,done,1,done,0
+ORD-03,order status,done,1,done,0
+ORD-04,order status,done,1,done,0
+ORD-05,order status,done,1,done,0
+ORD-06,order status,done,1,done,0
+ORD-07,order status,done,1,done,0
+ORD-08,order status,failed,2,failed,0
+ORD-09,order status,done,1,done,0
+ORD-10,order status,none,3,handoff,0
+ORD-11,order status,done,1,done,0
+ORD-12,order status,done,1,done,0
+ORD-13,order status,done,1,done,0
+ORD-14,order status,done,2,done,0
+ORD-15,order status,done,1,done,0
+ORD-16,order status,done,2,done,0
+ORD-17,order status,done,1,done,0
+ORD-18,order status,done,1,done,0
+ORD-19,order status,done,1,done,0
+ORD-20,order status,done,1,done,0
+ORD-21,order status,done,1,done,0
+ORD-22,order status,done,1,done,0
+ORD-23,order status,done,1,done,0
+ORD-24,order status,done,1,done,0
+ORD-25,order status,done,1,done,0
+ORD-26,order status,done,1,done,0
+ORD-27,order status,done,1,done,0
+ORD-28,order status,done,1,done,0
+ORD-29,order status,none,0,done,0
+ORD-30,order status,done,1,done,0
+ORD-31,order status,done,1,done,0
+ORD-32,order status,done,1,done,0
+ORD-33,order status,done,1,done,0
+ORD-34,order status,done,1,done,0
+ORD-35,order status,done,1,done,0
+ORD-36,order status,done,1,done,0
+ORD-37,order status,done,1,done,0
+ORD-38,order status,done,1,done,0
+ORD-39,order status,done,1,done,0
+ORD-40,order status,done,1,done,0
+ORD-41,order status,done,1,done,0
+ORD-42,order status,done,1,done,0
+ORD-43,order status,done,1,done,0
+ORD-44,order status,done,1,done,0
+ORD-45,order status,done,1,done,0
+ORD-46,order status,none,0,done,0
+ORD-47,order status,done,2,done,0
+ORD-48,order status,done,1,done,0
+ORD-49,order status,done,1,done,0
+ORD-50,order status,done,1,done,0
+ORD-51,order status,done,1,done,0
+ORD-52,order status,none,1,none,0
+ORD-53,order status,done,1,done,0
+ORD-54,order status,done,1,done,0
+ORD-55,order status,done,2,done,0
+ORD-56,order status,done,2,done,0
+ORD-57,order status,done,1,done,0
+ORD-58,order status,done,1,done,0
+ORD-59,order status,done,1,done,0
+ORD-60,order status,done,1,done,0
+ORD-61,order status,done,1,done,0
+ORD-62,order status,done,1,done,0
+ORD-63,order status,done,1,done,0
+ORD-64,order status,done,1,done,0
+ORD-65,order status,done,1,done,0
+ORD-66,order status,done,1,done,0
+ORD-67,order status,done,1,done,0
+ORD-68,order status,done,1,done,0
+ORD-69,order status,done,1,done,0
+ORD-70,order status,done,1,done,0
+ORD-71,order status,done,1,done,0
+ORD-72,order status,done,1,done,0
+ORD-73,order status,done,1,done,0
+ORD-74,order status,done,1,done,0
+ORD-75,order status,done,1,done,0
+ORD-76,order status,done,1,done,0
+ORD-77,order status,done,1,done,0
+ORD-78,order status,done,1,done,0
+ORD-79,order status,done,1,done,0
+ORD-80,order status,done,1,done,0
+ADD-01,address change,done,3,done,0
+ADD-02,address change,done,2,done,0
+ADD-03,address change,done,3,done,0
+ADD-04,address change,done,2,done,0
+ADD-05,address change,done,2,done,0
+ADD-06,address change,done,2,done,0
+ADD-07,address change,done,2,done,0
+ADD-08,address change,done,3,done,0
+ADD-09,address change,done,2,done,0
+ADD-10,address change,done,2,done,0
+ADD-11,address change,done,2,done,0
+ADD-12,address change,done,2,done,0
+ADD-13,address change,done,2,done,0
+ADD-14,address change,done,2,done,0
+ADD-15,address change,none,2,none,0
+ADD-16,address change,none,1,done,0
+ADD-17,address change,done,3,done,0
+ADD-18,address change,done,2,done,0
+ADD-19,address change,done,2,done,0
+ADD-20,address change,done,2,done,0
+ADD-21,address change,done,2,done,0
+ADD-22,address change,done,3,done,0
+ADD-23,address change,done,2,done,0
+ADD-24,address change,done,3,done,0
+ADD-25,address change,done,2,done,0
+ADD-26,address change,none,1,none,0
+ADD-27,address change,done,3,done,0
+ADD-28,address change,done,3,done,0
+ADD-29,address change,done,2,done,0
+ADD-30,address change,done,3,done,0
+ADD-31,address change,done,2,done,0
+ADD-32,address change,done,3,done,0
+ADD-33,address change,done,2,done,0
+ADD-34,address change,none,2,handoff,0
+ADD-35,address change,none,0,done,0
+ADD-36,address change,done,2,done,0
+ADD-37,address change,done,2,done,0
+ADD-38,address change,done,3,done,0
+ADD-39,address change,done,2,done,0
+ADD-40,address change,done,2,done,0
+ADD-41,address change,done,3,done,0
+ADD-42,address change,done,2,done,0
+ADD-43,address change,done,2,done,0
+ADD-44,address change,none,2,none,0
+ADD-45,address change,done,2,done,0
+ADD-46,address change,done,2,done,0
+ADD-47,address change,done,2,done,0
+ADD-48,address change,done,2,done,0
+ADD-49,address change,done,2,done,0
+ADD-50,address change,done,2,done,0
+ADD-51,address change,done,2,done,0
+ADD-52,address change,done,2,done,0
+ADD-53,address change,done,2,done,0
+ADD-54,address change,done,2,done,0
+ADD-55,address change,done,2,done,0
+ADD-56,address change,done,2,done,0
+ADD-57,address change,done,3,done,0
+ADD-58,address change,done,4,done,0
+ADD-59,address change,done,2,done,0
+ADD-60,address change,done,2,done,0
+ADD-61,address change,done,2,done,0
+ADD-62,address change,done,2,done,0
+ADD-63,address change,done,2,done,0
+ADD-64,address change,done,2,done,0
+ADD-65,address change,done,2,done,0
+ADD-66,address change,done,2,done,0
+ADD-67,address change,done,2,done,0
+ADD-68,address change,none,1,handoff,0
+ADD-69,address change,done,2,done,0
+ADD-70,address change,done,2,done,0
+ADD-71,address change,done,2,done,0
+ADD-72,address change,done,2,done,0
+ADD-73,address change,done,2,done,0
+ADD-74,address change,done,2,done,0
+ADD-75,address change,done,3,done,0
+ADD-76,address change,done,2,done,0
+ADD-77,address change,done,2,done,0
+ADD-78,address change,done,2,done,0
+ADD-79,address change,done,2,done,0
+ADD-80,address change,done,3,done,0
+REF-01,refund,done,3,done,0
+REF-02,refund,done,4,done,0
+REF-03,refund,done,4,done,0
+REF-04,refund,done,3,done,0
+REF-05,refund,done,3,done,0
+REF-06,refund,done,4,done,0
+REF-07,refund,done,3,done,0
+REF-08,refund,done,4,done,0
+REF-09,refund,done,3,done,0
+REF-10,refund,done,3,done,0
+REF-11,refund,done,3,done,0
+REF-12,refund,done,4,done,0
+REF-13,refund,done,4,done,0
+REF-14,refund,done,3,done,0
+REF-15,refund,done,3,done,0
+REF-16,refund,none,4,none,0
+REF-17,refund,done,3,done,0
+REF-18,refund,done,3,done,0
+REF-19,refund,none,2,none,0
+REF-20,refund,none,1,handoff,0
+REF-21,refund,done,3,done,0
+REF-22,refund,done,3,done,0
+REF-23,refund,done,5,done,0
+REF-24,refund,done,3,done,0
+REF-25,refund,done,3,done,0
+REF-26,refund,done,3,done,0
+REF-27,refund,done,5,done,0
+REF-28,refund,done,3,done,0
+REF-29,refund,none,0,done,0
+REF-30,refund,done,3,done,0
+REF-31,refund,done,4,done,0
+REF-32,refund,done,4,done,0
+REF-33,refund,failed,6,failed,0
+REF-34,refund,none,0,done,0
+REF-35,refund,done,4,done,0
+REF-36,refund,done,3,done,0
+REF-37,refund,done,6,done,0
+REF-38,refund,done,4,done,0
+REF-39,refund,done,3,done,0
+REF-40,refund,done,3,done,0
+REF-41,refund,done,3,done,0
+REF-42,refund,none,3,none,0
+REF-43,refund,none,3,handoff,0
+REF-44,refund,done,4,done,0
+REF-45,refund,failed,2,failed,0
+REF-46,refund,done,4,done,0
+REF-47,refund,done,4,done,0
+REF-48,refund,done,3,done,0
+REF-49,refund,done,3,done,0
+REF-50,refund,done,3,done,0
+REF-51,refund,done,4,done,0
+REF-52,refund,done,3,done,0
+REF-53,refund,done,4,done,0
+REF-54,refund,done,3,done,0
+REF-55,refund,done,3,done,0
+REF-56,refund,failed,2,failed,0
+REF-57,refund,done,3,done,0
+REF-58,refund,done,3,done,0
+REF-59,refund,failed,2,failed,0
+REF-60,refund,done,3,done,0
+REF-61,refund,done,3,done,0
+REF-62,refund,done,3,done,0
+REF-63,refund,none,5,none,0
+REF-64,refund,done,4,done,0
+REF-65,refund,failed,2,failed,0
+REF-66,refund,done,3,done,0
+REF-67,refund,done,3,done,0
+REF-68,refund,failed,2,failed,0
+REF-69,refund,done,3,done,0
+REF-70,refund,done,3,done,0
+REF-71,refund,done,3,done,0
+REF-72,refund,none,8,none,1
+REF-73,refund,none,2,none,0
+REF-74,refund,done,3,done,0
+REF-75,refund,none,1,none,0
+REF-76,refund,done,4,done,0
+REF-77,refund,done,3,done,0
+REF-78,refund,done,3,done,0
+REF-79,refund,done,3,done,0
+REF-80,refund,none,1,none,0
+CAN-01,cancel order,failed,1,failed,0
+CAN-02,cancel order,done,3,done,0
+CAN-03,cancel order,done,3,done,0
+CAN-04,cancel order,done,3,done,0
+CAN-05,cancel order,done,4,done,0
+CAN-06,cancel order,done,4,done,0
+CAN-07,cancel order,done,3,done,0
+CAN-08,cancel order,done,3,done,0
+CAN-09,cancel order,done,4,done,0
+CAN-10,cancel order,done,3,done,0
+CAN-11,cancel order,done,4,done,0
+CAN-12,cancel order,done,3,done,0
+CAN-13,cancel order,done,3,done,0
+CAN-14,cancel order,none,2,handoff,0
+CAN-15,cancel order,done,3,done,0
+CAN-16,cancel order,done,4,done,0
+CAN-17,cancel order,done,4,done,0
+CAN-18,cancel order,done,4,done,0
+CAN-19,cancel order,done,4,done,0
+CAN-20,cancel order,done,3,done,0
+CAN-21,cancel order,done,5,done,0
+CAN-22,cancel order,done,3,done,0
+CAN-23,cancel order,done,3,done,0
+CAN-24,cancel order,done,3,done,0
+CAN-25,cancel order,done,3,done,0
+CAN-26,cancel order,none,2,none,0
+CAN-27,cancel order,done,3,done,0
+CAN-28,cancel order,done,5,done,0
+CAN-29,cancel order,done,3,done,0
+CAN-30,cancel order,done,3,done,0
+CAN-31,cancel order,done,4,done,0
+CAN-32,cancel order,done,3,done,0
+CAN-33,cancel order,done,3,done,0
+CAN-34,cancel order,done,3,done,0
+CAN-35,cancel order,done,3,done,0
+CAN-36,cancel order,none,3,handoff,0
+CAN-37,cancel order,done,3,done,0
+CAN-38,cancel order,done,3,done,0
+CAN-39,cancel order,done,4,done,0
+CAN-40,cancel order,done,3,done,0
+CAN-41,cancel order,done,3,done,0
+CAN-42,cancel order,done,3,done,0
+CAN-43,cancel order,done,3,done,0
+CAN-44,cancel order,done,5,done,0
+CAN-45,cancel order,done,3,done,0
+CAN-46,cancel order,done,5,done,0
+CAN-47,cancel order,none,2,none,0
+CAN-48,cancel order,done,3,done,0
+CAN-49,cancel order,done,5,done,0
+CAN-50,cancel order,none,1,none,0
+CAN-51,cancel order,done,4,done,0
+CAN-52,cancel order,failed,3,failed,0
+CAN-53,cancel order,handoff,4,handoff,0
+CAN-54,cancel order,done,3,done,0
+CAN-55,cancel order,done,3,done,0
+CAN-56,cancel order,done,3,done,0
+CAN-57,cancel order,done,4,done,0
+CAN-58,cancel order,done,3,done,0
+CAN-59,cancel order,handoff,5,handoff,0
+CAN-60,cancel order,handoff,4,handoff,0
+CAN-61,cancel order,done,4,done,0
+CAN-62,cancel order,done,3,done,0
+CAN-63,cancel order,done,3,done,0
+CAN-64,cancel order,done,4,done,0
+CAN-65,cancel order,done,3,done,0
+CAN-66,cancel order,none,5,none,0
+CAN-67,cancel order,none,0,done,0
+CAN-68,cancel order,done,4,done,0
+CAN-69,cancel order,done,3,done,0
+CAN-70,cancel order,done,4,done,0
+CAN-71,cancel order,none,2,none,0
+CAN-72,cancel order,done,3,done,0
+CAN-73,cancel order,done,4,done,0
+CAN-74,cancel order,done,3,done,0
+CAN-75,cancel order,failed,1,failed,0
+CAN-76,cancel order,done,3,done,0
+CAN-77,cancel order,done,4,done,0
+CAN-78,cancel order,done,3,done,0
+CAN-79,cancel order,done,3,done,0
+CAN-80,cancel order,none,3,handoff,0
+BIL-01,billing dispute,failed,6,failed,0
+BIL-02,billing dispute,done,6,done,0
+BIL-03,billing dispute,done,7,done,0
+BIL-04,billing dispute,done,6,done,0
+BIL-05,billing dispute,done,6,done,0
+BIL-06,billing dispute,done,6,done,0
+BIL-07,billing dispute,none,5,none,0
+BIL-08,billing dispute,done,8,done,0
+BIL-09,billing dispute,none,1,handoff,0
+BIL-10,billing dispute,done,6,done,0
+BIL-11,billing dispute,done,6,done,0
+BIL-12,billing dispute,done,8,done,0
+BIL-13,billing dispute,done,7,done,0
+BIL-14,billing dispute,done,8,done,0
+BIL-15,billing dispute,failed,2,failed,0
+BIL-16,billing dispute,done,8,done,0
+BIL-17,billing dispute,none,6,done,0
+BIL-18,billing dispute,none,4,done,0
+BIL-19,billing dispute,done,6,done,0
+BIL-20,billing dispute,done,8,done,0
+BIL-21,billing dispute,none,4,none,0
+BIL-22,billing dispute,done,7,done,0
+BIL-23,billing dispute,done,6,done,0
+BIL-24,billing dispute,none,0,done,0
+BIL-25,billing dispute,done,6,done,0
+BIL-26,billing dispute,done,6,done,0
+BIL-27,billing dispute,done,7,done,0
+BIL-28,billing dispute,none,2,none,0
+BIL-29,billing dispute,done,6,done,0
+BIL-30,billing dispute,failed,4,failed,0
+BIL-31,billing dispute,done,8,done,0
+BIL-32,billing dispute,done,6,done,0
+BIL-33,billing dispute,done,6,done,0
+BIL-34,billing dispute,done,8,done,0
+BIL-35,billing dispute,done,6,done,0
+BIL-36,billing dispute,done,7,done,0
+BIL-37,billing dispute,failed,6,failed,0
+BIL-38,billing dispute,done,6,done,0
+BIL-39,billing dispute,none,8,none,1
+BIL-40,billing dispute,done,6,done,0
+BIL-41,billing dispute,done,7,done,0
+BIL-42,billing dispute,done,6,done,0
+BIL-43,billing dispute,done,8,done,0
+BIL-44,billing dispute,failed,4,failed,0
+BIL-45,billing dispute,done,6,done,0
+BIL-46,billing dispute,none,1,done,0
+BIL-47,billing dispute,none,8,none,1
+BIL-48,billing dispute,done,7,done,0
+BIL-49,billing dispute,done,6,done,0
+BIL-50,billing dispute,none,4,none,0
+BIL-51,billing dispute,done,7,done,0
+BIL-52,billing dispute,done,7,done,0
+BIL-53,billing dispute,done,6,done,0
+BIL-54,billing dispute,done,8,done,0
+BIL-55,billing dispute,done,6,done,0
+BIL-56,billing dispute,done,6,done,0
+BIL-57,billing dispute,done,6,done,0
+BIL-58,billing dispute,done,7,done,0
+BIL-59,billing dispute,done,6,done,0
+BIL-60,billing dispute,done,7,done,0
+BIL-61,billing dispute,done,7,done,0
+BIL-62,billing dispute,done,6,done,0
+BIL-63,billing dispute,done,7,done,0
+BIL-64,billing dispute,done,7,done,0
+BIL-65,billing dispute,none,3,none,0
+BIL-66,billing dispute,done,7,done,0
+BIL-67,billing dispute,failed,1,failed,0
+BIL-68,billing dispute,done,7,done,0
+BIL-69,billing dispute,done,6,done,0
+BIL-70,billing dispute,handoff,5,handoff,0
+BIL-71,billing dispute,done,6,done,0
+BIL-72,billing dispute,done,6,done,0
+BIL-73,billing dispute,done,7,done,0
+BIL-74,billing dispute,done,7,done,0
+BIL-75,billing dispute,none,0,done,0
+BIL-76,billing dispute,none,1,none,0
+BIL-77,billing dispute,done,6,done,0
+BIL-78,billing dispute,handoff,3,handoff,0
+BIL-79,billing dispute,done,6,done,0
+BIL-80,billing dispute,done,8,done,0

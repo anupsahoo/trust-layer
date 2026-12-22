@@ -67,3 +67,8 @@ write("giveup.csv", list(shipped[0]), [list(r.values()) for r in shipped])
 # seconds it took. Made up: a seeded simulation.
 planted = read(ED / "tl-27-approvals" / "requests_planted.csv")
 write("approvals.csv", list(planted[0]), [list(r.values()) for r in planted])
+
+# Edition 28: 100 records taken at random from the record as shipped, each checked against the payment and order
+# systems. Made up: a seeded simulation.
+audited = read(ED / "tl-28-audit" / "sample.csv")
+write("audit.csv", list(audited[0]), [list(r.values()) for r in audited])

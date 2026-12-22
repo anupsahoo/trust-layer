@@ -21,6 +21,7 @@ QUESTIONS = (
     ("cost", "What does one reliably solved task cost, and which tasks eat the spend?"),
     ("giveup", "Which tasks ended with nothing done, and nobody told the customer?"),
     ("approvals", "Does the person who approves read the request, or approve everything?"),
+    ("audit", "How often is the record's status label wrong?"),
     ("gate", "Can we ship? Runs every check on your list."),
 )
 
@@ -154,6 +155,17 @@ EXAMPLES = {
                   "These rows are made up. A03, A04 and A08 were planted: the reviewer caught 1 of 3. "
                   "Without planted rows the check cannot measure the catch rate and gives no verdict.",
                   "trustlayer-evals approvals approvals.csv"),
+    "audit": ("audit.csv",
+              "item,recorded,verified\nR01,done,done\nR02,done,failed\nR03,failed,failed\nR04,done,done\n"
+              "R05,handoff,handoff\nR06,none,none\nR07,failed,done\nR08,done,done\n",
+              [("item", "the record that was checked. Each one once"),
+               ("recorded", "what the system of record says, as a label, for example done, failed, handoff or none"),
+               ("verified", "what a second, independent source says, in the same words: checked by hand, or against "
+                            "the payment or order system")],
+              "These rows are made up. R02 and R07 are wrong. Check items taken at random from the record, against a "
+              "source the record's own system does not write. At the default bar of 5%, at least 73 are needed even "
+              "when none is wrong.",
+              "trustlayer-evals audit audit.csv"),
     "gate": ("release.json",
              '[\n  {"item": "passes every time",         "run": ["passk", "passk.csv", "--k", "3"]},\n'
              '  {"item": "judge agrees with a human", "run": ["judge", "judge.csv"]}\n]\n',

@@ -15,7 +15,7 @@ from trustlayer_evals import history, policy, scan
 
 CHECKS = [("passk", "runs.csv"), ("judge", "labels_rubric_judge.csv"), ("effects", "effects.csv"),
           ("team", "team.csv"), ("drift", "scores.csv"), ("calibrate", "answers.csv"),
-          ("cost", "cost.csv"), ("giveup", "giveup.csv")]
+          ("cost", "cost.csv"), ("giveup", "giveup.csv"), ("audit", "audit.csv")]
 
 
 class Save(unittest.TestCase):

@@ -28,6 +28,7 @@ HEADLINE = {
     "cost": ("per_reliable", lambda n: n.get("per_reliable"), False, "plain"),
     "giveup": ("quiet_share", lambda n: n.get("quiet_share"), False, "rate"),
     "approvals": ("catch_rate", lambda n: n.get("catch_rate"), True, "rate"),
+    "audit": ("error_rate", lambda n: n.get("error_rate"), False, "rate"),
     "gate": ("items ok", lambda n: n["passed"] / n["total"] if n.get("total") else None, True, "rate"),
 }
 BY_K = ("passk", "cost")    # their headline depends on k, so runs with another k are not compared
