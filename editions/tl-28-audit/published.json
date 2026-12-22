@@ -196,7 +196,7 @@
  "seeds_100": {
   "seeds": 100,
   "typical": 28066,
-  "trusted": {
+  "passes": {
    "sample": 0,
    "fix-writes": 39,
    "fix-writes, 200": 95

@@ -75,7 +75,7 @@ def tickets(seed: int = SEED) -> list[dict]:
                         "improvise": rng.random()})
     for t in out:
         t.update(timeout=[luck.random() < TIMEOUT for _ in range(LIMIT)], duplicate=luck.random() < DUPLICATE,
-                 key=luck.random(), key2=luck.random())     # key: the order a random sample takes records in
+                 order=luck.random(), order2=luck.random())     # the order a random sample takes records in
     return out
 
 
@@ -149,10 +149,10 @@ def record(ts: list[dict], fix: bool) -> tuple[list[dict], list[dict]]:
         said, why = written(t, x, fix)
         row = {"item": "", "task": t["id"], "kind": t["kind"], "recorded": said, "verified": x["outcome"],
                "outcome": said, "actions": x["actions"], "told": x["told"], "hit_limit": x["hit_limit"], "why": why,
-               "key": t["key"]}
+               "order": t["order"]}
         rows.append(row)
         if said == "done" and t["duplicate"]:     # the write of done was retried and opened a second record
-            dups.append({**row, "verified": "duplicate", "why": "duplicate", "key": t["key2"]})
+            dups.append({**row, "verified": "duplicate", "why": "duplicate", "order": t["order2"]})
     rows += dups
     for i, r in enumerate(rows, start=1):
         r["item"] = f"R-{i:04}"
@@ -220,8 +220,8 @@ def moved(rows: list[dict], truth: list[dict]) -> dict:
 
 
 def random_sample(rows: list[dict], n: int) -> list[dict]:
-    """n records taken at random: the n with the smallest keys, so every setup and every size draws alike."""
-    return sorted(sorted(rows, key=lambda r: r["key"])[:n], key=lambda r: r["item"])
+    """n records taken at random: the first n in random order, so every setup and every size draws alike."""
+    return sorted(sorted(rows, key=lambda r: r["order"])[:n], key=lambda r: r["item"])
 
 
 def allocation(rows: list[dict], n: int) -> dict:
@@ -251,11 +251,11 @@ def stratified(rows: list[dict], picked: dict) -> dict:
 
 
 def targeted_sample(rows: list[dict], n: int, rng: random.Random | None = None) -> dict:
-    """Per kind, the allocated number of its records: the smallest keys, or a fresh draw from rng."""
+    """Per kind, the allocated number of its records: the first in random order, or a fresh draw from rng."""
     out = {}
     for k, m in allocation(rows, n).items():
         pool = [r for r in rows if r["kind"] == k]
-        pick = rng.sample(pool, m) if rng else sorted(pool, key=lambda r: r["key"])[:m]
+        pick = rng.sample(pool, m) if rng else sorted(pool, key=lambda r: r["order"])[:m]
         out[k] = sorted(pick, key=lambda r: r["item"])
     return out
 
@@ -315,7 +315,7 @@ def seeds(n: int) -> dict:
     """Per setup, on the first n of SEEDS: the median and range, and which seed is typical for trust."""
     got = {"trust": [], "sample": [], "targeted": [], "fix-writes": [], "fixed_sample": [], "quiet_record": [],
            "quiet_truth": []}
-    trusted = {"sample": 0, "fix-writes": 0, "fix-writes, 200": 0}
+    passes = {"sample": 0, "fix-writes": 0, "fix-writes, 200": 0}
     for seed in SEEDS[:n]:
         out, _ = results(seed, deep=False)
         got["trust"].append(headline(out))
@@ -325,12 +325,12 @@ def seeds(n: int) -> dict:
         got["quiet_record"].append(out["trust"]["record"]["quiet_share"])
         got["quiet_truth"].append(out["trust"]["truth"]["quiet_share"])
         got["fixed_sample"].append(out["fix-writes"]["error_rate"])
-        for key, x in (("sample", out["sample"]), ("fix-writes", out["fix-writes"]),
+        for setup, x in (("sample", out["sample"]), ("fix-writes", out["fix-writes"]),
                        ("fix-writes, 200", out["fix-writes"]["double"])):
-            trusted[key] += x["verdict"] == "TRUST THE RECORD"
+            passes[setup] += x["verdict"] == "TRUST THE RECORD"
     median = statistics.median(got["trust"])
     typical = min(range(n), key=lambda i: (abs(got["trust"][i] - median), i))
-    return {"seeds": n, "typical": SEEDS[typical], "trusted": trusted,
+    return {"seeds": n, "typical": SEEDS[typical], "passes": passes,
             **{k: {"median": statistics.median(v), "min": min(v), "max": max(v)} for k, v in got.items()}}
 
 
@@ -437,7 +437,7 @@ def show_seeds(x: dict) -> None:
                      ("fixed_sample", f"fix-writes, sample of {N}, estimate"),
                      ("quiet_record", "giveup on the record"), ("quiet_truth", "giveup on the truth")):
         print(f"  {label:<38}median {pc(x[k]['median']):>6}   min {pc(x[k]['min']):>6}   max {pc(x[k]['max']):>6}")
-    t = x["trusted"]
+    t = x["passes"]
     print(f"  verdict TRUST THE RECORD at {pc(BAR)}: sample of {N} on {t['sample']} seeds, fix-writes sample of {N} on "
           f"{t['fix-writes']}, fix-writes sample of {2 * N} on {t['fix-writes, 200']}")
     print(f"  the typical seed for trust, the closest to its median: {x['typical']}")
