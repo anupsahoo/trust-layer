@@ -55,7 +55,7 @@ class Edition25(unittest.TestCase):
         self.assertEqual([t for t, *_ in r["top"]], want["quiet_tickets"][:10])
 
     def test_every_setup_gives_the_published_numbers(self):
-        for setup in ("shipped", "close", "budget"):
+        for setup in ("shipped", "close", "budget", "sweep"):
             r = giveup_numbers(str(ROOT / "editions" / "tl-25-giveup" / f"tickets_{setup}.csv"))
             self.assertEqual((r["quiet"], r["reasons"]), (PUBLISHED[setup]["quiet"], PUBLISHED[setup]["reasons"]), setup)
 
@@ -82,7 +82,9 @@ class BarAndGate(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("at most 20.0%   verdict: SHIP", out)
         budget = str(ROOT / "editions" / "tl-25-giveup" / "tickets_budget.csv")
-        self.assertEqual(run("giveup", budget, "--gate")[0], 0)
+        self.assertEqual(run("giveup", budget, "--gate")[0], 1)     # 9 of 400 still quiet: over the 2% bar
+        sweep = str(ROOT / "editions" / "tl-25-giveup" / "tickets_sweep.csv")
+        self.assertEqual(run("giveup", sweep, "--gate")[0], 0)
 
     def test_a_share_equal_to_the_bar_passes(self):
         with tempfile.TemporaryDirectory() as d:
