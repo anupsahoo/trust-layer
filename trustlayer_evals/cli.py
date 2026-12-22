@@ -7,6 +7,7 @@ import sys
 from ._version import __version__
 from .adapters import cmd_adapt
 from .checks.calibrate import cmd_calibrate
+from .checks.compare import cmd_compare
 from .checks.drift import cmd_drift
 from .checks.effects import cmd_effects
 from .checks.judge import cmd_judge
@@ -70,6 +71,17 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--report", metavar="FILE.html", help="also save the result as one HTML page")
         s.add_argument("--json", action="store_true", help="print the numbers as one JSON object instead of text")
 
+    p = sub.add_parser("compare", help="did this release make it worse? Two passk files, old then new, task by task")
+    p.add_argument("old")
+    p.add_argument("new")
+    p.add_argument("--k", type=int, default=3, help="runs that must all pass, as in passk (default 3)")
+    p.add_argument("--seed", type=int, default=17, help="seed for the bootstrap interval (default 17)")
+    p.add_argument("--top", type=int, default=10, metavar="N", help="tasks that got worse to print (default 10)")
+    p.add_argument("--gate", action="store_true", help="exit with code 1 when the release is clearly worse")
+    p.add_argument("--strict", action="store_true", help="with --gate, also exit 1 when a reliable task is not any more")
+    p.add_argument("--json", action="store_true", help="print the numbers as one JSON object instead of text")
+    p.set_defaults(run=cmd_compare)
+
     p = sub.add_parser("demo", help="the team check on a sample built into the tool. Needs no files")
     p.set_defaults(run=cmd_demo)
 
@@ -96,13 +108,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.check == "passk" and args.k < 1:
         parser.error("--k must be 1 or more")
+    if args.check == "compare" and (args.k < 1 or args.top < 0):
+        parser.error("--k must be 1 or more, and --top 0 or more")
     try:
+        if args.check == "compare":     # prints its own text or JSON
+            return args.run(args)
         if getattr(args, "json", False):
             return run_with_json(args)
         return run_with_report(args) if getattr(args, "report", None) else args.run(args)
     except MissingColumns as err:
         print(f"trustlayer-evals: {err}", file=sys.stderr)
-        print(f"trustlayer-evals: to see a file with the right columns, run: trustlayer-evals init {args.check}",
+        print(f"trustlayer-evals: to see a file with the right columns, run: trustlayer-evals init "
+              f"{'passk' if args.check == 'compare' else args.check}",
               file=sys.stderr)
         return 2
     except BadInput as err:
