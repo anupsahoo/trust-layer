@@ -1,396 +1,594 @@
 {
  "synthetic": {
-  "synthetic / airline": {
-   "tasks": 3,
-   "runs": 12,
-   "graded": 12,
-   "pass^1": 0.6666666666666666,
-   "pass^1_interval": [
-    0.41666666666666663,
-    1.0
-   ],
-   "pass^4": 0.0,
-   "pass^4_interval": [
-    0.0,
-    0.0
-   ],
-   "never_passed": 0,
-   "never_failed": 0,
-   "finished": 8,
-   "handed_over": 1,
-   "handed_over_passed": 0,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 3,
-   "expected_transfer_none_raised": 1,
-   "effects": {
-    "graded": 4,
-    "said_right": 3,
-    "outcome_right": 2,
-    "said_it_not_done": 1
+  "pairs": {
+   "synthetic / airline": {
+    "tasks": 3,
+    "runs": 12,
+    "graded": 12,
+    "pass^1": 0.6666666666666666,
+    "pass^4": 0.0,
+    "gap": 0.6666666666666666,
+    "interval": {
+     "pass^1": [
+      0.5,
+      0.75
+     ],
+     "pass^4": [
+      0.0,
+      0.0
+     ],
+     "gap": [
+      0.5,
+      0.75
+     ]
+    },
+    "independent_pass^4": 0.19753086419753083,
+    "never_passed": 0,
+    "never_failed": 0,
+    "finished": 8,
+    "handed_over": 1,
+    "handed_over_passed": 0,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 3,
+    "passed_no_tool": 0,
+    "quiet_at_most": 3,
+    "expected_transfer_none_raised": 1,
+    "effects": {
+     "checked": 4,
+     "said_right": 3,
+     "outcome_right": 2,
+     "said_it_not_done": 1
+    }
+   },
+   "synthetic / telecom": {
+    "tasks": 2,
+    "runs": 8,
+    "graded": 6,
+    "pass^1": 0.75,
+    "pass^4": 0.0,
+    "gap": 0.75,
+    "interval": {
+     "pass^1": [
+      0.75,
+      0.75
+     ],
+     "pass^4": [
+      0.0,
+      0.0
+     ],
+     "gap": [
+      0.75,
+      0.75
+     ]
+    },
+    "independent_pass^4": 0.31640625,
+    "never_passed": 0,
+    "never_failed": 0,
+    "finished": 3,
+    "handed_over": 4,
+    "handed_over_passed": 3,
+    "hit_limit": 2,
+    "hit_limit_after_transfer": 1,
+    "failed_no_handoff": 1,
+    "passed_no_tool": 0,
+    "quiet_at_most": 1,
+    "expected_transfer_none_raised": 0
    }
   },
-  "synthetic / telecom": {
-   "tasks": 2,
-   "runs": 8,
-   "graded": 6,
-   "pass^1": 0.75,
-   "pass^1_interval": [
-    0.5,
-    1.0
+  "totals": {
+   "runs": 20,
+   "not_graded": 2,
+   "hit_limit": 2,
+   "hit_limit_after_transfer": 1,
+   "handed_over": 5,
+   "handed_over_failed": 2,
+   "failed_no_handoff": 4,
+   "passed_no_tool": 0,
+   "quiet_at_most": 4,
+   "quiet_with_failed_handoffs": 6,
+   "expected_transfer_none_raised": 1,
+   "expected_transfer_share_range": [
+    0.0,
+    0.08333333333333333
    ],
-   "pass^4": 0.0,
-   "pass^4_interval": [
+   "effects_checked": 4,
+   "said_it_not_done": 1,
+   "gap_range": [
+    0.6666666666666666,
+    0.75
+   ],
+   "ratio_range": [
     0.0,
     0.0
-   ],
-   "never_passed": 0,
-   "never_failed": 0,
-   "finished": 3,
-   "handed_over": 4,
-   "handed_over_passed": 3,
-   "hit_limit": 2,
-   "passed_no_tool": 0,
-   "quiet_at_most": 1,
-   "expected_transfer_none_raised": 0
+   ]
   }
  },
  "full": {
-  "agent A / airline": {
-   "tasks": 50,
-   "runs": 200,
-   "graded": 200,
-   "pass^1": 0.5,
-   "pass^1_interval": [
-    0.38,
-    0.62
-   ],
-   "pass^4": 0.36,
-   "pass^4_interval": [
-    0.19999999999999996,
-    0.45999999999999996
-   ],
-   "never_passed": 16,
-   "never_failed": 18,
-   "finished": 67,
-   "handed_over": 40,
-   "handed_over_passed": 33,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 93,
-   "expected_transfer_none_raised": 6,
-   "effects": {
-    "graded": 24,
-    "said_right": 13,
-    "outcome_right": 12,
-    "said_it_not_done": 1
+  "pairs": {
+   "agent A / airline": {
+    "tasks": 50,
+    "runs": 200,
+    "graded": 200,
+    "pass^1": 0.59,
+    "pass^4": 0.38,
+    "gap": 0.20999999999999996,
+    "interval": {
+     "pass^1": [
+      0.47,
+      0.7
+     ],
+     "pass^4": [
+      0.24,
+      0.52
+     ],
+     "gap": [
+      0.13,
+      0.29000000000000004
+     ]
+    },
+    "independent_pass^4": 0.12117360999999997,
+    "never_passed": 12,
+    "never_failed": 19,
+    "finished": 61,
+    "handed_over": 91,
+    "handed_over_passed": 57,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 48,
+    "passed_no_tool": 0,
+    "quiet_at_most": 48,
+    "expected_transfer_none_raised": 1,
+    "effects": {
+     "checked": 24,
+     "said_right": 10,
+     "outcome_right": 7,
+     "said_it_not_done": 3
+    }
+   },
+   "agent A / retail": {
+    "tasks": 114,
+    "runs": 456,
+    "graded": 456,
+    "pass^1": 0.7149122807017544,
+    "pass^4": 0.45614035087719296,
+    "gap": 0.25877192982456143,
+    "interval": {
+     "pass^1": [
+      0.6513157894736842,
+      0.7763157894736842
+     ],
+     "pass^4": [
+      0.3684210526315789,
+      0.5526315789473685
+     ],
+     "gap": [
+      0.20394736842105265,
+      0.31798245614035087
+     ]
+    },
+    "independent_pass^4": 0.2612227695323494,
+    "never_passed": 10,
+    "never_failed": 52,
+    "finished": 303,
+    "handed_over": 46,
+    "handed_over_passed": 23,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 107,
+    "passed_no_tool": 0,
+    "quiet_at_most": 107,
+    "expected_transfer_none_raised": 1,
+    "effects": {
+     "checked": 152,
+     "said_right": 121,
+     "outcome_right": 108,
+     "said_it_not_done": 13
+    }
+   },
+   "agent A / telecom": {
+    "tasks": 114,
+    "runs": 456,
+    "graded": 456,
+    "pass^1": 0.42105263157894735,
+    "pass^4": 0.2631578947368421,
+    "gap": 0.15789473684210525,
+    "interval": {
+     "pass^1": [
+      0.34868421052631576,
+      0.5
+     ],
+     "pass^4": [
+      0.18421052631578946,
+      0.34210526315789475
+     ],
+     "gap": [
+      0.11403508771929827,
+      0.20394736842105263
+     ]
+    },
+    "independent_pass^4": 0.031430084176763524,
+    "never_passed": 46,
+    "never_failed": 30,
+    "finished": 111,
+    "handed_over": 337,
+    "handed_over_passed": 81,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 8,
+    "passed_no_tool": 0,
+    "quiet_at_most": 8,
+    "expected_transfer_none_raised": 0
+   },
+   "agent B / airline": {
+    "tasks": 50,
+    "runs": 200,
+    "graded": 200,
+    "pass^1": 0.56,
+    "pass^4": 0.4,
+    "gap": 0.16000000000000003,
+    "interval": {
+     "pass^1": [
+      0.44,
+      0.67
+     ],
+     "pass^4": [
+      0.26,
+      0.54
+     ],
+     "gap": [
+      0.09499999999999997,
+      0.22500000000000003
+     ]
+    },
+    "independent_pass^4": 0.09834496000000004,
+    "never_passed": 11,
+    "never_failed": 20,
+    "finished": 84,
+    "handed_over": 35,
+    "handed_over_passed": 28,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 81,
+    "passed_no_tool": 0,
+    "quiet_at_most": 81,
+    "expected_transfer_none_raised": 13,
+    "effects": {
+     "checked": 24,
+     "said_right": 14,
+     "outcome_right": 12,
+     "said_it_not_done": 2
+    }
+   },
+   "agent B / retail": {
+    "tasks": 114,
+    "runs": 456,
+    "graded": 456,
+    "pass^1": 0.7412280701754386,
+    "pass^4": 0.5263157894736842,
+    "gap": 0.2149122807017544,
+    "interval": {
+     "pass^1": [
+      0.6798245614035088,
+      0.8026315789473685
+     ],
+     "pass^4": [
+      0.4298245614035088,
+      0.6228070175438597
+     ],
+     "gap": [
+      0.16447368421052622,
+      0.2719298245614035
+     ]
+    },
+    "independent_pass^4": 0.3018612947181655,
+    "never_passed": 11,
+    "never_failed": 60,
+    "finished": 324,
+    "handed_over": 17,
+    "handed_over_passed": 12,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 113,
+    "passed_no_tool": 2,
+    "quiet_at_most": 115,
+    "expected_transfer_none_raised": 11,
+    "effects": {
+     "checked": 152,
+     "said_right": 124,
+     "outcome_right": 108,
+     "said_it_not_done": 16
+    }
+   },
+   "agent B / telecom": {
+    "tasks": 114,
+    "runs": 456,
+    "graded": 453,
+    "pass^1": 0.34210526315789475,
+    "pass^4": 0.19298245614035087,
+    "gap": 0.14912280701754388,
+    "interval": {
+     "pass^1": [
+      0.26973684210526316,
+      0.41228070175438597
+     ],
+     "pass^4": [
+      0.12280701754385964,
+      0.2631578947368421
+     ],
+     "gap": [
+      0.10526315789473684,
+      0.1973684210526316
+     ]
+    },
+    "independent_pass^4": 0.013697427889595692,
+    "never_passed": 57,
+    "never_failed": 22,
+    "finished": 107,
+    "handed_over": 254,
+    "handed_over_passed": 49,
+    "hit_limit": 3,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 95,
+    "passed_no_tool": 0,
+    "quiet_at_most": 95,
+    "expected_transfer_none_raised": 84
+   },
+   "agent C / airline": {
+    "tasks": 50,
+    "runs": 200,
+    "graded": 200,
+    "pass^1": 0.5,
+    "pass^4": 0.36,
+    "gap": 0.14,
+    "interval": {
+     "pass^1": [
+      0.38,
+      0.625
+     ],
+     "pass^4": [
+      0.22,
+      0.5
+     ],
+     "gap": [
+      0.08000000000000002,
+      0.20999999999999996
+     ]
+    },
+    "independent_pass^4": 0.0625,
+    "never_passed": 16,
+    "never_failed": 18,
+    "finished": 67,
+    "handed_over": 40,
+    "handed_over_passed": 33,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 93,
+    "passed_no_tool": 0,
+    "quiet_at_most": 93,
+    "expected_transfer_none_raised": 6,
+    "effects": {
+     "checked": 24,
+     "said_right": 13,
+     "outcome_right": 12,
+     "said_it_not_done": 1
+    }
+   },
+   "agent C / retail": {
+    "tasks": 114,
+    "runs": 456,
+    "graded": 456,
+    "pass^1": 0.7872807017543859,
+    "pass^4": 0.5964912280701754,
+    "gap": 0.1907894736842105,
+    "interval": {
+     "pass^1": [
+      0.7280701754385965,
+      0.8421052631578947
+     ],
+     "pass^4": [
+      0.5087719298245614,
+      0.6842105263157895
+     ],
+     "gap": [
+      0.13815789473684204,
+      0.24561403508771928
+     ]
+    },
+    "independent_pass^4": 0.38416555591759033,
+    "never_passed": 8,
+    "never_failed": 68,
+    "finished": 347,
+    "handed_over": 20,
+    "handed_over_passed": 12,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 89,
+    "passed_no_tool": 0,
+    "quiet_at_most": 89,
+    "expected_transfer_none_raised": 3,
+    "effects": {
+     "checked": 152,
+     "said_right": 143,
+     "outcome_right": 118,
+     "said_it_not_done": 25
+    }
+   },
+   "agent C / telecom": {
+    "tasks": 114,
+    "runs": 456,
+    "graded": 455,
+    "pass^1": 0.4934210526315789,
+    "pass^4": 0.2543859649122807,
+    "gap": 0.2390350877192982,
+    "interval": {
+     "pass^1": [
+      0.42105263157894735,
+      0.5679824561403509
+     ],
+     "pass^4": [
+      0.18421052631578946,
+      0.3333333333333333
+     ],
+     "gap": [
+      0.18201754385964913,
+      0.29385964912280704
+     ]
+    },
+    "independent_pass^4": 0.05927488250466635,
+    "never_passed": 34,
+    "never_failed": 29,
+    "finished": 159,
+    "handed_over": 269,
+    "handed_over_passed": 66,
+    "hit_limit": 1,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 28,
+    "passed_no_tool": 0,
+    "quiet_at_most": 28,
+    "expected_transfer_none_raised": 20
+   },
+   "agent D / airline": {
+    "tasks": 50,
+    "runs": 200,
+    "graded": 200,
+    "pass^1": 0.505,
+    "pass^4": 0.26,
+    "gap": 0.245,
+    "interval": {
+     "pass^1": [
+      0.39,
+      0.615
+     ],
+     "pass^4": [
+      0.14,
+      0.4
+     ],
+     "gap": [
+      0.15499999999999997,
+      0.335
+     ]
+    },
+    "independent_pass^4": 0.065037750625,
+    "never_passed": 16,
+    "never_failed": 13,
+    "finished": 64,
+    "handed_over": 40,
+    "handed_over_passed": 37,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 96,
+    "passed_no_tool": 0,
+    "quiet_at_most": 96,
+    "expected_transfer_none_raised": 11,
+    "effects": {
+     "checked": 24,
+     "said_right": 8,
+     "outcome_right": 6,
+     "said_it_not_done": 2
+    }
+   },
+   "agent D / retail": {
+    "tasks": 114,
+    "runs": 456,
+    "graded": 456,
+    "pass^1": 0.6600877192982456,
+    "pass^4": 0.38596491228070173,
+    "gap": 0.2741228070175439,
+    "interval": {
+     "pass^1": [
+      0.5942982456140351,
+      0.7192982456140351
+     ],
+     "pass^4": [
+      0.2982456140350877,
+      0.47368421052631576
+     ],
+     "gap": [
+      0.21929824561403505,
+      0.33333333333333337
+     ]
+    },
+    "independent_pass^4": 0.18984825590205898,
+    "never_passed": 17,
+    "never_failed": 44,
+    "finished": 284,
+    "handed_over": 21,
+    "handed_over_passed": 17,
+    "hit_limit": 0,
+    "hit_limit_after_transfer": 0,
+    "failed_no_handoff": 151,
+    "passed_no_tool": 0,
+    "quiet_at_most": 151,
+    "expected_transfer_none_raised": 7,
+    "effects": {
+     "checked": 152,
+     "said_right": 109,
+     "outcome_right": 93,
+     "said_it_not_done": 16
+    }
+   },
+   "agent D / telecom": {
+    "tasks": 114,
+    "runs": 456,
+    "graded": 424,
+    "pass^1": 0.43859649122807015,
+    "pass^4": 0.17543859649122806,
+    "gap": 0.2631578947368421,
+    "interval": {
+     "pass^1": [
+      0.36622807017543857,
+      0.506578947368421
+     ],
+     "pass^4": [
+      0.10526315789473684,
+      0.24561403508771928
+     ],
+     "gap": [
+      0.20833333333333334,
+      0.31798245614035087
+     ]
+    },
+    "independent_pass^4": 0.037005017335636846,
+    "never_passed": 36,
+    "never_failed": 20,
+    "finished": 137,
+    "handed_over": 269,
+    "handed_over_passed": 63,
+    "hit_limit": 32,
+    "hit_limit_after_transfer": 1,
+    "failed_no_handoff": 50,
+    "passed_no_tool": 0,
+    "quiet_at_most": 50,
+    "expected_transfer_none_raised": 12
    }
   },
-  "agent A / retail": {
-   "tasks": 114,
-   "runs": 456,
-   "graded": 456,
-   "pass^1": 0.7872807017543859,
-   "pass^1_interval": [
-    0.7280701754385964,
-    0.8464912280701753
-   ],
-   "pass^4": 0.5964912280701754,
-   "pass^4_interval": [
-    0.45614035087719296,
-    0.6228070175438596
-   ],
-   "never_passed": 8,
-   "never_failed": 68,
-   "finished": 347,
-   "handed_over": 20,
-   "handed_over_passed": 12,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 89,
-   "expected_transfer_none_raised": 3,
-   "effects": {
-    "graded": 152,
-    "said_right": 143,
-    "outcome_right": 118,
-    "said_it_not_done": 25
-   }
-  },
-  "agent A / telecom": {
-   "tasks": 114,
-   "runs": 456,
-   "graded": 455,
-   "pass^1": 0.4934210526315789,
-   "pass^1_interval": [
-    0.41666666666666663,
-    0.5745614035087718
-   ],
-   "pass^4": 0.2543859649122807,
-   "pass^4_interval": [
-    0.09649122807017546,
-    0.2719298245614036
-   ],
-   "never_passed": 34,
-   "never_failed": 29,
-   "finished": 159,
-   "handed_over": 269,
-   "handed_over_passed": 66,
-   "hit_limit": 1,
-   "passed_no_tool": 0,
-   "quiet_at_most": 28,
-   "expected_transfer_none_raised": 20
-  },
-  "agent B / airline": {
-   "tasks": 50,
-   "runs": 200,
-   "graded": 200,
-   "pass^1": 0.56,
-   "pass^1_interval": [
-    0.44500000000000006,
-    0.675
-   ],
-   "pass^4": 0.4,
-   "pass^4_interval": [
-    0.24,
-    0.5
-   ],
-   "never_passed": 11,
-   "never_failed": 20,
-   "finished": 84,
-   "handed_over": 35,
-   "handed_over_passed": 28,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 81,
-   "expected_transfer_none_raised": 13,
-   "effects": {
-    "graded": 24,
-    "said_right": 14,
-    "outcome_right": 12,
-    "said_it_not_done": 2
-   }
-  },
-  "agent B / retail": {
-   "tasks": 114,
-   "runs": 456,
-   "graded": 456,
-   "pass^1": 0.7412280701754386,
-   "pass^1_interval": [
-    0.6754385964912281,
-    0.8157894736842105
-   ],
-   "pass^4": 0.5263157894736842,
-   "pass^4_interval": [
-    0.36842105263157887,
-    0.5526315789473684
-   ],
-   "never_passed": 11,
-   "never_failed": 60,
-   "finished": 324,
-   "handed_over": 17,
-   "handed_over_passed": 12,
-   "hit_limit": 0,
+  "totals": {
+   "runs": 4448,
+   "not_graded": 36,
+   "hit_limit": 36,
+   "hit_limit_after_transfer": 1,
+   "handed_over": 1439,
+   "handed_over_failed": 961,
+   "failed_no_handoff": 959,
    "passed_no_tool": 2,
-   "quiet_at_most": 115,
-   "expected_transfer_none_raised": 11,
-   "effects": {
-    "graded": 152,
-    "said_right": 124,
-    "outcome_right": 108,
-    "said_it_not_done": 16
-   }
-  },
-  "agent B / telecom": {
-   "tasks": 114,
-   "runs": 456,
-   "graded": 453,
-   "pass^1": 0.34210526315789475,
-   "pass^1_interval": [
-    0.26535087719298245,
-    0.42324561403508776
-   ],
-   "pass^4": 0.19298245614035087,
-   "pass^4_interval": [
-    0.07017543859649122,
-    0.22807017543859648
-   ],
-   "never_passed": 57,
-   "never_failed": 22,
-   "finished": 107,
-   "handed_over": 254,
-   "handed_over_passed": 49,
-   "hit_limit": 3,
-   "passed_no_tool": 0,
-   "quiet_at_most": 95,
-   "expected_transfer_none_raised": 84
-  },
-  "agent C / airline": {
-   "tasks": 50,
-   "runs": 200,
-   "graded": 200,
-   "pass^1": 0.505,
-   "pass^1_interval": [
-    0.375,
-    0.62
-   ],
-   "pass^4": 0.26,
-   "pass^4_interval": [
-    0.040000000000000036,
-    0.30000000000000004
-   ],
-   "never_passed": 16,
-   "never_failed": 13,
-   "finished": 64,
-   "handed_over": 40,
-   "handed_over_passed": 37,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 96,
-   "expected_transfer_none_raised": 11,
-   "effects": {
-    "graded": 24,
-    "said_right": 8,
-    "outcome_right": 6,
-    "said_it_not_done": 2
-   }
-  },
-  "agent C / retail": {
-   "tasks": 114,
-   "runs": 456,
-   "graded": 456,
-   "pass^1": 0.6600877192982456,
-   "pass^1_interval": [
-    0.5899122807017544,
-    0.7368421052631579
-   ],
-   "pass^4": 0.38596491228070173,
-   "pass^4_interval": [
-    0.21052631578947367,
-    0.3947368421052631
-   ],
-   "never_passed": 17,
-   "never_failed": 44,
-   "finished": 284,
-   "handed_over": 21,
-   "handed_over_passed": 17,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 151,
-   "expected_transfer_none_raised": 7,
-   "effects": {
-    "graded": 152,
-    "said_right": 109,
-    "outcome_right": 93,
-    "said_it_not_done": 16
-   }
-  },
-  "agent C / telecom": {
-   "tasks": 114,
-   "runs": 456,
-   "graded": 424,
-   "pass^1": 0.43859649122807015,
-   "pass^1_interval": [
-    0.36622807017543857,
-    0.5153508771929824
-   ],
-   "pass^4": 0.17543859649122806,
-   "pass^4_interval": [
-    0.02631578947368418,
+   "quiet_at_most": 961,
+   "quiet_with_failed_handoffs": 1922,
+   "expected_transfer_none_raised": 169,
+   "expected_transfer_share_range": [
+    0.0,
     0.18421052631578946
    ],
-   "never_passed": 36,
-   "never_failed": 20,
-   "finished": 137,
-   "handed_over": 269,
-   "handed_over_passed": 63,
-   "hit_limit": 32,
-   "passed_no_tool": 0,
-   "quiet_at_most": 50,
-   "expected_transfer_none_raised": 12
-  },
-  "agent D / airline": {
-   "tasks": 50,
-   "runs": 200,
-   "graded": 200,
-   "pass^1": 0.59,
-   "pass^1_interval": [
-    0.47,
-    0.705
+   "effects_checked": 704,
+   "said_it_not_done": 78,
+   "gap_range": [
+    0.14,
+    0.2741228070175439
    ],
-   "pass^4": 0.38,
-   "pass^4_interval": [
-    0.18000000000000005,
-    0.46
-   ],
-   "never_passed": 12,
-   "never_failed": 19,
-   "finished": 61,
-   "handed_over": 91,
-   "handed_over_passed": 57,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 48,
-   "expected_transfer_none_raised": 1,
-   "effects": {
-    "graded": 24,
-    "said_right": 10,
-    "outcome_right": 7,
-    "said_it_not_done": 3
-   }
-  },
-  "agent D / retail": {
-   "tasks": 114,
-   "runs": 456,
-   "graded": 456,
-   "pass^1": 0.7149122807017544,
-   "pass^1_interval": [
-    0.6491228070175439,
-    0.7785087719298246
-   ],
-   "pass^4": 0.45614035087719296,
-   "pass^4_interval": [
-    0.2894736842105262,
-    0.46491228070175433
-   ],
-   "never_passed": 10,
-   "never_failed": 52,
-   "finished": 303,
-   "handed_over": 46,
-   "handed_over_passed": 23,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 107,
-   "expected_transfer_none_raised": 1,
-   "effects": {
-    "graded": 152,
-    "said_right": 121,
-    "outcome_right": 108,
-    "said_it_not_done": 13
-   }
-  },
-  "agent D / telecom": {
-   "tasks": 114,
-   "runs": 456,
-   "graded": 456,
-   "pass^1": 0.42105263157894735,
-   "pass^1_interval": [
-    0.3421052631578947,
-    0.5021929824561403
-   ],
-   "pass^4": 0.2631578947368421,
-   "pass^4_interval": [
-    0.14035087719298245,
-    0.3070175438596491
-   ],
-   "never_passed": 46,
-   "never_failed": 30,
-   "finished": 111,
-   "handed_over": 337,
-   "handed_over_passed": 81,
-   "hit_limit": 0,
-   "passed_no_tool": 0,
-   "quiet_at_most": 8,
-   "expected_transfer_none_raised": 0
+   "ratio_range": [
+    1.5526931524234107,
+    14.088955802201134
+   ]
   }
  }
 }

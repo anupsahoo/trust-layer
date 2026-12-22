@@ -12,6 +12,7 @@ from pathlib import Path
 
 from test_check import run
 from trustlayer_evals.adapters.tau2 import passed
+from trustlayer_evals.intervals import task_bootstrap
 
 EXPORTS = Path(__file__).parent / "exports"
 MODEL = "acme-chat-9-2031"       # a made-up model name; it must never reach the trace
@@ -220,6 +221,34 @@ class SyntheticFixture(unittest.TestCase):
         self.assertEqual((outs[("S-11", 3)]["ended"], outs[("S-11", 3)]["hit_limit"]), ("handoff", True))
         self.assertEqual((outs[("S-12", 2)]["ended"], outs[("S-12", 2)]["hit_limit"]), ("failed", True))
         self.assertEqual(sum(not o["graded"] for o in outs.values()), 2)
+
+
+class TaskBootstrap(unittest.TestCase):
+    """trustlayer_evals.intervals.task_bootstrap, the interval edition 29 uses for pass^1, pass^4 and the gap."""
+
+    def test_seeded_and_exact_when_every_run_passes(self):
+        self.assertEqual(task_bootstrap([(4, 4)] * 30, 4),
+                         {"pass^1": [1.0, 1.0], "pass^4": [1.0, 1.0], "gap": [0.0, 0.0]})
+        counts = [(4, c) for c in (4, 4, 3, 2, 4, 0, 1, 4, 3, 4)] * 5
+        self.assertEqual(task_bootstrap(counts, 4), task_bootstrap(counts, 4))
+        self.assertNotEqual(task_bootstrap(counts, 4), task_bootstrap(counts, 4, seed=30))
+
+    def test_centred_on_the_point_not_below_it(self):
+        counts = [(4, 4)] * 40 + [(4, 3)] * 40 + [(4, 1)] * 20      # pass^1 0.75, pass^4 0.40
+        ci = task_bootstrap(counts, 4)
+        lo, hi = ci["pass^4"]
+        self.assertLess(lo, 0.40)
+        self.assertGreater(hi, 0.40)
+        self.assertLess(abs((lo + hi) / 2 - 0.40), 0.02)
+        g_lo, g_hi = ci["gap"]          # paired: within a task pass^1 is never below pass^4
+        self.assertGreater(g_lo, 0)
+        self.assertLess(abs((g_lo + g_hi) / 2 - 0.35), 0.02)
+
+    def test_needs_k_runs(self):
+        with self.assertRaises(ValueError):
+            task_bootstrap([(3, 3)], 4)
+        with self.assertRaises(ValueError):
+            task_bootstrap([], 4)
 
 
 class BadInputs(unittest.TestCase):

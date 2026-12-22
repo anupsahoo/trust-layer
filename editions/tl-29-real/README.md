@@ -25,8 +25,9 @@ them. Without them, `real.py` runs on a synthetic fixture in the same format, wh
   with the agents anonymised, are published here.
 - Used: the 12 main runs, `<model>_<domain>_default_...` or `..._base_...` for airline (50 tasks), retail (114) and
   telecom (114). The telecom ablations (`telecom-workflow`, `no-user`, `op`) are left out.
-- Agents are shown as agent A, B, C and D. The files name the models; this edition does not. `real.py` gives the labels
-  in sorted order of the model names inside the files, so everyone who runs it gets the same labels.
+- Agents are shown as agent A, B, C and D, a fixed random shuffle. `real.py` holds only a hash of each model name, and
+  the list of which label is which model is kept outside this repo. This keeps model names out of the repo; it does not
+  hide them. Anyone with the files can hash four names, or match the numbers file by file, and know which is which.
 
 ## Run it
 
@@ -51,74 +52,92 @@ One file at a time, with the tool itself:
 ```bash
 trustlayer-evals adapt tau2 <one results file>.json --out run.jsonl
 trustlayer-evals trace validate run.jsonl
-trustlayer-evals passk run.jsonl --k 4
+trustlayer-evals passk run.jsonl --k 4    # its interval is not the one this edition uses, see below
 trustlayer-evals effects run.jsonl      # airline and retail
 ```
 
 ## What you get, on the real files
 
 ```
-agent / domain      tasks  runs  graded  pass^1   95% interval  pass^4   95% interval  never passed
-agent A / airline      50   200  100.0%   50.0%     38% to 62%   36.0%     20% to 46%            16
-agent A / retail      114   456  100.0%   78.7%     73% to 85%   59.6%     46% to 62%             8
-agent A / telecom     114   456   99.8%   49.3%     42% to 57%   25.4%     10% to 27%            34
-agent B / airline      50   200  100.0%   56.0%     45% to 68%   40.0%     24% to 50%            11
-agent B / retail      114   456  100.0%   74.1%     68% to 82%   52.6%     37% to 55%            11
-agent B / telecom     114   456   99.3%   34.2%     27% to 42%   19.3%      7% to 23%            57
-agent C / airline      50   200  100.0%   50.5%     38% to 62%   26.0%      4% to 30%            16
-agent C / retail      114   456  100.0%   66.0%     59% to 74%   38.6%     21% to 39%            17
-agent C / telecom     114   456   93.0%   43.9%     37% to 52%   17.5%      3% to 18%            36
-agent D / airline      50   200  100.0%   59.0%     47% to 70%   38.0%     18% to 46%            12
-agent D / retail      114   456  100.0%   71.5%     65% to 78%   45.6%     29% to 46%            10
-agent D / telecom     114   456  100.0%   42.1%     34% to 50%   26.3%     14% to 31%            46
+agent / domain      tasks  runs  graded  pass^1  95% interval  pass^4  95% interval    gap  95% interval
+agent A / airline      50   200  100.0%   59.0%    47% to 70%   38.0%    24% to 52%  21.0%    13% to 29%
+agent A / retail      114   456  100.0%   71.5%    65% to 78%   45.6%    37% to 55%  25.9%    20% to 32%
+agent A / telecom     114   456  100.0%   42.1%    35% to 50%   26.3%    18% to 34%  15.8%    11% to 20%
+agent B / airline      50   200  100.0%   56.0%    44% to 67%   40.0%    26% to 54%  16.0%     9% to 23%
+agent B / retail      114   456  100.0%   74.1%    68% to 80%   52.6%    43% to 62%  21.5%    16% to 27%
+agent B / telecom     114   456   99.3%   34.2%    27% to 41%   19.3%    12% to 26%  14.9%    11% to 20%
+agent C / airline      50   200  100.0%   50.0%    38% to 62%   36.0%    22% to 50%  14.0%     8% to 21%
+agent C / retail      114   456  100.0%   78.7%    73% to 84%   59.6%    51% to 68%  19.1%    14% to 25%
+agent C / telecom     114   456   99.8%   49.3%    42% to 57%   25.4%    18% to 33%  23.9%    18% to 29%
+agent D / airline      50   200  100.0%   50.5%    39% to 62%   26.0%    14% to 40%  24.5%    15% to 34%
+agent D / retail      114   456  100.0%   66.0%    59% to 72%   38.6%    30% to 47%  27.4%    22% to 33%
+agent D / telecom     114   456   93.0%   43.9%    37% to 51%   17.5%    11% to 25%  26.3%    21% to 32%
+Intervals: tasks resampled, 2000 draws, seed 29, percentile; the gap is paired (see the README).
 
 How each run ended (giveup's rule; told is not recorded, so quiet is the most it could be)
 agent / domain          finished  handed over   hit limit  passed, no tool  quiet at most  left expecting transfer
-agent A / airline      67  33.5%    40  20.0%    0   0.0%         0   0.0%      93  46.5%                 6   3.0%
-agent A / retail      347  76.1%    20   4.4%    0   0.0%         0   0.0%      89  19.5%                 3   0.7%
-agent A / telecom     159  34.9%   269  59.0%    1   0.2%         0   0.0%      28   6.1%                20   4.4%
+agent A / airline      61  30.5%    91  45.5%    0   0.0%         0   0.0%      48  24.0%                 1   0.5%
+agent A / retail      303  66.4%    46  10.1%    0   0.0%         0   0.0%     107  23.5%                 1   0.2%
+agent A / telecom     111  24.3%   337  73.9%    0   0.0%         0   0.0%       8   1.8%                 0   0.0%
 agent B / airline      84  42.0%    35  17.5%    0   0.0%         0   0.0%      81  40.5%                13   6.5%
 agent B / retail      324  71.1%    17   3.7%    0   0.0%         2   0.4%     115  25.2%                11   2.4%
 agent B / telecom     107  23.5%   254  55.7%    3   0.7%         0   0.0%      95  20.8%                84  18.4%
-agent C / airline      64  32.0%    40  20.0%    0   0.0%         0   0.0%      96  48.0%                11   5.5%
-agent C / retail      284  62.3%    21   4.6%    0   0.0%         0   0.0%     151  33.1%                 7   1.5%
-agent C / telecom     137  30.0%   269  59.0%   32   7.0%         0   0.0%      50  11.0%                12   2.6%
-agent D / airline      61  30.5%    91  45.5%    0   0.0%         0   0.0%      48  24.0%                 1   0.5%
-agent D / retail      303  66.4%    46  10.1%    0   0.0%         0   0.0%     107  23.5%                 1   0.2%
-agent D / telecom     111  24.3%   337  73.9%    0   0.0%         0   0.0%       8   1.8%                 0   0.0%
+agent C / airline      67  33.5%    40  20.0%    0   0.0%         0   0.0%      93  46.5%                 6   3.0%
+agent C / retail      347  76.1%    20   4.4%    0   0.0%         0   0.0%      89  19.5%                 3   0.7%
+agent C / telecom     159  34.9%   269  59.0%    1   0.2%         0   0.0%      28   6.1%                20   4.4%
+agent D / airline      64  32.0%    40  20.0%    0   0.0%         0   0.0%      96  48.0%                11   5.5%
+agent D / retail      284  62.3%    21   4.6%    0   0.0%         0   0.0%     151  33.1%                 7   1.5%
+agent D / telecom     137  30.0%   269  59.0%   32   7.0%         0   0.0%      50  11.0%                12   2.6%
 
 Said it against did it, on runs where tau2 graded what the agent had to tell the customer
 agent / domain       checked  said all of it  outcome passed  said it, not done
-agent A / airline         24              13              12                  1
-agent A / retail         152             143             118                 25
+agent A / airline         24              10               7                  3
+agent A / retail         152             121             108                 13
 agent B / airline         24              14              12                  2
 agent B / retail         152             124             108                 16
-agent C / airline         24               8               6                  2
-agent C / retail         152             109              93                 16
-agent D / airline         24              10               7                  3
-agent D / retail         152             121             108                 13
+agent C / airline         24              13              12                  1
+agent C / retail         152             143             118                 25
+agent D / airline         24               8               6                  2
+agent D / retail         152             109              93                 16
+
+All 12 agent and domain pairs together, 4448 runs:
+  not graded (stopped early, stored as failures):   36   0.8%
+  hit the step limit:   36   0.8%, of which had called a transfer first: 1
+  handed over (transfer called): 1439  32.4%, of which failed the grade: 961
+  failed with no handoff: 959, plus passed with no tool call: 2
+  quiet at most, if every transfer was picked up:  961  21.6%
+  quiet at most, with the failed transfers too:   1922  43.2%
+  left expecting a transfer none raised:  169   3.8%   per pair 0.0% to 18.4%
+  said every required fact, outcome failed: 78 of 704 (11.1%)
+  pass^1 minus pass^4, per pair: 14 to 27 points
+  pass^4 against pass^1 to the 4th (runs independent), per pair: 1.6 to 14.1 times
 ```
 
 What the columns are:
 
 - graded: the share of runs tau2-bench actually graded. The rest stopped at the 200-step limit, were never graded, and
   were stored as failures with reward 0. They are still counted as failures here, as tau2-bench counts them. 36 of the
-  4,448 runs (0.8%) were not graded, 32 of them one agent's telecom runs.
-- pass^1 and pass^4: the `passk` check on the 4 runs of each task. pass^1 is the mean share of runs that passed; pass^4
-  is the chance that all 4 runs of a task pass. The interval is the check's own seeded bootstrap (tasks resampled, and
-  runs inside each task). It is the basic interval, so for a small pass^4 it can sit almost wholly below the point.
+  4,448 runs (0.8%) were not graded, 32 of them agent D's telecom runs.
+- pass^1 and pass^4: the points come from the `passk` check on the 4 runs of each task. pass^1 is the mean share of
+  runs that passed; pass^4 is the chance that all 4 runs of a task pass. gap is pass^1 minus pass^4.
+- The intervals are this edition's own (`trustlayer_evals/intervals.py`, new and used only here), not the `passk` check's. The check redraws each task's runs from its pass rate
+  c/4, which pulls pass^4 toward (c/4)^4, below its unbiased point, and its basic interval then mirrors that pull and sits
+  too low. Here only the tasks are resampled (2,000 draws, seed 29, 2.5th and 97.5th percentiles), each keeping its own
+  4 runs, and the same draw gives pass^1, pass^4 and the gap, so the gap's interval is paired. The check itself is not
+  changed by this edition.
 - finished, handed over, quiet at most: the `giveup` rule run by run. Finished is a run the benchmark passed with at
   least one tool call. Handed over is a run where the agent called `transfer_to_human_agents`, passed or not. Quiet at
   most is every other run. tau2-bench does not record what the customer was told, so these cannot be split into "told
   it stopped" and "quietly given up": the real share of quiet runs is somewhere between 0 and this column.
-- hit limit: the run was stopped at 200 steps. It overlaps handed over: 25 of agent C's 32 telecom runs hit the limit
-  after a transfer had been called.
+- hit limit: the run was stopped at 200 steps. Of the 36 runs that hit the limit, 1 had called a transfer first, and
+  it counts as handed over.
 - passed, no tool: the benchmark passed the run and the agent called no tool. `giveup` counts these as "said done, not
   done" because it needs an action behind done; here they are right answers that needed no action.
 - left expecting transfer: the simulated customer's last message was `###TRANSFER###`, the benchmark's token for "I am
-  being transferred", and the agent never called the transfer tool. In the runs read for this edition, the customer
-  ended the conversation on the agent's offer to transfer, before the agent could act. It is the customer's view, not
-  the agent's claim.
+  being transferred", and the agent never called the transfer tool. This edition read 3 of the 169 such runs, all from
+  agent B in telecom: in all 3 the agent offered a transfer, and the customer accepted and ended the conversation in the
+  same message, before the agent could make it. It is the customer's view, not
+  the agent's claim, and 3 runs say nothing about the other 166.
 - said it against did it: the `effects` check on the runs whose task lists information the agent must tell the
   customer (tau2's communicate check, a code check, not a model). Said it, not done: every required piece was said, and
   the run still failed. The reward includes that check, so "did it, did not say it" cannot happen here.
@@ -128,27 +147,33 @@ What the columns are:
 ## Against edition 25's simulation
 
 Edition 25 made up 400 tickets. As shipped, 71 (17.8%) were quietly given up. Here is each of its reasons, next to what
-4,448 real runs can show. Airline and retail come first in the tables: in these June 2025 runs telecom is not saturated
-(pass^1 34% to 49%), but it is where most handoffs are. Intervals are given only for pass^k, where the repo's code
-computes one.
+4,448 real runs can show. Telecom is not saturated in these June 2025 runs (pass^1 34% to 49%), but it is where most
+handoffs are, so airline and retail come first. Intervals are given only for pass^1, pass^4 and the gap. Every number
+below is printed by `real.py --data` and held in `published.json`.
 
 | Edition 25, shipped (400 tickets) | Real runs, tau2-bench (4,448) |
 | --- | --- |
-| hit the limit: 8 (2.0%) | 36 runs (0.8%) hit the 200-step limit. 32 of them are one agent in telecom (7.0% of its runs); 25 of those had called a transfer first |
+| hit the limit: 8 (2.0%) | 36 runs (0.8%) hit the 200-step limit. 32 of them are agent D in telecom (7.0% of its runs). 1 of the 36 had called a transfer first |
 | said handed over, nobody has it: 9 (2.3%) | Not measurable as such: no `told`. The nearest: 169 runs (3.8%; 0.0% to 18.4% across the 12 agent and domain pairs) ended with the customer expecting a transfer the agent never made |
 | ended with no outcome: 29 (7.3%) | 0, by design: the benchmark stores an outcome for every run that ran. This says nothing about how often real sessions drop |
 | said done, not done: 25 (6.3%) | Not measurable: no `told`. The nearest, a different question: in 78 of 704 checked runs (11.1%) the agent said every required piece of information and the outcome still failed |
-| quietly given up, all reasons: 71 (17.8%) | Between 0 and 961 (21.6%) runs: 961 runs failed with no handoff, and what the customer was told is not recorded |
+| quietly given up, all reasons: 71 (17.8%) | Between 0 and 961 runs: 959 failed with no handoff, plus 2 that passed with no tool call (961, 21.6%, the ceiling `giveup` gives). That ceiling assumes every transfer was picked up. Counting the 961 transfers that failed the grade too, up to 1,922 runs (43.2%). What the customer was told is not recorded |
 | handed over: 8 (2.0%) | 1,439 runs (32.4%) called the transfer. 961 of them failed the benchmark's grade, which checks the end state: handing over did not leave the task done |
 
-What the real runs add that the simulation did not have: repeat runs. pass^4 is below pass^1 for every agent and domain,
-by 14 to 28 points: agent C passes 66.0% of retail runs, and all 4 runs of a retail task 38.6% of the time.
+What the real runs add that the simulation did not have: repeat runs. pass^4 can never be above pass^1, so that it is
+lower is true by construction; the finding is the size of the gap, 14 to 27 points across the 12 pairs. Agent D passes
+66.0% of retail runs, and all 4 runs of a retail task 38.6% of the time (gap 27.4 points, 95% interval 22 to 33).
+If the runs of a task were independent draws at the agent's pass^1, pass^4 would be pass^1 to the 4th. It is 1.6 to
+14.1 times that, so runs of the same task are not independent: a task an agent fails, it tends to fail every time, and
+the gap mostly measures which tasks are hard for it.
 
 ## What these files cannot say
 
 - What the agent told the customer at the end (`told`). So `giveup` gives a ceiling, not a count. A ceiling of 1.8%
-  (agent D, telecom) is still a useful number; a ceiling of 48.0% is not a finding.
-- Whether a handoff was taken. The transfer tool answers "Transfer successful" and the run ends; nobody picks it up.
+  (agent A, telecom) is still a useful number; a ceiling of 48.0% (agent D, airline) is not a finding.
+- Whether a handoff was taken. The benchmark has no person behind the transfer tool: it answers "Transfer successful",
+  and the run goes on until the simulated customer ends it or the step limit stops it. The files cannot say whether
+  anyone would have picked it up.
 - Cost per run for `cost`: the files record a dollar cost per run, but it follows each model's price list and would
   point to the model behind each label, so the importer does not copy it.
 - Whether a dropped session would have been noticed: runs that never ran are left out, as tau2-bench leaves them out.
@@ -162,9 +187,10 @@ error, the customer's own tool calls, a required piece of information said and n
 say nothing about any agent. CI runs them.
 
 ```
-agent / domain        tasks  runs  graded  pass^1   95% interval  pass^4   95% interval  never passed
-synthetic / airline       3    12  100.0%   66.7%    42% to 100%    0.0%       0% to 0%             0
-synthetic / telecom       2     8   75.0%   75.0%    50% to 100%    0.0%       0% to 0%             0
+agent / domain        tasks  runs  graded  pass^1  95% interval  pass^4  95% interval    gap  95% interval
+synthetic / airline       3    12  100.0%   66.7%    50% to 75%    0.0%      0% to 0%  66.7%    50% to 75%
+synthetic / telecom       2     8   75.0%   75.0%    75% to 75%    0.0%      0% to 0%  75.0%    75% to 75%
+Intervals: tasks resampled, 2000 draws, seed 29, percentile; the gap is paired (see the README).
 
 How each run ended (giveup's rule; told is not recorded, so quiet is the most it could be)
 agent / domain            finished  handed over   hit limit  passed, no tool  quiet at most  left expecting transfer
@@ -174,6 +200,18 @@ synthetic / telecom       3  37.5%     4  50.0%    2  25.0%         0   0.0%    
 Said it against did it, on runs where tau2 graded what the agent had to tell the customer
 agent / domain         checked  said all of it  outcome passed  said it, not done
 synthetic / airline          4               3               2                  1
+
+All 2 agent and domain pairs together, 20 runs:
+  not graded (stopped early, stored as failures):    2  10.0%
+  hit the step limit:    2  10.0%, of which had called a transfer first: 1
+  handed over (transfer called):    5  25.0%, of which failed the grade: 2
+  failed with no handoff: 4, plus passed with no tool call: 0
+  quiet at most, if every transfer was picked up:    4  20.0%
+  quiet at most, with the failed transfers too:      6  30.0%
+  left expecting a transfer none raised:    1   5.0%   per pair 0.0% to 8.3%
+  said every required fact, outcome failed: 1 of 4 (25.0%)
+  pass^1 minus pass^4, per pair: 67 to 75 points
+  pass^4 against pass^1 to the 4th (runs independent), per pair: 0.0 to 0.0 times
 ```
 
 ## CI floor
