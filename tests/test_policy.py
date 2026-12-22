@@ -70,7 +70,7 @@ class Load(Files):
         self.assertEqual(policy.bars_for(p, "judge"), {"interval": True, "seed": 3})
 
     def test_checks_come_from_the_command_line(self):
-        self.assertEqual(set(policy.checks()) >= {"passk", "judge", "effects", "team", "drift", "calibrate"}, True)
+        self.assertEqual(set(policy.checks()) >= {"passk", "judge", "effects", "team", "drift", "calibrate", "cost"}, True)
         self.assertNotIn("gate", policy.checks())
         self.assertNotIn("init", policy.checks())
 
@@ -144,6 +144,28 @@ class Flag(Files):
                 flags = [f"--{k}={v}" for k, v in policy.bars_for(policy.load(p), name).items()]
                 self.assertEqual(run(name, str(S / sample), "--policy", p, "--gate"),
                                  run(name, str(S / sample), *flags, "--gate"))
+
+    def test_cost_takes_its_k_and_bar_from_the_policy(self):
+        p = self.write({"version": 1, "bars": {"cost": {"k": 3, "bar": 5.0}}})
+        code, out, err = run("cost", str(S / "cost.csv"), "--policy", p, "--gate")
+        self.assertEqual((code, out, err), run("cost", str(S / "cost.csv"), "--k", "3", "--bar", "5", "--gate"))
+        self.assertEqual(code, 0)
+        self.assertIn("at most 5.00   verdict: WITHIN BUDGET", out)
+        self.assertEqual(run("cost", str(S / "cost.csv"), "--policy", p, "--bar", "1", "--gate")[0], 1)
+        code, out, _ = run("cost", str(S / "cost.csv"), "--policy", p, "--json")
+        self.assertEqual(json.loads(out)["bar"], 5.0)
+        self.assertIn("bars.cost.bar must be a number",
+                      self.errors_for({"version": 1, "bars": {"cost": {"bar": "cheap"}}}))
+
+    def test_cost_gate_without_any_bar_is_still_a_usage_error(self):
+        p = self.write({"version": 1, "bars": {"cost": {"k": 3}}})
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            check.main(["cost", str(S / "cost.csv"), "--policy", p, "--gate"])
+
+    def errors_for(self, data) -> str:
+        with self.assertRaises(BadInput) as caught:
+            policy.load(self.write(data, "other.json"))
+        return str(caught.exception)
 
     def test_json_shows_the_bar_from_the_policy(self):
         p = self.write({"version": 1, "bars": {"team": {"bar": 0.5}}})

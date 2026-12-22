@@ -5,16 +5,16 @@ branding:
   color: orange
 inputs:
   check:
-    description: "Which check: passk, judge, effects, team, drift, calibrate, or gate (a JSON checklist or trustlayer.json)"
+    description: "Which check: passk, judge, effects, team, drift, calibrate, cost, or gate (a checklist or trustlayer.json)"
     required: true
   file:
     description: "Path to the CSV with your runs, labels or effects. For gate: the checklist or trustlayer.json"
     required: true
   k:
-    description: "passk only: how many runs in a row must pass. Empty uses the policy's k, or 3"
+    description: "passk and cost: how many runs in a row must pass. Empty uses the policy's k, or 3"
     default: ""
   bar:
-    description: "pass^k for passk, kappa for judge, share right for team, points for calibrate. Empty uses policy or default"
+    description: "pass^k for passk, kappa for judge, share right for team, points for calibrate, most per solved task for cost"
     default: ""
   policy:
     description: "A trustlayer.json whose bars the check uses. k and bar given here still win. Empty uses none"
@@ -36,9 +36,9 @@ runs:
       run: |
         PY=$(command -v python3 || command -v python)
         ARGS=("$TL_CHECK" "$TL_FILE")
-        if [ "$TL_CHECK" = "passk" ] && [ -n "$TL_K" ]; then ARGS+=(--k "$TL_K"); fi
+        case "$TL_CHECK" in passk|cost) if [ -n "$TL_K" ]; then ARGS+=(--k "$TL_K"); fi ;; esac
+        case "$TL_CHECK" in passk|judge|team|calibrate|cost) if [ -n "$TL_BAR" ]; then ARGS+=(--bar "$TL_BAR"); fi ;; esac
         if [ -n "$TL_POLICY" ]; then ARGS+=(--policy "$TL_POLICY"); fi
-        case "$TL_CHECK" in passk|judge|team|calibrate) if [ -n "$TL_BAR" ]; then ARGS+=(--bar "$TL_BAR"); fi ;; esac
         if [ "$TL_GATE" = "true" ]; then ARGS+=(--gate); fi
         set +e
         OUT=$("$PY" "$GITHUB_ACTION_PATH/check.py" "${ARGS[@]}" 2>&1)
