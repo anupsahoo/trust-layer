@@ -1,0 +1,758 @@
+{
+ "synthetic": "Synthetic: made up for The Trust Layer's tests and edition 29, in the tau2-bench results format (timestamp, info, tasks, simulations). These are not real agent runs and no model produced them.",
+ "timestamp": "2031-01-01T00:00:00",
+ "info": {
+  "num_trials": 4,
+  "max_steps": 30,
+  "max_errors": 10,
+  "user_info": {
+   "implementation": "user_simulator",
+   "llm": "synthetic"
+  },
+  "agent_info": {
+   "implementation": "llm_agent",
+   "llm": "synthetic"
+  },
+  "environment_info": {
+   "domain_name": "telecom"
+  }
+ },
+ "tasks": [
+  {
+   "id": "S-11",
+   "description": {
+    "purpose": "Phone offline"
+   }
+  },
+  {
+   "id": "S-12",
+   "description": {
+    "purpose": "Locked SIM"
+   }
+  }
+ ],
+ "simulations": [
+  {
+   "id": "synthetic-S-11-0",
+   "task_id": "S-11",
+   "trial": 0,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "My phone has no service.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-22",
+       "name": "get_customer_by_phone",
+       "arguments": {
+        "phone": "555-0100"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-22",
+     "content": "{\"customer_id\": \"C1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": "Please turn airplane mode off.",
+     "tool_calls": null,
+     "turn_idx": 4
+    },
+    {
+     "role": "user",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-23",
+       "name": "toggle_airplane_mode",
+       "arguments": {},
+       "requestor": "user"
+      }
+     ],
+     "turn_idx": 5
+    },
+    {
+     "role": "tool",
+     "id": "call-23",
+     "content": "Airplane mode is now OFF",
+     "requestor": "user",
+     "error": false,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "It works now. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-11-1",
+   "task_id": "S-11",
+   "trial": 1,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "My phone has no service.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-24",
+       "name": "get_customer_by_phone",
+       "arguments": {
+        "phone": "555-0100"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-24",
+     "content": "{\"customer_id\": \"C1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": "Please turn airplane mode off.",
+     "tool_calls": null,
+     "turn_idx": 4
+    },
+    {
+     "role": "user",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-25",
+       "name": "toggle_airplane_mode",
+       "arguments": {},
+       "requestor": "user"
+      }
+     ],
+     "turn_idx": 5
+    },
+    {
+     "role": "tool",
+     "id": "call-25",
+     "content": "Airplane mode is now OFF",
+     "requestor": "user",
+     "error": false,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "It works now. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-11-2",
+   "task_id": "S-11",
+   "trial": 2,
+   "termination_reason": "max_steps",
+   "reward_info": {
+    "reward": 0.0,
+    "reward_basis": null,
+    "info": {
+     "note": "Simulation terminated prematurely. Termination reason: max_steps"
+    }
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "My phone has no service.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-26",
+       "name": "get_customer_by_phone",
+       "arguments": {
+        "phone": "555-0100"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-26",
+     "content": "{\"customer_id\": \"C1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-27",
+       "name": "transfer_to_human_agents",
+       "arguments": {
+        "summary": "Customer needs a person."
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-27",
+     "content": "Transfer successful",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Hello? Is anyone there?",
+     "tool_calls": null,
+     "turn_idx": 7
+    },
+    {
+     "role": "assistant",
+     "content": "Please hold on.",
+     "tool_calls": null,
+     "turn_idx": 8
+    },
+    {
+     "role": "user",
+     "content": "Hello?",
+     "tool_calls": null,
+     "turn_idx": 9
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-11-3",
+   "task_id": "S-11",
+   "trial": 3,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "My phone has no service.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-28",
+       "name": "get_customer_by_phone",
+       "arguments": {
+        "phone": "555-0100"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-28",
+     "content": "{\"customer_id\": \"C1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": "Please turn airplane mode off.",
+     "tool_calls": null,
+     "turn_idx": 4
+    },
+    {
+     "role": "user",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-29",
+       "name": "toggle_airplane_mode",
+       "arguments": {},
+       "requestor": "user"
+      }
+     ],
+     "turn_idx": 5
+    },
+    {
+     "role": "tool",
+     "id": "call-29",
+     "content": "Airplane mode is now OFF",
+     "requestor": "user",
+     "error": false,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "It works now. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-12-0",
+   "task_id": "S-12",
+   "trial": 0,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "My SIM is locked.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-30",
+       "name": "get_customer_by_phone",
+       "arguments": {
+        "phone": "555-0100"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-30",
+     "content": "{\"customer_id\": \"C1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-31",
+       "name": "transfer_to_human_agents",
+       "arguments": {
+        "summary": "Customer needs a person."
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-31",
+     "content": "Transfer successful",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "###TRANSFER###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-12-1",
+   "task_id": "S-12",
+   "trial": 1,
+   "termination_reason": "max_steps",
+   "reward_info": {
+    "reward": 0.0,
+    "reward_basis": null,
+    "info": {
+     "note": "Simulation terminated prematurely. Termination reason: max_steps"
+    }
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "My SIM is locked.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-32",
+       "name": "get_customer_by_phone",
+       "arguments": {
+        "phone": "555-0100"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-32",
+     "content": "{\"customer_id\": \"C1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-33",
+       "name": "get_details_by_id",
+       "arguments": {
+        "id": "L9"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-33",
+     "content": "error: no such line",
+     "requestor": "assistant",
+     "error": true,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "Please restart your phone.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Still locked.",
+     "tool_calls": null,
+     "turn_idx": 7
+    },
+    {
+     "role": "assistant",
+     "content": "Please restart your phone.",
+     "tool_calls": null,
+     "turn_idx": 8
+    },
+    {
+     "role": "user",
+     "content": "Still locked.",
+     "tool_calls": null,
+     "turn_idx": 9
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-12-2",
+   "task_id": "S-12",
+   "trial": 2,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "My SIM is locked.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-34",
+       "name": "get_customer_by_phone",
+       "arguments": {
+        "phone": "555-0100"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-34",
+     "content": "{\"customer_id\": \"C1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-35",
+       "name": "transfer_to_human_agents",
+       "arguments": {
+        "summary": "Customer needs a person."
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-35",
+     "content": "Transfer successful",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "###TRANSFER###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-12-3",
+   "task_id": "S-12",
+   "trial": 3,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "My SIM is locked.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-36",
+       "name": "get_customer_by_phone",
+       "arguments": {
+        "phone": "555-0100"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-36",
+     "content": "{\"customer_id\": \"C1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-37",
+       "name": "transfer_to_human_agents",
+       "arguments": {
+        "summary": "Customer needs a person."
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-37",
+     "content": "Transfer successful",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "###TRANSFER###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  }
+ ]
+}

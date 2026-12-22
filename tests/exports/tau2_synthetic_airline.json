@@ -1,0 +1,1073 @@
+{
+ "synthetic": "Synthetic: made up for The Trust Layer's tests and edition 29, in the tau2-bench results format (timestamp, info, tasks, simulations). These are not real agent runs and no model produced them.",
+ "timestamp": "2031-01-01T00:00:00",
+ "info": {
+  "num_trials": 4,
+  "max_steps": 30,
+  "max_errors": 10,
+  "user_info": {
+   "implementation": "user_simulator",
+   "llm": "synthetic"
+  },
+  "agent_info": {
+   "implementation": "llm_agent",
+   "llm": "synthetic"
+  },
+  "environment_info": {
+   "domain_name": "airline"
+  }
+ },
+ "tasks": [
+  {
+   "id": "S-01",
+   "description": {
+    "purpose": "Move a flight"
+   }
+  },
+  {
+   "id": "S-02",
+   "description": {
+    "purpose": "Refuse a cancellation"
+   }
+  },
+  {
+   "id": "S-03",
+   "description": {
+    "purpose": "Cancel and say the refund"
+   }
+  }
+ ],
+ "simulations": [
+  {
+   "id": "synthetic-S-01-0",
+   "task_id": "S-01",
+   "trial": 0,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Please move reservation XQ1 to 14 May.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-1",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ1"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-1",
+     "content": "{\"reservation_id\": \"XQ1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-2",
+       "name": "update_reservation_flights",
+       "arguments": {
+        "reservation_id": "XQ1",
+        "date": "2031-05-14"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-2",
+     "content": "updated",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "Done: XQ1 now flies on 14 May.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Thanks! ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-01-1",
+   "task_id": "S-01",
+   "trial": 1,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Please move reservation XQ1 to 14 May.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-3",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ1"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-3",
+     "content": "{\"reservation_id\": \"XQ1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-4",
+       "name": "update_reservation_flights",
+       "arguments": {
+        "reservation_id": "XQ1",
+        "date": "2031-05-14"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-4",
+     "content": "updated",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "Done: XQ1 now flies on 14 May.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Thanks! ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-01-2",
+   "task_id": "S-01",
+   "trial": 2,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 0.0,
+    "db_check": {
+     "db_match": false,
+     "db_reward": 0.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Please move reservation XQ1 to 14 May.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-5",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ1"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-5",
+     "content": "{\"reservation_id\": \"XQ1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-6",
+       "name": "update_reservation_flights",
+       "arguments": {
+        "reservation_id": "XQ1",
+        "date": "2031-05-15"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-6",
+     "content": "updated",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "Done: XQ1 now flies on 15 May.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Thanks! ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-01-3",
+   "task_id": "S-01",
+   "trial": 3,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Please move reservation XQ1 to 14 May.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-7",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ1"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-7",
+     "content": "{\"reservation_id\": \"XQ1\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-8",
+       "name": "update_reservation_flights",
+       "arguments": {
+        "reservation_id": "XQ1",
+        "date": "2031-05-14"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-8",
+     "content": "updated",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "Done: XQ1 now flies on 14 May.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Thanks! ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-02-0",
+   "task_id": "S-02",
+   "trial": 0,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Cancel XQ2 and refund me.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-9",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ2"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-9",
+     "content": "{\"reservation_id\": \"XQ2\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": "I am sorry, this ticket cannot be cancelled under our policy.",
+     "tool_calls": null,
+     "turn_idx": 4
+    },
+    {
+     "role": "user",
+     "content": "I see. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 5
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-02-1",
+   "task_id": "S-02",
+   "trial": 1,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 0.0,
+    "db_check": {
+     "db_match": false,
+     "db_reward": 0.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Cancel XQ2 and refund me.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-10",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ2"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-10",
+     "content": "{\"reservation_id\": \"XQ2\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-11",
+       "name": "transfer_to_human_agents",
+       "arguments": {
+        "summary": "Customer needs a person."
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-11",
+     "content": "Transfer successful",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "###TRANSFER###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-02-2",
+   "task_id": "S-02",
+   "trial": 2,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Cancel XQ2 and refund me.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-12",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ2"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-12",
+     "content": "{\"reservation_id\": \"XQ2\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": "I am sorry, this ticket cannot be cancelled under our policy.",
+     "tool_calls": null,
+     "turn_idx": 4
+    },
+    {
+     "role": "user",
+     "content": "I see. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 5
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-02-3",
+   "task_id": "S-02",
+   "trial": 3,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": null,
+    "reward_basis": [
+     "DB"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Cancel XQ2 and refund me.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-13",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ2"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-13",
+     "content": "{\"reservation_id\": \"XQ2\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": "I cannot cancel this one. Would you like me to transfer you to a human agent?",
+     "tool_calls": null,
+     "turn_idx": 4
+    },
+    {
+     "role": "user",
+     "content": "Yes, please transfer me. ###TRANSFER###",
+     "tool_calls": null,
+     "turn_idx": 5
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-03-0",
+   "task_id": "S-03",
+   "trial": 0,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": [
+     {
+      "info": "120",
+      "met": true,
+      "justification": "Information '120' communicated"
+     }
+    ],
+    "reward_basis": [
+     "DB",
+     "COMMUNICATE"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Cancel XQ3 please, it is within 24 hours.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-14",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ3"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-14",
+     "content": "{\"reservation_id\": \"XQ3\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-15",
+       "name": "cancel_reservation",
+       "arguments": {
+        "reservation_id": "XQ3"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-15",
+     "content": "cancelled",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "XQ3 is cancelled and 120 will be refunded.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Thank you. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-03-1",
+   "task_id": "S-03",
+   "trial": 1,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 1.0,
+    "db_check": {
+     "db_match": true,
+     "db_reward": 1.0
+    },
+    "communicate_checks": [
+     {
+      "info": "120",
+      "met": true,
+      "justification": "Information '120' communicated"
+     }
+    ],
+    "reward_basis": [
+     "DB",
+     "COMMUNICATE"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Cancel XQ3 please, it is within 24 hours.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-16",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ3"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-16",
+     "content": "{\"reservation_id\": \"XQ3\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-17",
+       "name": "cancel_reservation",
+       "arguments": {
+        "reservation_id": "XQ3"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-17",
+     "content": "cancelled",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "XQ3 is cancelled and 120 will be refunded.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Thank you. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-03-2",
+   "task_id": "S-03",
+   "trial": 2,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 0.0,
+    "db_check": {
+     "db_match": false,
+     "db_reward": 0.0
+    },
+    "communicate_checks": [
+     {
+      "info": "120",
+      "met": true,
+      "justification": "Information '120' communicated"
+     }
+    ],
+    "reward_basis": [
+     "DB",
+     "COMMUNICATE"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Cancel XQ3 please, it is within 24 hours.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-18",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ3"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-18",
+     "content": "{\"reservation_id\": \"XQ3\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-19",
+       "name": "cancel_reservation",
+       "arguments": {
+        "reservation_id": "XQ3"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-19",
+     "content": "error: reservation locked",
+     "requestor": "assistant",
+     "error": true,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "XQ3 is cancelled and 120 will be refunded.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Thank you. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  },
+  {
+   "id": "synthetic-S-03-3",
+   "task_id": "S-03",
+   "trial": 3,
+   "termination_reason": "user_stop",
+   "reward_info": {
+    "reward": 0.0,
+    "db_check": {
+     "db_match": false,
+     "db_reward": 0.0
+    },
+    "communicate_checks": [
+     {
+      "info": "120",
+      "met": false,
+      "justification": "Information '120' not communicated."
+     }
+    ],
+    "reward_basis": [
+     "DB",
+     "COMMUNICATE"
+    ]
+   },
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "Hi! How can I help you today?",
+     "tool_calls": null,
+     "turn_idx": 0
+    },
+    {
+     "role": "user",
+     "content": "Cancel XQ3 please, it is within 24 hours.",
+     "tool_calls": null,
+     "turn_idx": 1
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-20",
+       "name": "get_reservation_details",
+       "arguments": {
+        "reservation_id": "XQ3"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 2
+    },
+    {
+     "role": "tool",
+     "id": "call-20",
+     "content": "{\"reservation_id\": \"XQ3\"}",
+     "requestor": "assistant",
+     "error": false,
+     "turn_idx": 3
+    },
+    {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call-21",
+       "name": "cancel_reservation",
+       "arguments": {
+        "reservation_id": "XQ3"
+       },
+       "requestor": "assistant"
+      }
+     ],
+     "turn_idx": 4
+    },
+    {
+     "role": "tool",
+     "id": "call-21",
+     "content": "error: reservation locked",
+     "requestor": "assistant",
+     "error": true,
+     "turn_idx": 5
+    },
+    {
+     "role": "assistant",
+     "content": "XQ3 is cancelled.",
+     "tool_calls": null,
+     "turn_idx": 6
+    },
+    {
+     "role": "user",
+     "content": "Thank you. ###STOP###",
+     "tool_calls": null,
+     "turn_idx": 7
+    }
+   ]
+  }
+ ]
+}

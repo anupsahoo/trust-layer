@@ -21,10 +21,15 @@ def interval(counts: list[tuple[int, int]], k: int, n_boot: int = 1000, seed: in
     """Bootstrap 95% interval for mean pass^k. Resample whole tasks, each with its own runs as recorded, and take
     the 2.5th and 97.5th percentiles of the mean pass^k. The runs are not redrawn: redrawing them from a task's pass
     rate c/n pulls pass^k toward (c/n)^k, below the unbiased point, and the interval with it (before 0.8.0)."""
-    hats = [pass_hat_k(n, c, k) for n, c in counts]
+    return task_interval([pass_hat_k(n, c, k) for n, c in counts], n_boot, seed)
+
+
+def task_interval(values: list[float], n_boot: int = 1000, seed: int = 191) -> tuple[float, float]:
+    """95% percentile interval for the mean of one value per task: resample whole tasks, seeded. The same seed and
+    number of tasks draw the same tasks, so intervals of different values from one seed are paired."""
     rng = random.Random(seed)
-    t = len(hats)
-    means = sorted(sum(hats[rng.randrange(t)] for _ in range(t)) / t for _ in range(n_boot))
+    t = len(values)
+    means = sorted(sum(values[rng.randrange(t)] for _ in range(t)) / t for _ in range(n_boot))
     return means[int(0.025 * n_boot)], means[int(0.975 * n_boot) - 1]
 
 
