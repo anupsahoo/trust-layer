@@ -158,6 +158,41 @@ Or use it as a GitHub Action, with nothing to copy into your repo. The result is
     bar: "0.70"
 ```
 
+### One policy file for the whole release
+
+Put every bar and the release checklist in one file, `trustlayer.json`, at the top of your repo. The team reviews the bars in pull requests like any other code, and every check and every CI job reads the same numbers. The format is written down in [spec/policy-v1.md](spec/policy-v1.md).
+
+```json
+{
+  "version": 1,
+  "bars": {
+    "passk": {"k": 3, "bar": 0.80},
+    "judge": {"bar": 0.70},
+    "team": {"bar": 0.90},
+    "calibrate": {"bar": 10}
+  },
+  "items": [
+    {"item": "passes every time",         "run": ["passk", "runs.csv"]},
+    {"item": "judge agrees with a human", "run": ["judge", "labels.csv"]}
+  ]
+}
+```
+
+`bars` holds, for each check, its flags without the dashes and the value to use. `items` is the release checklist, the same as a `gate` list. `trustlayer-evals init policy` writes this example; like every `init`, it never overwrites a file.
+
+```bash
+trustlayer-evals passk runs.csv --policy trustlayer.json            # k 3 and bar 0.80 from the policy
+trustlayer-evals passk runs.csv --policy trustlayer.json --k 5      # a flag you type still wins
+trustlayer-evals gate                                               # reads ./trustlayer.json
+trustlayer-evals gate release.json --policy trustlayer.json         # a plain list, with the policy's bars
+```
+
+- `--policy FILE` works on every check and on `gate`. The policy's bars become the defaults; a flag on the command line still wins. Without `--policy` nothing changes: a check never looks for the file on its own.
+- `gate` reads either a JSON list, exactly as before, or a policy. With a policy it runs the items and gives each one the policy's bars, unless the item's own `run` sets the flag. With no file named, `gate` reads `./trustlayer.json`.
+- A policy is checked before anything runs. An unknown check, an unknown flag, a wrong type or an unknown key stops with code 2 and names the key, for example `trustlayer.json (line 4): bars.passk.kk is not a flag of passk. It has: k, bar`.
+
+In the GitHub Action, run the whole checklist with `check: gate` and `file: trustlayer.json`, or give any single check `policy: trustlayer.json`. `k` and `bar`, when set, still win.
+
 ## The editions
 
 Each folder is one script, its data and a README. Run it, read it, change a number and run it again.

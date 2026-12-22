@@ -31,7 +31,8 @@ knows which one it read, and the numbers cannot differ.
 | `trustlayer_evals/cli.py` | the `trustlayer-evals` command: one subcommand per check, plus gate, demo, init, trace, adapt |
 | `trustlayer_evals/common.py` | reading rows, pass and fail values, the input errors |
 | `trustlayer_evals/checks/` | one module per check: passk, judge, effects, team, drift, calibrate |
-| `trustlayer_evals/gate.py` | every check on one JSON list, one verdict |
+| `trustlayer_evals/gate.py` | every check on one JSON list or policy, one verdict |
+| `trustlayer_evals/policy.py` | `trustlayer.json`: every bar and the release checklist in one file, `--policy` |
 | `trustlayer_evals/trace.py` | the trace format: reading, `trace validate`, rows for each check |
 | `trustlayer_evals/adapters/` | OpenTelemetry spans, Phoenix spans, Langfuse observations, LangSmith runs and any JSON-lines log to a trace |
 | `trustlayer_evals/report.py` | the HTML page `--report` saves, and the JSON object `--json` prints |
