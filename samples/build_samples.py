@@ -57,3 +57,8 @@ write("answers.csv", list(answers[0]), [list(r.values()) for r in answers])
 # Edition 24: the lean setup, one row per run with what the run cost in rupees. Made up: a seeded simulation.
 lean = read(ED / "tl-24-cost" / "runs_lean.csv")
 write("cost.csv", list(lean[0]), [list(r.values()) for r in lean])
+
+# Edition 25: the support agent as shipped, one row per ticket: how it ended and what the customer was told.
+# Made up: a seeded simulation.
+shipped = read(ED / "tl-25-giveup" / "tickets_shipped.csv")
+write("giveup.csv", list(shipped[0]), [list(r.values()) for r in shipped])

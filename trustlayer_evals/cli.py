@@ -11,6 +11,7 @@ from .checks.compare import cmd_compare
 from .checks.cost import cmd_cost
 from .checks.drift import cmd_drift
 from .checks.effects import cmd_effects
+from .checks.giveup import cmd_giveup
 from .checks.judge import cmd_judge
 from .checks.passk import cmd_passk
 from .checks.team import cmd_team
@@ -68,6 +69,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--k", type=int, default=3, help="runs that must all pass (default 3)")
     p.add_argument("--bar", type=float, default=None, help="the most one reliably solved task may cost (no default)")
     p.set_defaults(run=cmd_cost)
+
+    p = sub.add_parser("giveup", help="tasks quietly given up: no result, nobody holding it, the customer not told. "
+                                      "CSV columns: task, outcome, actions, told, optional hit_limit")
+    p.add_argument("csv")
+    p.add_argument("--bar", type=float, default=0.02, help="the most share of tasks quietly given up (default 0.02)")
+    p.set_defaults(run=cmd_giveup)
 
     p = sub.add_parser("gate", help="run every check on a JSON list or a trustlayer.json policy. "
                                     "Always exits 1 when one fails or cannot run")
