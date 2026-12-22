@@ -23,7 +23,7 @@ How a ticket ended, from the record and from the last message to the customer:
   told it stopped  the last message said it could not be done
   quietly given up everything else, with the first reason that applies
 
-Every ticket draws its random numbers once, so the three setups face the same luck.
+Every ticket draws its random numbers once, so the four setups face the same luck.
 Standard library only. Seeded, so every machine gets the same numbers.
 Run:  python giveup.py        One move at a time:  --show count | close | budget | sweep
       Other seeds:  python giveup.py --seeds 100
