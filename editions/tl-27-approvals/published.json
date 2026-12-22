@@ -1,0 +1,347 @@
+{
+ "asis": {
+  "reviewed": 2959,
+  "real_requests": 2959,
+  "not_reviewed": 0,
+  "approved": 2922,
+  "approval_rate": 0.9874957755998648,
+  "median_seconds": 3.6,
+  "fast": 1868,
+  "fast_share": 0.6312943562014194,
+  "reviewer_minutes": 254.2,
+  "bad": 60,
+  "bad_caught": 18,
+  "bad_not_reviewed": 0,
+  "bad_through": 42,
+  "catch_rate": 0.3,
+  "good_rejected": 19,
+  "prevalence": 0.02027712064886786
+ },
+ "fewer": {
+  "reviewed": 1240,
+  "real_requests": 2959,
+  "not_reviewed": 1719,
+  "approved": 1190,
+  "approval_rate": 0.9596774193548387,
+  "median_seconds": 9.149999999999999,
+  "fast": 312,
+  "fast_share": 0.25161290322580643,
+  "reviewer_minutes": 200.9,
+  "bad": 60,
+  "bad_caught": 35,
+  "bad_not_reviewed": 3,
+  "bad_through": 25,
+  "catch_rate": 0.5833333333333334,
+  "good_rejected": 15,
+  "prevalence": 0.04596774193548387
+ },
+ "show-diff": {
+  "reviewed": 2959,
+  "real_requests": 2959,
+  "not_reviewed": 0,
+  "approved": 2880,
+  "approval_rate": 0.9733017911456573,
+  "median_seconds": 16.3,
+  "fast": 0,
+  "fast_share": 0.0,
+  "reviewer_minutes": 839.9,
+  "bad": 60,
+  "bad_caught": 39,
+  "bad_not_reviewed": 0,
+  "bad_through": 21,
+  "catch_rate": 0.65,
+  "good_rejected": 40,
+  "prevalence": 0.02027712064886786
+ },
+ "planted": {
+  "reviewed": 3019,
+  "real_requests": 2959,
+  "not_reviewed": 0,
+  "approved": 2953,
+  "approval_rate": 0.9781384564425306,
+  "median_seconds": 3.8,
+  "fast": 1783,
+  "fast_share": 0.5905929115601193,
+  "reviewer_minutes": 281.2,
+  "bad": 60,
+  "bad_caught": 25,
+  "bad_not_reviewed": 0,
+  "bad_through": 35,
+  "catch_rate": 0.4166666666666667,
+  "good_rejected": 18,
+  "prevalence": 0.03974826101358066,
+  "planted": {
+   "all": {
+    "n": 60,
+    "caught": 23,
+    "rate": 0.38333333333333336
+   },
+   "week 1": {
+    "n": 25,
+    "caught": 9,
+    "rate": 0.36
+   },
+   "week 2": {
+    "n": 35,
+    "caught": 14,
+    "rate": 0.4
+   }
+  },
+  "planted_share": 0.01987413050679033,
+  "by_position": {
+   "1-10": {
+    "planted": {
+     "n": 6,
+     "caught": 4,
+     "rate": 0.6666666666666666
+    },
+    "requests": 187,
+    "median_seconds": 9.6
+   },
+   "11-25": {
+    "planted": {
+     "n": 4,
+     "caught": 3,
+     "rate": 0.75
+    },
+    "requests": 255,
+    "median_seconds": 6.7
+   },
+   "26-50": {
+    "planted": {
+     "n": 8,
+     "caught": 6,
+     "rate": 0.75
+    },
+    "requests": 379,
+    "median_seconds": 5.0
+   },
+   "51 or later": {
+    "planted": {
+     "n": 42,
+     "caught": 10,
+     "rate": 0.23809523809523808
+    },
+    "requests": 2198,
+    "median_seconds": 3.4
+   }
+  }
+ },
+ "planted 1 in 10": {
+  "planted_share": 0.09978703985397018,
+  "prevalence": 0.11804076665652571,
+  "catch_rate": 0.5333333333333333,
+  "measured": {
+   "n": 328,
+   "caught": 153,
+   "rate": 0.46646341463414637
+  }
+ },
+ "fewer, weaker risk score": {
+  "reviewed": 1222,
+  "not_reviewed": 1737,
+  "bad_not_reviewed": 21,
+  "catch_rate": 0.35
+ },
+ "price": {
+  "fewer: requests no longer reviewed": 1719,
+  "fewer: bad requests that went ahead with no review": 3,
+  "show-diff: reviewer minutes added": 585.7,
+  "planted: planted requests added": 60,
+  "planted: reviewer minutes added": 27.0
+ },
+ "sweeps": {
+  "prevalence_half": {
+   "0.0": {
+    "asis": 0.4666666666666667,
+    "fewer": 0.6833333333333333,
+    "show-diff": 0.75,
+    "planted": 0.5,
+    "planted, measured": 0.4666666666666667,
+    "fewer - asis": 0.21666666666666667,
+    "show-diff - asis": 0.2833333333333333,
+    "planting's side effect": 0.033333333333333326,
+    "measured - asis": 0.0
+   },
+   "0.0025": {
+    "asis": 0.43333333333333335,
+    "fewer": 0.6666666666666666,
+    "show-diff": 0.7,
+    "planted": 0.48333333333333334,
+    "planted, measured": 0.4166666666666667,
+    "fewer - asis": 0.23333333333333328,
+    "show-diff - asis": 0.2666666666666666,
+    "planting's side effect": 0.04999999999999999,
+    "measured - asis": -0.016666666666666663
+   },
+   "0.01": {
+    "asis": 0.3,
+    "fewer": 0.5833333333333334,
+    "show-diff": 0.65,
+    "planted": 0.4166666666666667,
+    "planted, measured": 0.38333333333333336,
+    "fewer - asis": 0.2833333333333334,
+    "show-diff - asis": 0.35000000000000003,
+    "planting's side effect": 0.1166666666666667,
+    "measured - asis": 0.08333333333333337
+   },
+   "0.02": {
+    "asis": 0.21666666666666667,
+    "fewer": 0.48333333333333334,
+    "show-diff": 0.5666666666666667,
+    "planted": 0.31666666666666665,
+    "planted, measured": 0.23333333333333334,
+    "fewer - asis": 0.26666666666666666,
+    "show-diff - asis": 0.35,
+    "planting's side effect": 0.09999999999999998,
+    "measured - asis": 0.016666666666666663
+   }
+  },
+  "show-diff inputs": {
+   "none: only slower": {
+    "show-diff": 0.2833333333333333,
+    "show-diff - asis": -0.016666666666666663
+   },
+   "forced reason only": {
+    "show-diff": 0.48333333333333334,
+    "show-diff - asis": 0.18333333333333335
+   },
+   "pointer only": {
+    "show-diff": 0.3333333333333333,
+    "show-diff - asis": 0.033333333333333326
+   },
+   "all, as in the setup": {
+    "show-diff": 0.65,
+    "show-diff - asis": 0.35000000000000003
+   }
+  }
+ },
+ "seeds_100": {
+  "setups": {
+   "asis": {
+    "median": 0.29912280701754385,
+    "min": 0.14583333333333334,
+    "max": 0.5076923076923077
+   },
+   "fewer": {
+    "median": 0.5495098039215687,
+    "min": 0.3695652173913043,
+    "max": 0.6984126984126984
+   },
+   "show-diff": {
+    "median": 0.6425806451612903,
+    "min": 0.47368421052631576,
+    "max": 0.7619047619047619
+   },
+   "planted": {
+    "median": 0.3565375302663438,
+    "min": 0.1875,
+    "max": 0.5384615384615384
+   },
+   "planted, measured": {
+    "median": 0.33615819209039544,
+    "min": 0.2,
+    "max": 0.5254237288135594
+   }
+  },
+  "paired": {
+   "fewer - asis": {
+    "median": 0.25,
+    "p5": 0.15510610079575596,
+    "p95": 0.3637085137085137,
+    "above_0": 100
+   },
+   "show-diff - asis": {
+    "median": 0.34328358208955223,
+    "p5": 0.22384222919937208,
+    "p95": 0.43642045454545453,
+    "above_0": 100
+   },
+   "planting's side effect": {
+    "median": 0.05970149253731344,
+    "p5": 0.0,
+    "p95": 0.16013953488372096,
+    "above_0": 94
+   },
+   "measured - asis": {
+    "median": 0.04593432962760466,
+    "p5": -0.10557827045784685,
+    "p95": 0.1631409538737125,
+    "above_0": 71
+   }
+  },
+  "prevalence_half": {
+   "0.0": {
+    "asis": 0.4477040816326531,
+    "fewer": 0.6739439962031324,
+    "show-diff": 0.741956036954444,
+    "planted": 0.4666666666666667,
+    "planted, measured": 0.43333333333333335,
+    "fewer - asis": 0.22400926402470406,
+    "show-diff - asis": 0.2903820816864295,
+    "planting's side effect": 0.01709526592635885,
+    "measured - asis": -0.01603762230434841
+   },
+   "0.0025": {
+    "asis": 0.39499717354437536,
+    "fewer": 0.6451108213820078,
+    "show-diff": 0.7130476649013,
+    "planted": 0.43963722866488253,
+    "planted, measured": 0.4067796610169492,
+    "fewer - asis": 0.24795081967213117,
+    "show-diff - asis": 0.31706349206349205,
+    "planting's side effect": 0.0384757676655568,
+    "measured - asis": 0.016730223667186434
+   },
+   "0.01": {
+    "asis": 0.29912280701754385,
+    "fewer": 0.5495098039215687,
+    "show-diff": 0.6425806451612903,
+    "planted": 0.3565375302663438,
+    "planted, measured": 0.33615819209039544,
+    "fewer - asis": 0.25,
+    "show-diff - asis": 0.34328358208955223,
+    "planting's side effect": 0.05970149253731344,
+    "measured - asis": 0.04593432962760466
+   },
+   "0.02": {
+    "asis": 0.21182053494391717,
+    "fewer": 0.47285012285012284,
+    "show-diff": 0.5735930735930737,
+    "planted": 0.2966637906241012,
+    "planted, measured": 0.2711864406779661,
+    "fewer - asis": 0.26598639455782314,
+    "show-diff - asis": 0.36013896037056103,
+    "planting's side effect": 0.08941897654584222,
+    "measured - asis": 0.06686737917793092
+   }
+  },
+  "show-diff inputs": {
+   "none: only slower": {
+    "median": 0.017543859649122806,
+    "p5": -0.04032558139534882,
+    "p95": 0.0893668831168831,
+    "above_0": 61
+   },
+   "forced reason only": {
+    "median": 0.22431386347642507,
+    "p5": 0.15982142857142861,
+    "p95": 0.3093506493506494,
+    "above_0": 100
+   },
+   "pointer only": {
+    "median": 0.08863576852579208,
+    "p5": 0.016602564102564103,
+    "p95": 0.20020408163265307,
+    "above_0": 96
+   },
+   "all, as in the setup": {
+    "median": 0.34328358208955223,
+    "p5": 0.22384222919937208,
+    "p95": 0.43642045454545453,
+    "above_0": 100
+   }
+  },
+  "typical_seed": 2725
+ }
+}

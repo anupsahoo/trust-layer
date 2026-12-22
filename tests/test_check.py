@@ -59,6 +59,27 @@ class PassK(unittest.TestCase):
         self.assertLess(lo, r["pass^3"])
         self.assertGreater(hi, r["pass^3"])
 
+    def test_interval_is_centred_on_the_point(self):
+        # the mix that showed the old interval's bias: pass^4 is 0.40, and redrawing runs put the interval below it
+        counts = [(4, 4)] * 40 + [(4, 3)] * 40 + [(4, 1)] * 20
+        self.assertAlmostEqual(check.passk_summary(counts, 4)["pass^4"], 0.40)
+        lo, hi = check.interval(counts, 4)
+        self.assertLess(lo, 0.40)
+        self.assertGreater(hi, 0.40)
+        self.assertLess(abs((lo + hi) / 2 - 0.40), 0.02)
+
+    def test_interval_when_every_run_passes_or_fails(self):
+        self.assertEqual(check.interval([(4, 4)] * 25, 4), (1.0, 1.0))
+        self.assertEqual(check.interval([(4, 0)] * 25, 4), (0.0, 0.0))
+        lo, hi = check.interval([(5, 3)] * 25, 3)                  # every task alike: no spread to resample
+        self.assertAlmostEqual(lo, 0.1)
+        self.assertAlmostEqual(hi, 0.1)
+
+    def test_interval_is_seeded(self):
+        counts = [(10, c) for c in range(11)] * 3
+        self.assertEqual(check.interval(counts, 3), check.interval(counts, 3))
+        self.assertNotEqual(check.interval(counts, 3), check.interval(counts, 3, seed=192))
+
     def test_gate_blocks_under_the_bar(self):
         self.assertEqual(run("passk", str(S / "runs.csv"))[0], 0)
         self.assertEqual(run("passk", str(S / "runs.csv"), "--gate")[0], 1)
@@ -239,9 +260,9 @@ class Init(unittest.TestCase):
                 self.assertEqual(code, 0, name)
                 self.assertTrue(Path(file).exists())
                 self.assertIn(nxt, out)
-            for name, (file, *_) in check.EXAMPLES.items():
-                if name not in ("gate", "policy"):
-                    self.assertEqual(run(name, file)[0], 0, name)
+            for name, (file, *_, nxt) in check.EXAMPLES.items():
+                if name not in ("gate", "policy"):     # the command init prints, as typed after trustlayer-evals
+                    self.assertEqual(run(*nxt.split()[1:])[0], 0, name)
             for checklist in ("release.json", "trustlayer.json"):
                 code, out, _ = run("gate", checklist)
                 self.assertEqual(code, 1)          # the tiny examples miss the bar, but both items run
