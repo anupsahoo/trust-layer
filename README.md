@@ -226,6 +226,60 @@ Or use it as a GitHub Action, with nothing to copy into your repo. The result is
     bar: "0.70"
 ```
 
+### Did this release make it worse?
+
+`compare` reads two `passk` files, the old release first and the new one second, and answers task by task. Each file takes the
+same columns as `passk` (`task`, `passed`, one row per run, optional `group`) as a CSV, flat JSON Lines or a trace.
+
+```bash
+trustlayer-evals compare runs_old.csv runs_new.csv
+```
+
+For every task in both files it counts runs and passes on each side. A task got worse when its pass rate dropped (a task that
+passed every run before and not now is marked "was reliable, now not"), better when it rose, and is the same otherwise. Tasks
+in only one file are listed apart and left out of the numbers. Then it prints pass@1 and pass^k, old to new, on the tasks in
+both files, and a 95% interval for the change in pass^k: a paired bootstrap that resamples whole tasks 2,000 times, each with
+its old and new runs. The verdict is one sentence: "worse" when the interval is entirely below 0, "better" when it is entirely
+above 0, and "no clear change" when it includes 0. With a `group` column in both files it also prints one line per group.
+
+- `--k 3` the runs that must all pass, as in `passk`. A task with fewer than k runs stops the check, as in `passk`
+- `--seed 17` the seed for the interval, so it prints the same on every machine
+- `--top 10` how many of the tasks that got worse to print, biggest drop first
+- `--json` print the numbers as one JSON object instead of the text, keys sorted
+- `--gate` exit with code 1 when the release is clearly worse (the interval is entirely below 0)
+- `--strict` with `--gate`, also exit with code 1 when any task passed every run before and not now
+- `--policy trustlayer.json` take `k`, `seed`, `top` and `strict` from `bars.compare` in a policy file; flags given here
+  still win. A policy's `items` can run `compare` too, for example `"run": ["compare", "runs_old.csv", "runs_new.csv"]`
+
+A file that cannot be read, or two files with no task in common, exits with code 2.
+
+On the repo's samples: [`samples/runs_new.csv`](https://github.com/anupsahoo/trust-layer/blob/main/samples/runs_new.csv)
+is made up, not from an edition. It is the 200 tasks of `samples/runs.csv` run 5 times each, drawn at each task's old
+pass rate, with the 3 tool tasks made 25 points worse on purpose.
+
+```
+$ python3 check.py compare samples/runs.csv samples/runs_new.csv --top 5
+200 tasks in both files
+tasks that got worse: 88, the 5 biggest drops first
+task         old      new
+L3-01      14/20      0/5
+L3-21      14/20      0/5
+L3-37      17/20      1/5
+L3-03      12/20      0/5
+L3-49      12/20      0/5
+tasks that got better: 73   the same: 39   reliable before, not now: 1
+group     tasks  pass@1 old     new  pass^3 old     new  worse
+1 tool       50       92.0%   93.6%       78.0%   84.8%      9
+2 tools      50       85.1%   79.2%       63.5%   55.2%     21
+3 tools      50       75.2%   50.8%       43.6%   14.6%     40
+5 tools      50       67.0%   70.0%       30.2%   38.4%     18
+all groups together:
+pass@1    79.8% ->  73.4%   -6.4 points
+pass^3    53.8% ->  48.2%   -5.6 points
+change in pass^3: 95% interval -10.4 points to -1.3 points (paired bootstrap over tasks, 2000 resamples, seed 17)
+verdict: worse. On the tasks in both files, the interval is entirely below 0, so this release is worse.
+```
+
 ### One policy file for the whole release
 
 Put every bar and the release checklist in one file, `trustlayer.json`, at the top of your repo. The team reviews the bars in pull requests like any other code, and every check and every CI job reads the same numbers. The format is written down in [spec/policy-v1.md](spec/policy-v1.md).
