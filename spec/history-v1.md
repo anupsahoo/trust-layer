@@ -27,6 +27,9 @@ Keys are sorted. A line is written only when the check ran; a file that could no
 - A line that is not a JSON object with a string `check` is skipped. A missing key reads as empty.
 - A check `trend` does not know is listed with no headline number.
 - Lines stay in the order they were written; `trend` does not sort them.
+- Only comparable runs are compared. `trend` groups passk runs by `numbers.k` (pass^3 and pass^5 are separate),
+  and every other check by `check`. "Since last" compares the last two runs of one group. `--last N` keeps the last
+  N runs of each group.
 
 A change that removes or changes the meaning of a key above becomes version 2, in a new file `spec/history-v2.md`.
 

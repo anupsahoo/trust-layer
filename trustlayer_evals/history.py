@@ -111,33 +111,51 @@ def sparkline(values: list[float | None]) -> str:
     return "".join(" " if v is None else SPARK[round((v - low) / (high - low) * (len(SPARK) - 1))] for v in values)
 
 
+def group_of(run: dict) -> tuple[str, str]:
+    """Only comparable runs share a line: passk by its k, every other check by name. Gives (key, headline name)."""
+    check = run["check"]
+    name = HEADLINE.get(check, ("",))[0]
+    k = run["numbers"].get("k")
+    if check == "passk" and isinstance(k, int) and not isinstance(k, bool):
+        return f"passk k={k}", f"pass^{k}"
+    return check, name
+
+
+def short_file(path: str, width: int = 24) -> str:
+    name = path.replace("\\", "/").rsplit("/", 1)[-1]
+    return name if len(name) <= width else name[:width - 3] + "..."
+
+
 def trend_numbers(runs: list[dict]) -> dict:
-    by_check: dict[str, list[dict]] = {}
+    groups: dict[str, list[dict]] = {}
     for r in runs:
-        by_check.setdefault(r["check"], []).append(r)
+        groups.setdefault(group_of(r)[0], []).append(r)
     out = {}
-    for check, rs in by_check.items():
-        name, _, higher, fmt = HEADLINE.get(check, ("", None, True, "plain"))
+    for key, rs in groups.items():
+        check = rs[0]["check"]
+        name = group_of(rs[0])[1]
+        _, _, higher, fmt = HEADLINE.get(check, ("", None, True, "plain"))
         rows = [{"when": r["when"], "label": r["label"], "file": r["file"], "value": headline(check, r["numbers"]),
                  "verdict": r["verdict"], "ok": r["ok"], "version": r["version"]} for r in rs]
         change, direction = None, None
         if len(rows) > 1 and rows[-1]["value"] is not None and rows[-2]["value"] is not None:
             change = rows[-1]["value"] - rows[-2]["value"]
             direction = "same" if abs(change) < 1e-12 else "better" if (change > 0) == higher else "worse"
-        out[check] = {"headline": name, "higher_is_better": higher, "format": fmt, "runs": rows,
-                      "change": change, "direction": direction}
+        out[key] = {"check": check, "k": rs[0]["numbers"].get("k") if check == "passk" else None, "headline": name,
+                    "higher_is_better": higher, "format": fmt, "runs": rows, "change": change, "direction": direction}
     return out
 
 
 def trend_text(result: dict) -> str:
     lines = []
-    for check, t in result.items():
+    for t in result.values():
         fmt, rows = t["format"], t["runs"]
-        lines.append(f"{check}: {t['headline'] or 'no headline number'} over {len(rows)} run{'s' * (len(rows) != 1)}")
-        lines.append(f"  {'when':<20} {'label':<16} {'value':>8}  verdict")
+        lines.append(f"{t['check']}: {t['headline'] or 'no headline number'} over {len(rows)} run{'s' * (len(rows) != 1)}")
+        lines.append(f"  {'when':<17} {'label':<14} {'file':<24} {'value':>8}  verdict")
         for r in rows:
             when = r["when"].replace("T", " ").rstrip("Z")[:16]
-            lines.append(f"  {when:<20} {r['label'][:16]:<16} {show(r['value'], fmt):>8}  {r['verdict'] or '-'}")
+            lines.append(f"  {when:<17} {r['label'][:14]:<14} {short_file(r['file']):<24} {show(r['value'], fmt):>8}  "
+                         f"{r['verdict'] or '-'}")
         lines.append(f"  trend: [{sparkline([r['value'] for r in rows])}]")
         if t["direction"] is None:
             lines.append("  since last: nothing to compare yet")
@@ -167,7 +185,7 @@ def cmd_trend(args) -> int:
     if args.last is not None:
         kept: dict[str, list[dict]] = {}
         for r in runs:
-            kept.setdefault(r["check"], []).append(r)
+            kept.setdefault(group_of(r)[0], []).append(r)
         runs = [r for rs in kept.values() for r in rs[-args.last:]]
     result = trend_numbers(runs)
     if args.as_json:

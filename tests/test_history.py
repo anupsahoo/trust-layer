@@ -103,7 +103,8 @@ class Trend(unittest.TestCase):
         self.assertIn("judge: kappa over 2 runs", out)
         self.assertIn("since last: better, 0.00 -> 0.93 (+0.93)", out)
         self.assertIn("trend: [_#]", out)
-        self.assertIn("passk: pass^k over 1 run", out)
+        self.assertIn("passk: pass^3 over 1 run", out)
+        self.assertIn("labels_rubric_judge.csv", out)
         self.assertIn("nothing to compare yet", out)
         out.encode("ascii")  # safe on any console
 
@@ -114,6 +115,24 @@ class Trend(unittest.TestCase):
         self.assertEqual(only["label"], "r2")
         self.assertAlmostEqual(only["value"], 0.92537, places=4)
         self.assertEqual(run("trend", "--history", self.path, "--check", "team")[0], 2)
+
+    def test_passk_groups_by_k(self):
+        for k in ("3", "5", "3"):
+            run("passk", str(S / "runs.csv"), "--k", k, "--save", "--history", self.path)
+        code, out, _ = run("trend", "--history", self.path)
+        self.assertEqual(code, 0)
+        self.assertIn("passk: pass^3 over 2 runs", out)
+        self.assertIn("passk: pass^5 over 1 run", out)
+        self.assertIn("since last: same, 53.8% -> 53.8% (+0.0 points)", out)
+        self.assertNotIn("worse", out)
+        result = json.loads(run("trend", "--history", self.path, "--json", "--last", "1")[1])["checks"]
+        self.assertEqual(sorted(result), ["passk k=3", "passk k=5"])
+        self.assertEqual((result["passk k=3"]["k"], len(result["passk k=3"]["runs"])), (3, 1))
+        self.assertAlmostEqual(result["passk k=5"]["runs"][0]["value"], 0.388675, places=3)
+
+    def test_short_file(self):
+        self.assertEqual(history.short_file("a/b/runs.csv"), "runs.csv")
+        self.assertEqual(history.short_file("C:\\logs\\a_very_long_file_name_for_runs.csv"), "a_very_long_file_name...")
 
     def test_worse_and_lower_is_better(self):
         rows = [{"check": "drift", "numbers": {"slices": {"a": {"flag": None}}}},

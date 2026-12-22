@@ -103,14 +103,14 @@ trustlayer-evals trend
 
 ```
 judge: kappa over 2 runs
-  when                 label               value  verdict
-  2026-12-15 09:30     25.8                 0.00  DO NOT TRUST THE JUDGE YET
-  2026-12-22 09:30     25.9                 0.93  TRUST THE JUDGE
+  when              label          file                        value  verdict
+  2026-12-15 09:30  25.8           labels_tone_judge.csv        0.00  DO NOT TRUST THE JUDGE YET
+  2026-12-22 09:30  25.9           labels_rubric_judge.csv      0.93  TRUST THE JUDGE
   trend: [_#]
   since last: better, 0.00 -> 0.93 (+0.93)
 ```
 
-`trend` shows each check in the history: one row per run, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
+`trend` shows each check in the history: one row per run with its file, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. Only comparable runs share a table: passk runs are grouped by their `--k`, so pass^3 and pass^5 are shown apart. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
 
 ### Read a trace instead of a CSV
 
