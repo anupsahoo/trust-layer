@@ -38,19 +38,19 @@ trustlayer-evals scan logs/
 ```
 
 ```
-scan of samples: 11 files
+scan of samples: 13 files
 answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
 build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
 cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
 cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
 ...
-10 checks ran, 8 did not pass
+12 checks ran, 10 did not pass
 1 ran with no bar: numbers only, neither a pass nor a fail
-verdict: 8 OF 10 CHECKS DID NOT PASS
+verdict: 10 OF 12 CHECKS DID NOT PASS
 ```
 
 - A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
-- A trace feeds `passk`, `effects` and `team`, as far as its events allow.
+- A trace feeds `passk`, `effects` and `team`, as far as its events allow. It feeds `giveup` only when its lines say how runs ended (`told` or `ended`), because without them every run would look given up.
 - An OpenTelemetry, Phoenix, Langfuse or LangSmith export is turned into a trace in a temporary folder, as `adapt` would, and read as a trace. Nothing is written next to your files.
 - A file it cannot read gets one line saying why. A check that cannot run says why too, is never counted as a pass, and the verdict line says how many could not run.
 - Each check prints the same numbers it prints when run on its own. Files are read in name order.
