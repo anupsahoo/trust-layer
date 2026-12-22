@@ -14,7 +14,7 @@ from trustlayer_evals.checks.giveup import NOBODY, giveup_numbers, p95
 
 FOLDER = ROOT / "editions" / "tl-26-handoff"
 PUBLISHED = json.loads((FOLDER / "published.json").read_text(encoding="utf-8"))
-SETUPS = ("queue", "alert", "owner", "backpressure")
+SETUPS = ("queue", "first", "owner", "alert", "backpressure")
 BAR = 24
 
 
@@ -31,8 +31,7 @@ class Edition26(unittest.TestCase):
             self.assertEqual((r["n"], r["handoffs"], r["handoffs_in_time"], r["handoffs_late"], r["handoffs_never"]),
                              (x["tickets"], x["handoffs"], x["in_time"], x["late"], x["never"]), s)
             self.assertEqual((r["picked_up_median_hours"], r["picked_up_p95_hours"]), (x["median_hours"], x["p95_hours"]), s)
-            self.assertEqual((r["quiet"], r["quiet_share"], r["told_stopped"]),
-                             (x["quiet"], x["quiet_share"], x["told_stopped"]), s)
+            self.assertEqual((r["quiet"], r["quiet_share"], r["told_stopped"]), (x["quiet"], x["quiet_share"], 0), s)
             self.assertEqual(r["reasons"][NOBODY], x["quiet"], s)    # every ticket the agent kept was finished
             self.assertEqual(r["finished"] + r["handed_over"] + r["told_stopped"] + r["quiet"], x["tickets"], s)
 
@@ -46,11 +45,15 @@ class Edition26(unittest.TestCase):
         first = [(r["task"], r["arrived"], r["outcome"]) for r in rows("queue")]
         for s in SETUPS[1:]:
             self.assertEqual([(r["task"], r["arrived"], r["outcome"]) for r in rows(s)], first, s)
-        same = ("in_time", "late", "never", "median_hours", "p95_hours")      # backpressure changes words, not the queue
+    def test_backpressure_changes_what_the_customer_knows_not_the_queue(self):
+        same = ("in_time", "late", "never", "median_hours", "p95_hours", "p95_all_hours", "quiet")
         self.assertEqual([PUBLISHED["queue"][k] for k in same], [PUBLISHED["backpressure"][k] for k in same])
-        told = [r for r in rows("backpressure") if r["told"] == "failed"]
+        q, b = rows("queue"), rows("backpressure")
+        self.assertEqual([r["picked_up_hours"] for r in q], [r["picked_up_hours"] for r in b])
+        told = [r for r in b if r["told_wait_hours"]]
         self.assertEqual(len(told), PUBLISHED["backpressure"]["told_wait"])
-        self.assertTrue(all(r["happened"].startswith("told a wait of") for r in told))
+        self.assertEqual({r["told"] for r in told}, {"handoff"})      # told the wait and handed over: not told it stopped
+        self.assertEqual(giveup_numbers(str(FOLDER / "tickets_backpressure.csv"), BAR)["told_stopped"], 0)
 
     def test_typical_seed_littles_law_and_prices(self):
         self.assertEqual(PUBLISHED["seeds_100"]["typical_seed"], 26)
@@ -60,10 +63,20 @@ class Edition26(unittest.TestCase):
             self.assertTrue(q["holds"], s)
             self.assertAlmostEqual(q["queue_length"], q["arrival_rate"] * q["wait_hours"], places=4)
         q = PUBLISHED["queue"]
-        self.assertEqual((q["pages"], q["reassigned"], q["told_wait"]), (0, 0, 0))
+        self.assertEqual((q["pages"], q["reassigned"], q["told_wait"], q["lead_hours"]), (0, 0, 0, 0))
+        self.assertEqual((q["late_at_weekend"], q["late"] + q["never"]), (41, 42))
+        self.assertGreater(PUBLISHED["alert"]["lead_hours"], 0)
         self.assertGreater(PUBLISHED["alert"]["pages"], 0)
         self.assertGreater(PUBLISHED["owner"]["reassigned"], 0)
         self.assertGreater(PUBLISHED["backpressure"]["told_wait"], 0)
+
+    def test_owner_against_the_first_control(self):
+        x = PUBLISHED["seeds_100"]
+        self.assertEqual(x["first"]["vs_first"], {"median": 0, "min": 0, "max": 0, "better": 0, "same": 100, "worse": 0})
+        self.assertEqual((x["owner"]["vs_first"]["worse"], x["owner"]["vs_first"]["better"]), (98, 2))
+        self.assertEqual([x[s]["seeds_over_bar"] for s in SETUPS], [52, 3, 24, 0, 52])
+        for s in SETUPS:
+            self.assertGreaterEqual(x[s]["p95_gap_hours"]["max"], 0, s)
 
     def test_without_the_flag_every_handoff_is_handed_over(self):
         r = giveup_numbers(str(FOLDER / "tickets_queue.csv"))
