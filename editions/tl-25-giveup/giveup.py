@@ -216,6 +216,9 @@ def show(move: str, out: dict) -> int:
         print(f"Move 1. Count the tickets that ended with nothing. {a['tickets']} tickets, the agent as shipped:")
         print(f"  finished {a['finished']}, handed over {a['handed_over']}, told it stopped {a['told_stopped']}, "
               f"quietly given up {a['quiet']} ({a['quiet_share']:.1%})")
+        unfinished, said_done = a["tickets"] - a["finished"], a["reasons"]["said done, not done"]
+        print(f"  not finished {unfinished}: quietly given up {a['quiet']} ({a['quiet'] / unfinished:.1%} of them), "
+              f"said done {said_done} ({said_done / unfinished:.1%} of them)")
         reasons(out, "shipped")
     elif move == "close":
         print("Move 2. Make every stop say so: a close step reads the record before the run ends. Setup: close.")
