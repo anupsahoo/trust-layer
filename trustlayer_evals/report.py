@@ -38,7 +38,9 @@ def limit_used(args) -> str:
             "calibrate": lambda: f"no group oversure by more than {args.bar:.0f} points",
             "cost": lambda: "no bar set" if args.bar is None else
             f"cost per reliably solved task (pass^{args.k}) at most {args.bar:,.2f}",
-            "giveup": lambda: f"quietly given up at most {args.bar:.1%} of tasks",
+            "giveup": lambda: f"quietly given up at most {args.bar:.1%} of tasks" + (
+                "" if getattr(args, "handoff_age", None) is None else
+                f", a handoff picked up within {args.handoff_age:g} hours"),
             "approvals": lambda: f"catch rate on planted bad requests at least {args.bar:.1%}, when the log has them",
             "gate": lambda: "every item on the list runs and passes"}[args.check]()
 
@@ -180,7 +182,7 @@ def numbers_for(args) -> dict:
             r["groups"] = {g: tops(x) for g, x in r["groups"].items()}
         return {**r, "k": args.k, "bar": args.bar}
     if args.check == "giveup":
-        r = giveup_numbers(args.csv)
+        r = giveup_numbers(args.csv, getattr(args, "handoff_age", None))
         return {**r, "top": [{"task": t, "quiet": q, "runs": n, "how": how} for t, q, n, how in r["top"]], "bar": args.bar}
     if args.check == "approvals":     # no planted rows: no bar can apply, so bar is null, as for cost with no bar
         r = approvals_numbers(args.csv, args.min_seconds, args.seed, args.real_bad)

@@ -25,7 +25,7 @@ def read_rows(path: str, needed: tuple[str, ...], optional: tuple[str, ...] = ()
     or, when its first line has no type field, as flat rows with the CSV columns as keys."""
     from .trace import TRACE_SUFFIXES, is_trace, rows_for
     if is_trace(path):
-        return rows_for(path, needed)
+        return rows_for(path, needed, optional)
     if str(path).lower().endswith(TRACE_SUFFIXES):
         return read_json_lines(path, needed, optional)
     try:

@@ -51,6 +51,8 @@ The bars of version 1's checks, with the defaults the tool uses when neither the
 | `calibrate` | `bar` | number, points | 10 |
 | `cost` | `k` | whole number, 1 or more | 3 |
 | `cost` | `bar` | number, the most one reliably solved task may cost, in your unit | none: no verdict without it |
+| `giveup` | `bar` | number from 0 to 1, the most share of tasks quietly given up | 0.02 |
+| `giveup` | `handoff-age` | number above 0, hours a handoff may wait for a named person | none: a handoff counts when raised |
 
 `effects` and `drift` have no bars. A policy that gives `cost` a `bar` lets `cost --gate` run with it; without one, `cost --gate` stays a usage error, as on the command line.
 
