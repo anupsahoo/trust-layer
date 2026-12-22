@@ -38,16 +38,17 @@ trustlayer-evals scan logs/
 ```
 
 ```
-scan of samples: 14 files
+scan of samples: 15 files
 answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
 approvals.csv            csv         approvals  did not pass    approved 97.8%, catch rate 23 of 60 planted caught (38.3%)   THE REVIEW IS A RUBBER STAMP
+audit.csv                csv         audit      did not pass    record wrong 3 of 100 (3.0%, 95% interval 1.0% to 8.5%)   DO NOT TRUST THE RECORD
 build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
 cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
 cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
 ...
-13 checks ran, 11 did not pass
+14 checks ran, 12 did not pass
 1 ran with no bar: numbers only, neither a pass nor a fail
-verdict: 11 OF 13 CHECKS DID NOT PASS
+verdict: 12 OF 14 CHECKS DID NOT PASS
 ```
 
 - A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
