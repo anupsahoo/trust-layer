@@ -212,6 +212,12 @@ class Start(unittest.TestCase):
         self.assertIn(f"\nversion: {check.__version__}\n", (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
         self.assertIn(f"anupsahoo/trust-layer@v{check.__version__}", (ROOT / "README.md").read_text(encoding="utf-8"))
 
+    def test_version_flag_prints_the_release(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as done:
+            check.main(["--version"])
+        self.assertEqual((done.exception.code, out.getvalue()), (0, f"trustlayer-evals {check.__version__}\n"))
+
     def test_demo_runs_anywhere(self):
         with tempfile.TemporaryDirectory() as d, inside(d):
             code, out, err = run("demo")
