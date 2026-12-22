@@ -1,0 +1,325 @@
+{
+ "queue": {
+  "tickets": 1963,
+  "handoffs": 361,
+  "in_time": 319,
+  "late": 42,
+  "never": 0,
+  "median_hours": 2.65,
+  "p95_hours": 28.0,
+  "p95_all_hours": 28.0,
+  "p95_gap_hours": 0.0,
+  "oldest_open_hours": 0.0,
+  "quiet": 42,
+  "quiet_share": 0.021395822720326033,
+  "told_stopped": 0,
+  "pages": 0,
+  "night_pages": 0,
+  "reassigned": 0,
+  "told_wait": 0,
+  "told_wait_error_hours": null,
+  "own_wait_median_minutes": 17,
+  "little": {
+   "hours": 360.0,
+   "queue_length": 8.908472,
+   "arrival_rate": 1.002778,
+   "wait_hours": 8.883795,
+   "holds": true
+  }
+ },
+ "alert": {
+  "tickets": 1963,
+  "handoffs": 361,
+  "in_time": 361,
+  "late": 0,
+  "never": 0,
+  "median_hours": 0.77,
+  "p95_hours": 9.23,
+  "p95_all_hours": 9.23,
+  "p95_gap_hours": 0.0,
+  "oldest_open_hours": 0.0,
+  "quiet": 0,
+  "quiet_share": 0.0,
+  "told_stopped": 0,
+  "pages": 79,
+  "night_pages": 67,
+  "reassigned": 0,
+  "told_wait": 0,
+  "told_wait_error_hours": null,
+  "own_wait_median_minutes": 12,
+  "little": {
+   "hours": 360.0,
+   "queue_length": 2.640278,
+   "arrival_rate": 1.002778,
+   "wait_hours": 2.632964,
+   "holds": true
+  }
+ },
+ "owner": {
+  "tickets": 1963,
+  "handoffs": 361,
+  "in_time": 338,
+  "late": 23,
+  "never": 0,
+  "median_hours": 1.35,
+  "p95_hours": 24.67,
+  "p95_all_hours": 24.67,
+  "p95_gap_hours": 0.0,
+  "oldest_open_hours": 0.0,
+  "quiet": 23,
+  "quiet_share": 0.011716760061130923,
+  "told_stopped": 0,
+  "pages": 0,
+  "night_pages": 0,
+  "reassigned": 116,
+  "told_wait": 0,
+  "told_wait_error_hours": null,
+  "own_wait_median_minutes": 85,
+  "little": {
+   "hours": 360.0,
+   "queue_length": 6.94625,
+   "arrival_rate": 1.002778,
+   "wait_hours": 6.927008,
+   "holds": true
+  }
+ },
+ "backpressure": {
+  "tickets": 1963,
+  "handoffs": 361,
+  "in_time": 319,
+  "late": 42,
+  "never": 0,
+  "median_hours": 2.65,
+  "p95_hours": 28.0,
+  "p95_all_hours": 28.0,
+  "p95_gap_hours": 0.0,
+  "oldest_open_hours": 0.0,
+  "quiet": 23,
+  "quiet_share": 0.011716760061130923,
+  "told_stopped": 19,
+  "pages": 0,
+  "night_pages": 0,
+  "reassigned": 0,
+  "told_wait": 20,
+  "told_wait_error_hours": 0.72,
+  "own_wait_median_minutes": 17,
+  "little": {
+   "hours": 360.0,
+   "queue_length": 8.908472,
+   "arrival_rate": 1.002778,
+   "wait_hours": 8.883795,
+   "holds": true
+  }
+ },
+ "seeds_100": {
+  "queue": {
+   "quiet": {
+    "median": 41.0,
+    "min": 0,
+    "max": 241
+   },
+   "in_time": {
+    "median": 346.5,
+    "min": 162,
+    "max": 399
+   },
+   "late": {
+    "median": 39.5,
+    "min": 0,
+    "max": 218
+   },
+   "never": {
+    "median": 0.0,
+    "min": 0,
+    "max": 23
+   },
+   "p95_hours": {
+    "median": 27.990000000000002,
+    "min": 19.48,
+    "max": 50.7
+   },
+   "p95_all_hours": {
+    "median": 28.1,
+    "min": 19.48,
+    "max": 50.55
+   },
+   "p95_gap_hours": {
+    "median": 0.0,
+    "min": -1.04,
+    "max": 1.22
+   },
+   "pages": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "reassigned": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "told_wait": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "alert": {
+   "quiet": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "in_time": {
+    "median": 391.5,
+    "min": 346,
+    "max": 433
+   },
+   "late": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "never": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "p95_hours": {
+    "median": 9.315000000000001,
+    "min": 8.27,
+    "max": 11.37
+   },
+   "p95_all_hours": {
+    "median": 9.315000000000001,
+    "min": 8.27,
+    "max": 11.37
+   },
+   "p95_gap_hours": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "pages": {
+    "median": 93.5,
+    "min": 58,
+    "max": 140
+   },
+   "reassigned": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "told_wait": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "owner": {
+   "quiet": {
+    "median": 23.0,
+    "min": 1,
+    "max": 107
+   },
+   "in_time": {
+    "median": 365.0,
+    "min": 301,
+    "max": 414
+   },
+   "late": {
+    "median": 23.0,
+    "min": 1,
+    "max": 102
+   },
+   "never": {
+    "median": 0.0,
+    "min": 0,
+    "max": 6
+   },
+   "p95_hours": {
+    "median": 25.215,
+    "min": 17.67,
+    "max": 44.63
+   },
+   "p95_all_hours": {
+    "median": 25.215,
+    "min": 17.67,
+    "max": 44.63
+   },
+   "p95_gap_hours": {
+    "median": 0.0,
+    "min": -2.27,
+    "max": 0.41
+   },
+   "pages": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "reassigned": {
+    "median": 120.0,
+    "min": 30,
+    "max": 396
+   },
+   "told_wait": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "backpressure": {
+   "quiet": {
+    "median": 9.0,
+    "min": 0,
+    "max": 73
+   },
+   "in_time": {
+    "median": 346.5,
+    "min": 162,
+    "max": 399
+   },
+   "late": {
+    "median": 39.5,
+    "min": 0,
+    "max": 218
+   },
+   "never": {
+    "median": 0.0,
+    "min": 0,
+    "max": 23
+   },
+   "p95_hours": {
+    "median": 27.990000000000002,
+    "min": 19.48,
+    "max": 50.7
+   },
+   "p95_all_hours": {
+    "median": 28.1,
+    "min": 19.48,
+    "max": 50.55
+   },
+   "p95_gap_hours": {
+    "median": 0.0,
+    "min": -1.04,
+    "max": 1.22
+   },
+   "pages": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "reassigned": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "told_wait": {
+    "median": 40.0,
+    "min": 4,
+    "max": 210
+   }
+  },
+  "typical_seed": 26
+ }
+}

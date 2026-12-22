@@ -83,7 +83,7 @@ python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 | `drift` | Did one topic get worse while the average held? | `week`, `slice`, `passed`, one row per question per week | 21 |
 | `calibrate` | When it says it is sure, is it right? | `confidence` (0 to 100), `passed` | 22 |
 | `cost` | What does one reliably solved task cost, and which tasks eat the spend? | `task`, `passed`, `cost`, one row per run. Optional `group` | 24 |
-| `giveup` | Which tasks ended with nothing done, and nobody told the customer? | `task`, `outcome`, `actions`, `told`, one row per task or per run. Optional `hit_limit` | 25 |
+| `giveup` | Which tasks ended with nothing done, and nobody told the customer? | `task`, `outcome`, `actions`, `told`, one row per task or per run. Optional `hit_limit`, and `picked_up_hours` for `--handoff-age` | 25, 26 |
 | `gate` | Can we ship? Runs every check on your list | A JSON list, see [`samples/release.json`](https://github.com/anupsahoo/trust-layer/blob/main/samples/release.json) | 23 |
 
 Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](https://github.com/anupsahoo/trust-layer/tree/main/samples).
@@ -120,7 +120,13 @@ python3 check.py cost samples/cost.csv --k 3 --bar 5.00
 python3 check.py giveup samples/giveup.csv --bar 0.02
 ```
 
-In a trace, a task run with no `outcome` line is outcome `none`; an outcome's optional `ended` field (`done`, `failed` or `handoff`) says how it ended, and without it `passed` true is `done` and false is `failed`. `told` comes from the optional `told` field of the run's last `reply` line (no reply line is `none`), `actions` counts every `action` line, and any line with `"hit_limit": true` sets `hit_limit`. See [spec/trace-v1.md](spec/trace-v1.md).
+**A handoff nobody picked up.** By default a handoff counts as handed over the moment it is raised. A handoff in a queue nobody drains is the same failure, so `--handoff-age 24` counts one only when a named person took ownership of it within 24 hours. It reads the optional column `picked_up_hours`: hours from the handoff until a named person took it, empty if nobody did. The column is read only with the flag; without the column the flag stops with exit code 2 and says so, and a cell that is not a number of 0 or more stops it with the row number. A handoff picked up at exactly the limit is in time. A handoff picked up later, or never, goes through the usual reasons (told `failed` is still told it stopped, told `done` is still said done, not done, and a run that hit the limit says so); if none applies it is quietly given up with one more reason: handed over, nobody picked it up. With the flag it also prints the handoffs picked up in time, late and never, and the median and 95th percentile pickup age of the ones that were picked up. The 95th percentile is the nearest rank: sorted, the value at rank ceil(0.95 n). Both leave out the handoffs never picked up, because the file has no age for them and the check does not make one up; the output says how many were left out, so read the never count next to them. `--json` adds `handoff_age`, `handoffs`, `handoffs_in_time`, `handoffs_late`, `handoffs_never`, `picked_up_median_hours` and `picked_up_p95_hours`, only when the flag is used. In a policy the flag is `"handoff-age"` under `giveup`. `trend` keeps runs with a different `--handoff-age`, or none, apart. `trustlayer-evals init giveup-handoff` writes an example. The files in [`editions/tl-26-handoff`](editions/tl-26-handoff) are made up: two weeks of handoffs from the seeded simulation in edition 26.
+
+```bash
+python3 check.py giveup editions/tl-26-handoff/tickets_queue.csv --handoff-age 24
+```
+
+In a trace, a task run with no `outcome` line is outcome `none`; an outcome's optional `ended` field (`done`, `failed` or `handoff`) says how it ended, and without it `passed` true is `done` and false is `failed`. `told` comes from the optional `told` field of the run's last `reply` line (no reply line is `none`), `actions` counts every `action` line, and any line with `"hit_limit": true` sets `hit_limit`. With `--handoff-age`, every outcome with `ended` `handoff` needs `picked_up_hours`, a number or `null` for never. See [spec/trace-v1.md](spec/trace-v1.md).
 
 **gate** runs your whole list. A check that cannot run counts as a fail, because a missing log is never a pass.
 
@@ -157,7 +163,7 @@ judge: kappa over 2 runs
   since last: better, 0.00 -> 0.93 (+0.93)
 ```
 
-`trend` shows each check in the history: one row per run with its file, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. Only comparable runs share a table: passk and cost runs are grouped by their `--k`, so pass^3 and pass^5 are shown apart. With `--policy`, the saved numbers hold the bars the policy set. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate, `per_reliable` for cost (lower is better) and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
+`trend` shows each check in the history: one row per run with its file, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. Only comparable runs share a table: passk and cost runs are grouped by their `--k`, so pass^3 and pass^5 are shown apart, and giveup runs by their `--handoff-age`. With `--policy`, the saved numbers hold the bars the policy set. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate, `per_reliable` for cost (lower is better) and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
 
 ### Read a trace instead of a CSV
 
