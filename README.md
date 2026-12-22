@@ -92,7 +92,7 @@ Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail
 
 ![python3 check.py passk samples/runs.csv](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_passk.svg)
 
-**passk** counts the same runs three ways. pass@1 is the chance one run works. pass@k is the chance at least one of k runs works. pass^k is the chance all k runs work, which is what a customer who comes back feels. `--k 5` changes k, `--bar 0.80` changes the release bar. Add a `group` column, for example the number of tools a task needs, and it prints one line per group before the total.
+**passk** counts the same runs three ways. pass@1 is the chance one run works. pass@k is the chance at least one of k runs works. pass^k is the chance all k runs work, which is what a customer who comes back feels. `--k 5` changes k, `--bar 0.80` changes the release bar. Add a `group` column, for example the number of tools a task needs, and it prints one line per group before the total. The 95% interval on pass^k resamples whole tasks, each with its own runs, 1,000 times (seed 191, so it prints the same on every machine), and reads the 2.5th and 97.5th percentiles.
 
 **judge** prints the table of human against judge, the agreement, the agreement luck alone would give, and Cohen's kappa. A judge that says "good" to everything can agree with the human 80% of the time and still have a kappa of 0.00:
 
