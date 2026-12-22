@@ -20,6 +20,7 @@ QUESTIONS = (
     ("calibrate", "When it says it is sure, is it right?"),
     ("cost", "What does one reliably solved task cost, and which tasks eat the spend?"),
     ("giveup", "Which tasks ended with nothing done, and nobody told the customer?"),
+    ("audit", "How often is the record itself wrong?"),
     ("gate", "Can we ship? Runs every check on your list."),
 )
 
@@ -129,6 +130,17 @@ EXAMPLES = {
                 ("hit_limit", "optional. 1 if a step, turn or time limit stopped the run")],
                "These rows are made up. T02, T05, T06 and T07 were quietly given up.",
                "trustlayer-evals giveup giveup.csv"),
+    "audit": ("audit.csv",
+              "item,recorded,verified\nR01,done,done\nR02,done,failed\nR03,failed,failed\nR04,done,done\n"
+              "R05,handoff,handoff\nR06,none,none\nR07,failed,done\nR08,done,done\n",
+              [("item", "the record that was checked. Each one once"),
+               ("recorded", "what the system of record says, as a label, for example done, failed, handoff or none"),
+               ("verified", "what a second, independent source says, in the same words: checked by hand, or against "
+                            "the payment or order system")],
+              "These rows are made up. R02 and R07 are wrong. Check items taken at random from the record, against a "
+              "source the record's own system does not write. At the default bar of 5%, at least 73 are needed even "
+              "when none is wrong.",
+              "trustlayer-evals audit audit.csv"),
     "gate": ("release.json",
              '[\n  {"item": "passes every time",         "run": ["passk", "passk.csv", "--k", "3"]},\n'
              '  {"item": "judge agrees with a human", "run": ["judge", "judge.csv"]}\n]\n',

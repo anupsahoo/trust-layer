@@ -38,15 +38,15 @@ trustlayer-evals scan logs/
 ```
 
 ```
-scan of samples: 13 files
+scan of samples: 14 files
 answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
 build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
 cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
 cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
 ...
-12 checks ran, 10 did not pass
+13 checks ran, 11 did not pass
 1 ran with no bar: numbers only, neither a pass nor a fail
-verdict: 10 OF 12 CHECKS DID NOT PASS
+verdict: 11 OF 13 CHECKS DID NOT PASS
 ```
 
 - A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
@@ -84,6 +84,7 @@ python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 | `calibrate` | When it says it is sure, is it right? | `confidence` (0 to 100), `passed` | 22 |
 | `cost` | What does one reliably solved task cost, and which tasks eat the spend? | `task`, `passed`, `cost`, one row per run. Optional `group` | 24 |
 | `giveup` | Which tasks ended with nothing done, and nobody told the customer? | `task`, `outcome`, `actions`, `told`, one row per task or per run. Optional `hit_limit` | 25 |
+| `audit` | How often is the record itself wrong? | `item`, `recorded`, `verified`, one row per item checked by hand or against another system | 28 |
 | `gate` | Can we ship? Runs every check on your list | A JSON list, see [`samples/release.json`](https://github.com/anupsahoo/trust-layer/blob/main/samples/release.json) | 23 |
 
 Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](https://github.com/anupsahoo/trust-layer/tree/main/samples).
@@ -121,6 +122,12 @@ python3 check.py giveup samples/giveup.csv --bar 0.02
 ```
 
 In a trace, a task run with no `outcome` line is outcome `none`; an outcome's optional `ended` field (`done`, `failed` or `handoff`) says how it ended, and without it `passed` true is `done` and false is `failed`. `told` comes from the optional `told` field of the run's last `reply` line (no reply line is `none`), `actions` counts every `action` line, and any line with `"hit_limit": true` sets `hit_limit`. See [spec/trace-v1.md](spec/trace-v1.md).
+
+**audit** measures how often the record is wrong. Every other check reads the system of record and takes it as true; this one needs a sample of items that someone checked against a second, independent source, by hand or against another system such as payments or orders. `recorded` is what the record says, as a label (`done`, `failed`, `paid`, any words you use), and `verified` is what the second source says, in the same words. Labels are compared without case. Each `item` is checked once; an empty or repeated cell stops the check with the row number. It prints the share of items where the two differ, with a 95% Wilson score interval (Wilson 1927; Brown, Cai and DasGupta 2001 compare it with the plain normal interval), the one-sided 95% upper bound for reference, the error rate by what the record says, and every pair that disagreed, such as how often the record said done when the check found failed. `--bar 0.05` is the most share of records that may be wrong (default 0.05, one record in 20), and it is held to the top of the two-sided 95% interval (a one-sided 97.5% bound), not to the rate seen, so a small lucky sample cannot pass. No errors is not a rate of 0: with none wrong in 100, the plain normal interval says 0.0% to 0.0%, the rule of three about 3.0%, and the Wilson interval reaches 3.7%, which is what the verdict uses. When the sample is too small for the top to reach the bar even with no errors at all, the verdict is SAMPLE TOO SMALL, with the number of items needed: 73 at 5%, 189 at 2%, 381 at 1%. One in 20 is the same order as the tolerable deviation rates auditors use when they test a control by sampling, and it keeps the proof within reach of a person with an afternoon. If you then use the record to measure something smaller, such as the 2% bar of `giveup`, a record wrong 5% of the time can move that number by more than the bar: set a lower `--bar` and check more items. The interval assumes the items were taken at random from the records the number is about. The second source must be independent of the system being checked: the payment processor, the order system, a person looking at the account. The system's own logs, or a status field it wrote itself, share its mistakes and are not a check. The sample [`samples/audit.csv`](https://github.com/anupsahoo/trust-layer/blob/main/samples/audit.csv) is made up: 100 records from the seeded simulation in edition 28, checked against the payment and order systems.
+
+```bash
+python3 check.py audit samples/audit.csv --bar 0.05
+```
 
 **gate** runs your whole list. A check that cannot run counts as a fail, because a missing log is never a pass.
 

@@ -35,6 +35,7 @@ CHECK_COLUMNS = (
     ("calibrate", ("confidence", "passed")),
     ("cost", ("task", "passed", "cost")),
     ("giveup", ("task", "outcome", "actions", "told")),
+    ("audit", ("item", "recorded", "verified")),
 )
 ORDER = [c for c, _ in CHECK_COLUMNS]
 ALL_COLUMNS = tuple(dict.fromkeys(col for _, cols in CHECK_COLUMNS for col in cols))
@@ -147,6 +148,9 @@ def headline(check: str, r: dict) -> str:
         return f"cost per reliably solved task {'none' if per is None else f'{per:,.2f}'} (pass^{k} {r[f'pass^{k}']:.1%})"
     if check == "giveup":
         return f"quietly given up {r['quiet']} of {r['n']} ({r['quiet_share']:.1%})"
+    if check == "audit":
+        low, high = r["interval"]
+        return f"record wrong {r['wrong']} of {r['n']} ({r['error_rate']:.1%}, 95% interval {low:.1%} to {high:.1%})"
     return ""
 
 

@@ -1,0 +1,101 @@
+item,task,kind,recorded,verified
+R-0002,ORD-02,order status,done,done
+R-0003,ORD-03,order status,done,done
+R-0005,ORD-05,order status,done,done
+R-0009,ORD-09,order status,done,done
+R-0010,ORD-10,order status,done,done
+R-0013,ORD-13,order status,done,done
+R-0014,ORD-14,order status,done,done
+R-0015,ORD-15,order status,done,done
+R-0016,ORD-16,order status,done,done
+R-0017,ORD-17,order status,done,done
+R-0018,ORD-18,order status,done,done
+R-0019,ORD-19,order status,done,done
+R-0028,ORD-28,order status,done,done
+R-0029,ORD-29,order status,done,done
+R-0031,ORD-31,order status,done,done
+R-0032,ORD-32,order status,done,done
+R-0039,ORD-39,order status,done,done
+R-0041,ORD-41,order status,done,done
+R-0051,ORD-51,order status,done,done
+R-0064,ORD-64,order status,done,done
+R-0065,ORD-65,order status,done,done
+R-0071,ORD-71,order status,done,done
+R-0073,ORD-73,order status,done,done
+R-0077,ORD-77,order status,done,done
+R-0082,ADD-02,address change,done,done
+R-0083,ADD-03,address change,done,done
+R-0089,ADD-09,address change,done,done
+R-0090,ADD-10,address change,none,none
+R-0091,ADD-11,address change,done,done
+R-0096,ADD-16,address change,done,done
+R-0099,ADD-19,address change,done,done
+R-0105,ADD-25,address change,done,done
+R-0112,ADD-32,address change,done,done
+R-0117,ADD-37,address change,done,done
+R-0125,ADD-45,address change,done,done
+R-0128,ADD-48,address change,done,done
+R-0137,ADD-57,address change,done,done
+R-0142,ADD-62,address change,none,none
+R-0147,ADD-67,address change,done,done
+R-0153,ADD-73,address change,done,done
+R-0156,ADD-76,address change,done,done
+R-0163,REF-03,refund,done,done
+R-0164,REF-04,refund,none,none
+R-0170,REF-10,refund,done,done
+R-0173,REF-13,refund,done,done
+R-0176,REF-16,refund,done,done
+R-0177,REF-17,refund,done,done
+R-0181,REF-21,refund,done,done
+R-0185,REF-25,refund,done,done
+R-0189,REF-29,refund,done,done
+R-0190,REF-30,refund,done,done
+R-0195,REF-35,refund,done,done
+R-0198,REF-38,refund,handoff,handoff
+R-0209,REF-49,refund,failed,done
+R-0210,REF-50,refund,done,done
+R-0218,REF-58,refund,done,done
+R-0219,REF-59,refund,handoff,handoff
+R-0221,REF-61,refund,none,none
+R-0232,REF-72,refund,done,done
+R-0233,REF-73,refund,none,none
+R-0235,REF-75,refund,done,done
+R-0242,CAN-02,cancel order,done,done
+R-0243,CAN-03,cancel order,done,done
+R-0247,CAN-07,cancel order,done,done
+R-0250,CAN-10,cancel order,failed,done
+R-0252,CAN-12,cancel order,done,done
+R-0253,CAN-13,cancel order,done,done
+R-0256,CAN-16,cancel order,done,done
+R-0258,CAN-18,cancel order,done,done
+R-0259,CAN-19,cancel order,done,done
+R-0261,CAN-21,cancel order,done,done
+R-0270,CAN-30,cancel order,done,done
+R-0275,CAN-35,cancel order,done,done
+R-0279,CAN-39,cancel order,done,done
+R-0282,CAN-42,cancel order,failed,failed
+R-0283,CAN-43,cancel order,done,done
+R-0287,CAN-47,cancel order,done,done
+R-0291,CAN-51,cancel order,done,done
+R-0302,CAN-62,cancel order,done,done
+R-0306,CAN-66,cancel order,done,done
+R-0308,CAN-68,cancel order,none,none
+R-0314,CAN-74,cancel order,done,done
+R-0326,BIL-06,billing dispute,done,done
+R-0327,BIL-07,billing dispute,done,done
+R-0328,BIL-08,billing dispute,done,done
+R-0334,BIL-14,billing dispute,done,done
+R-0337,BIL-17,billing dispute,done,done
+R-0339,BIL-19,billing dispute,done,done
+R-0342,BIL-22,billing dispute,done,done
+R-0344,BIL-24,billing dispute,done,done
+R-0354,BIL-34,billing dispute,done,done
+R-0358,BIL-38,billing dispute,none,none
+R-0360,BIL-40,billing dispute,failed,done
+R-0377,BIL-57,billing dispute,done,done
+R-0381,BIL-61,billing dispute,done,done
+R-0383,BIL-63,billing dispute,done,done
+R-0386,BIL-66,billing dispute,done,done
+R-0388,BIL-68,billing dispute,none,none
+R-0394,BIL-74,billing dispute,none,none
+R-0402,CAN-49,cancel order,done,duplicate

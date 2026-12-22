@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ._version import __version__
+from .checks.audit import audit_numbers, needed, wilson
 from .checks.calibrate import MIN_BUCKET, calibrate_numbers
 from .checks.cost import cost_numbers
 from .checks.drift import BASELINE_WEEKS, drift_numbers
@@ -24,7 +25,8 @@ from .common import BadInput
 from .gate import cmd_gate, gate_numbers
 
 
-GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP", "WITHIN BUDGET"}
+GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP", "WITHIN BUDGET",
+        "TRUST THE RECORD"}
 
 
 def limit_used(args) -> str:
@@ -37,6 +39,7 @@ def limit_used(args) -> str:
             "cost": lambda: "no bar set" if args.bar is None else
             f"cost per reliably solved task (pass^{args.k}) at most {args.bar:,.2f}",
             "giveup": lambda: f"quietly given up at most {args.bar:.1%} of tasks",
+            "audit": lambda: f"the record wrong at most {args.bar:.1%}, held to the top of the two-sided 95% interval",
             "gate": lambda: "every item on the list runs and passes"}[args.check]()
 
 
@@ -179,6 +182,9 @@ def numbers_for(args) -> dict:
     if args.check == "giveup":
         r = giveup_numbers(args.csv)
         return {**r, "top": [{"task": t, "quiet": q, "runs": n, "how": how} for t, q, n, how in r["top"]], "bar": args.bar}
+    if args.check == "audit":
+        r = audit_numbers(args.csv)
+        return {**r, "bar": args.bar, "needed": needed(args.bar), "too_small": wilson(0, r["n"])[1] > args.bar}
     raise ValueError(args.check)
 
 

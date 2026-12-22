@@ -1,0 +1,25 @@
+item,task,kind,recorded,verified
+R-0242,CAN-02,cancel order,done,done
+R-0243,CAN-03,cancel order,done,done
+R-0246,CAN-06,cancel order,done,done
+R-0247,CAN-07,cancel order,done,done
+R-0250,CAN-10,cancel order,failed,done
+R-0252,CAN-12,cancel order,done,done
+R-0253,CAN-13,cancel order,done,done
+R-0256,CAN-16,cancel order,done,done
+R-0258,CAN-18,cancel order,done,done
+R-0259,CAN-19,cancel order,done,done
+R-0260,CAN-20,cancel order,failed,done
+R-0261,CAN-21,cancel order,done,done
+R-0270,CAN-30,cancel order,done,done
+R-0275,CAN-35,cancel order,done,done
+R-0279,CAN-39,cancel order,done,done
+R-0282,CAN-42,cancel order,failed,failed
+R-0283,CAN-43,cancel order,done,done
+R-0287,CAN-47,cancel order,done,done
+R-0291,CAN-51,cancel order,done,done
+R-0302,CAN-62,cancel order,done,done
+R-0306,CAN-66,cancel order,done,done
+R-0308,CAN-68,cancel order,none,none
+R-0314,CAN-74,cancel order,done,done
+R-0402,CAN-49,cancel order,done,duplicate
