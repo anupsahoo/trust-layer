@@ -77,6 +77,9 @@ def build_parser() -> argparse.ArgumentParser:
                                       "CSV columns: task, outcome, actions, told, optional hit_limit")
     p.add_argument("csv")
     p.add_argument("--bar", type=float, default=0.02, help="the most share of tasks quietly given up (default 0.02)")
+    p.add_argument("--handoff-age", type=float, default=None, metavar="HOURS",
+                   help="a handoff counts as handed over only when a named person picked it up within HOURS. "
+                        "Reads the picked_up_hours column")
     p.set_defaults(run=cmd_giveup)
 
     p = sub.add_parser("approvals", help="a person in the loop who approves everything. "
