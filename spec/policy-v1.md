@@ -35,7 +35,7 @@ Any other key is an error. A file whose `version` is not `1` is refused, so an o
 Each key is a check name; each value is an object of flag names to values.
 
 - A check name is any subcommand of `trustlayer-evals` that takes `--gate`, other than `gate` itself. The tool reads the list from its own command line, so a check added in a later release can be given a bar without a new policy version.
-- A flag name is the check's long flag without the dashes: `--k` is `k`, `--bar` is `bar`. `--gate`, `--report`, `--json`, `--policy` and `--help` are not bars and are refused.
+- A flag name is the check's long flag without the dashes: `--k` is `k`, `--bar` is `bar`. `--gate`, `--report`, `--json`, `--policy`, `--save`, `--history`, `--label` and `--help` are not bars and are refused.
 - A value has the type the flag takes on the command line: a whole number for `k`, a number for `bar`, `true` or `false` for a switch such as judge's `interval`. `true` is never read as a number.
 
 The bars of version 1's checks, with the defaults the tool uses when neither the policy nor the command line sets them:

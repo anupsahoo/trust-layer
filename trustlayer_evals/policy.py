@@ -19,7 +19,7 @@ from .common import BadInput
 VERSION = 1
 FILE = "trustlayer.json"
 TOP_KEYS = ("version", "bars", "items")
-NOT_BARS = {"help", "gate", "report", "json", "policy"}     # options every check has; they are not bars
+NOT_BARS = {"help", "gate", "report", "json", "policy", "save", "history", "label"}  # options every check has; not bars
 
 
 @dataclass(frozen=True)
