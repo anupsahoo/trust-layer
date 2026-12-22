@@ -1,0 +1,43 @@
+name: Trust Layer check
+description: Gate a release on agent reliability, from the logs you already have. One check, or a whole release checklist.
+branding:
+  icon: check-circle
+  color: orange
+inputs:
+  check:
+    description: "Which check to run: passk, judge, effects, team, drift, calibrate, or gate for a JSON checklist"
+    required: true
+  file:
+    description: Path to the CSV with your runs, labels or effects
+    required: true
+  k:
+    description: "passk only: how many runs in a row must pass"
+    default: "3"
+  bar:
+    description: "The bar to reach: pass^k for passk, kappa for judge, share right for team, points for calibrate. Empty uses the check's default"
+    default: ""
+  gate:
+    description: "true fails the job when the bar is missed, false only reports"
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TL_CHECK: ${{ inputs.check }}
+        TL_FILE: ${{ inputs.file }}
+        TL_K: ${{ inputs.k }}
+        TL_BAR: ${{ inputs.bar }}
+        TL_GATE: ${{ inputs.gate }}
+      run: |
+        PY=$(command -v python3 || command -v python)
+        ARGS=("$TL_CHECK" "$TL_FILE")
+        if [ "$TL_CHECK" = "passk" ]; then ARGS+=(--k "$TL_K"); fi
+        case "$TL_CHECK" in passk|judge|team|calibrate) if [ -n "$TL_BAR" ]; then ARGS+=(--bar "$TL_BAR"); fi ;; esac
+        if [ "$TL_GATE" = "true" ]; then ARGS+=(--gate); fi
+        set +e
+        OUT=$("$PY" "$GITHUB_ACTION_PATH/check.py" "${ARGS[@]}" 2>&1)
+        CODE=$?
+        echo "$OUT"
+        { echo "### Trust Layer: $TL_CHECK"; echo '```'; echo "$OUT"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit $CODE
