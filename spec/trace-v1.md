@@ -70,13 +70,14 @@ This is an additive change to version 1, and the version stays 1:
 
 ## Giving up (optional, added in version 1)
 
-The `giveup` check reads three optional fields. A trace without them is as valid as before, and every other check reads it exactly as before.
+The `giveup` check reads three optional fields, and a fourth with `--handoff-age`. A trace without them is as valid as before, and every other check reads it exactly as before.
 
 | Field | On | Meaning |
 | --- | --- | --- |
 | `ended` | `outcome` | How the task ended: `done`, `failed` or `handoff` (a person or a queue has it). Without it, `passed` true is `done` and false is `failed`. |
 | `told` | `reply` | What the message told the customer: `done`, `failed`, `handoff` or `none` (a soft stop such as "I'll look into it" is `none`). The check reads the last `reply` line of each task run, and stops with its line number when that line has no `told`. |
 | `hit_limit` | any line | `true` when a step, turn or time limit stopped the run. |
+| `picked_up_hours` | `outcome` | Hours from the handoff until a named person took ownership of it, a number of 0 or more, or `null` when nobody did. Read only by `giveup --handoff-age`, which needs it on every outcome with `ended` `handoff`. Added with edition 26. |
 
 A task run with no `outcome` line is outcome `none`, and one with no `reply` line is told `none`. Actions counts every `action` line. `trace validate` does not look at these fields; the `giveup` check stops with the line number when a value is not one listed here.
 
@@ -87,6 +88,13 @@ A task run with no `outcome` line is outcome `none`, and one with no `reply` lin
 ```
 
 T002 has no outcome line: it hit the limit, nothing was recorded, and the customer was not told. It was quietly given up.
+
+```json
+{"type": "outcome", "task": "T003", "passed": false, "ended": "handoff", "picked_up_hours": 31.5}
+{"type": "outcome", "task": "T004", "passed": false, "ended": "handoff", "picked_up_hours": null}
+```
+
+With `giveup --handoff-age 24`, T003 (picked up after 31.5 hours) and T004 (never picked up) are quietly given up: handed over, nobody picked it up. Without the flag both are handed over, as before, and `picked_up_hours` is not read.
 
 ## Rules
 

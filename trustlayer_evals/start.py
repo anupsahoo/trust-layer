@@ -130,6 +130,19 @@ EXAMPLES = {
                 ("hit_limit", "optional. 1 if a step, turn or time limit stopped the run")],
                "These rows are made up. T02, T05, T06 and T07 were quietly given up.",
                "trustlayer-evals giveup giveup.csv"),
+    "giveup-handoff": ("giveup_handoff.csv",
+                       "task,outcome,actions,told,picked_up_hours\nT01,done,3,done,\nT02,handoff,1,handoff,2.5\n"
+                       "T03,handoff,1,handoff,24\nT04,handoff,1,handoff,31\nT05,handoff,1,handoff,\n"
+                       "T06,handoff,1,failed,\nT07,handoff,2,done,40\n",
+                       [("task", "the name of the task. A task run more than once has one row for every run"),
+                        ("outcome", "done, failed, handoff (a person or queue has it) or none, as in init giveup"),
+                        ("actions", "how many things the agent did for the task, a handoff raised included"),
+                        ("told", "what the last message told the customer: done, failed, handoff or none"),
+                        ("picked_up_hours", "hours from the handoff until a named person took ownership of it. "
+                                            "Empty if nobody did. Only read with --handoff-age")],
+                       "These rows are made up. With --handoff-age 24, T02 and T03 were picked up in time. T04 (late) "
+                       "and T05 (never) were\nquietly given up, T06 was told it stopped and T07 said done, not done.",
+                       "trustlayer-evals giveup giveup_handoff.csv --handoff-age 24"),
     "audit": ("audit.csv",
               "item,recorded,verified\nR01,done,done\nR02,done,failed\nR03,failed,failed\nR04,done,done\n"
               "R05,handoff,handoff\nR06,none,none\nR07,failed,done\nR08,done,done\n",
