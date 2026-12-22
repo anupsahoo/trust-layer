@@ -53,7 +53,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("csv")
     p.set_defaults(run=cmd_drift)
 
-    p = sub.add_parser("calibrate", help="how sure it said against how often it was right. CSV columns: confidence (0 to 100), passed")
+    p = sub.add_parser("calibrate", help="how sure it said against how often it was right. "
+                                         "CSV columns: confidence (0 to 100), passed")
     p.add_argument("csv")
     p.add_argument("--bar", type=float, default=10, help="points a group may be oversure (default 10)")
     p.set_defaults(run=cmd_calibrate)

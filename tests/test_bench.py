@@ -5,17 +5,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "bench"))
-import harness  # noqa: E402
-import scenarios  # noqa: E402
-
-from test_check import run  # noqa: E402
+from test_check import ROOT, run
+from bench import harness, scenarios
 
 
 def digest(cases) -> str:

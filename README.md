@@ -27,7 +27,7 @@ trustlayer-evals team team.csv --report team.html
 
 ![trustlayer-evals demo](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_demo.svg)
 
-The demo is sample data, not your agent. It shows the trap the `team` check catches: every agent's own test passed, and the customer still got the wrong result. Type `trustlayer-evals` on its own to see every check.
+The demo is sample data, not your agent. It shows the trap the `team` check catches: every agent's own test passed, and the customer still got the wrong result. Type `trustlayer-evals` on its own to see every check, and `trustlayer-evals --version` to see which version you have.
 
 ## Check your own agent
 

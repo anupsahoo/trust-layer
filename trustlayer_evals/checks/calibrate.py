@@ -38,10 +38,12 @@ def cmd_calibrate(args) -> int:
         note = "" if b["n"] >= MIN_BUCKET else "   too few to judge"
         if not note:
             judged.append(b["said"] - b["right"])
-        print(f"said {b['lo']:>2} to {b['hi']:<3} {b['n']:>5} answers   right {b['right']:>3.0f}%   gap {b['said'] - b['right']:+.0f} points{note}")
+        print(f"said {b['lo']:>2} to {b['hi']:<3} {b['n']:>5} answers   right {b['right']:>3.0f}%   "
+              f"gap {b['said'] - b['right']:+.0f} points{note}")
     if not judged:
         print(f"no group has {MIN_BUCKET} answers yet. Collect more before trusting the number it says.")
         return 1 if args.gate else 0
     ok = max(judged) <= args.bar
-    print(f"bar: no group oversure by more than {args.bar:.0f} points   verdict: {'TRUST THE NUMBER' if ok else 'DO NOT TRUST THE NUMBER YET'}")
+    print(f"bar: no group oversure by more than {args.bar:.0f} points   "
+          f"verdict: {'TRUST THE NUMBER' if ok else 'DO NOT TRUST THE NUMBER YET'}")
     return 1 if args.gate and not ok else 0
