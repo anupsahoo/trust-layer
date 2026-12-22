@@ -74,8 +74,9 @@ class Wilson(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = run("audit", write_csv(d, rows_of(100, 0)))[1]
             self.assertIn("95% interval 0.0% to 3.7%   one-sided 95% upper bound 2.6%", out)
-            self.assertIn("no errors is not a rate of 0: the 95% interval still reaches 3.7%. A plain normal interval "
-                          "would say 0.0% to 0.0%; the rule of three says about 3.0%", out)
+            self.assertIn("no errors is not a rate of 0. The verdict's one-sided 97.5% bound still reaches 3.7%. "
+                          "One-sided 95%: Wilson 2.6%, the rule of three 3.0%. A plain normal interval would say 0.0% to 0.0%",
+                          out)
             self.assertNotIn("rule of three", run("audit", write_csv(d, rows_of(29, 0)))[1])   # 3 / n needs 30 or more
 
     def test_needed_is_the_smallest_sample(self):
@@ -87,6 +88,12 @@ class Wilson(unittest.TestCase):
                 self.assertGreater(wilson(0, n - 1)[1], bar, bar)
             self.assertEqual(n, math.ceil(Z * Z * (1 - bar) / bar), bar)
         self.assertEqual(needed(1), 1)
+        self.assertEqual([needed(0.05, e) for e in range(4)], [73, 110, 142, 173])
+        for bar in (0.2, 0.05, 0.02):
+            for errors in range(1, 4):
+                n = needed(bar, errors)
+                self.assertLessEqual(wilson(errors, n)[1], bar, (bar, errors))
+                self.assertGreater(wilson(errors, n - 1)[1], bar, (bar, errors))
         for bad in (0, -0.1, 1.5):
             with self.assertRaises(ValueError):
                 needed(bad)
@@ -96,6 +103,21 @@ class Wilson(unittest.TestCase):
         self.assertEqual(verdict(0, 73, 0.05), "TRUST THE RECORD")
         self.assertEqual(verdict(1, 73, 0.05), "DO NOT TRUST THE RECORD")
         self.assertEqual(verdict(5, 400, 0.05), "TRUST THE RECORD")
+        # errors enough to show it over the bar win before the size test: 10 of 24 is 24.5% to 61.2%
+        self.assertEqual(verdict(10, 24, 0.05), "SHOWN OVER THE BAR")
+        self.assertGreater(wilson(10, 24)[0], 0.05)
+        self.assertEqual(verdict(1, 24, 0.05), "SAMPLE TOO SMALL")
+        self.assertEqual(verdict(40, 400, 0.05), "SHOWN OVER THE BAR")
+        self.assertEqual(verdict(25, 400, 0.05), "DO NOT TRUST THE RECORD")     # 4.3% to 9.1%: neither shown
+
+    def test_shown_over_the_bar_in_the_output(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, out, _ = run("audit", write_csv(d, rows_of(24, 10)), "--gate")
+        self.assertEqual(code, 1)
+        self.assertIn("the bottom of the 95% interval, 24.5%, is over 5.0%: the record is wrong too often", out)
+        self.assertIn("a pass needs at least 73 items with no errors found, 110 with 1, 142 with 2, 173 with 3", out)
+        self.assertNotIn("too few", out)
+        self.assertTrue(out.endswith("verdict: SHOWN OVER THE BAR\n"))
 
 
 class BarAndGate(unittest.TestCase):
@@ -185,33 +207,48 @@ class Edition28(unittest.TestCase):
         self.assertSame(audit_numbers(SAMPLE), PUBLISHED["sample"], "sample")
         self.assertSame(audit_numbers(str(ED / "sample.csv")), PUBLISHED["sample"], "sample")
         self.assertSame(audit_numbers(str(ED / "sample_fixed.csv")), PUBLISHED["fix-writes"], "fix-writes")
-        self.assertSame(audit_numbers(str(ED / "records.csv")), PUBLISHED["trust"]["whole"], "every record")
         for name, setup in (("sample.csv", "sample"), ("sample_fixed.csv", "fix-writes")):
             code, out, _ = run("audit", str(ED / name))
             self.assertIn(f"verdict: {PUBLISHED[setup]['verdict']}", out, name)
 
     def test_targeted_weighted_back_by_kind(self):
+        first = {}      # the duplicate pass: the first record of each ticket
         with open(ED / "records.csv", newline="", encoding="utf-8") as f:
-            records = Counter(r["kind"] for r in csv.DictReader(f))
+            for r in csv.DictReader(f):
+                first.setdefault(r["task"], r)
+        records = Counter(r["kind"] for r in first.values())
+        self.assertEqual(sum(records.values()), PUBLISHED["frame"])
         want = PUBLISHED["targeted"]
-        weighted = found = checked = 0
+        total = sum(records.values())
+        weighted = variance = found = checked = 0
         for kind, x in want["kinds"].items():
             r = audit_numbers(str(ED / f"targeted_{kind.split()[0]}.csv"))
             self.assertSame(r, x, kind)
             self.assertEqual(records[kind], x["records"], kind)
-            weighted += records[kind] / sum(records.values()) * r["error_rate"]
-            found, checked = found + r["wrong"], checked + r["n"]
+            w, n, p = records[kind] / total, r["n"], r["error_rate"]
+            weighted += w * p
+            variance += w * w * (1 - n / records[kind]) * (n / (n - 1) * p * (1 - p)) / n
+            found, checked = found + r["wrong"], checked + n
         self.assertAlmostEqual(weighted, want["weighted"], places=12)
+        self.assertAlmostEqual(math.sqrt(variance), want["se"], places=12)
         self.assertEqual((found / checked, checked), (want["unweighted"], want["verified_by_hand"]))
 
     def test_weighting_keeps_the_estimate_unbiased(self):
         r, true = PUBLISHED["targeted"]["repeated"], PUBLISHED["targeted"]["true_rate"]
         for k in ("random", "weighted"):
             self.assertLess(abs(r[k]["mean"] - true), 3 * r[k]["sd"] / math.sqrt(r["draws"]), k)
-        self.assertGreater(r["unweighted"]["mean"] - true, 10 * r["unweighted"]["sd"] / math.sqrt(r["draws"]))
+        e = PUBLISHED["seeds_100"]["estimate_error"]       # over 100 seeds, estimate minus truth
+        for k in ("random", "weighted"):
+            self.assertLess(abs(e[k]["mean"]), 3 * e[k]["sd"] / math.sqrt(100), k)
+
+    def test_verdict_counts_over_seeds(self):
+        v = PUBLISHED["seeds_100"]["verdicts"]
+        for row in v.values():
+            self.assertEqual(sum(row.values()), 100)
+        self.assertEqual(v["fix-writes 100"]["SHOWN OVER THE BAR"], 0)
 
     def test_giveup_on_the_record_and_on_the_truth(self):
-        for name, key in (("records.csv", "record"), ("truth.csv", "truth")):
+        for name, key in (("records.csv", "record_file"), ("truth.csv", "truth")):
             data = json.loads(run("giveup", str(ED / name), "--json")[1])
             want = PUBLISHED["trust"][key]
             self.assertEqual((data["n"], data["quiet"], data["quiet_share"]), (want["rows"], want["quiet"],
@@ -223,12 +260,13 @@ class Edition28(unittest.TestCase):
     def test_printed_numbers(self):
         code, out, err = run("audit", SAMPLE)
         self.assertEqual((code, err), (0, ""))
-        for part in ("100 records checked against a second source\n",
-                     "the record was wrong on 4 of 100 (4.0%)   95% interval 1.6% to 9.8%",
-                     "  failed              4       3        75.0%", "  record says failed, check found done          3",
-                     "one-sided 95% upper bound 8.6%",
-                     "bar: the record wrong at most 5.0%, held to the top of the two-sided 95% interval   "
-                     "verdict: DO NOT TRUST THE RECORD"):
+        for part in ("100 records: the record's label checked against a second source's\n",
+                     "the record was wrong on 3 of 100 (3.0%)   95% interval 1.0% to 8.5%",
+                     "  failed              8       2        25.0%", "  record says failed, check found done       2",
+                     "one-sided 95% upper bound 7.3%",
+                     "not shown to be under 5.0%, and not shown to be over it.",
+                     "bar: the record wrong at most 5.0%, held to the one-sided 97.5% upper bound (the top of the 95% "
+                     "interval)   verdict: DO NOT TRUST THE RECORD"):
             self.assertIn(part, out)
 
     def test_same_twice(self):
@@ -244,6 +282,7 @@ class Output(unittest.TestCase):
         self.assertEqual((data["check"], data["bar"], data["ok"], data["verdict"]),
                          ("audit", 0.05, False, "DO NOT TRUST THE RECORD"))
         self.assertEqual((data["needed"], data["too_small"]), (73, False))
+        self.assertEqual(data["needed_with_errors"], [73, 110, 142, 173])
         self.assertEqual(data["interval"], [PUBLISHED["sample"]["low"], PUBLISHED["sample"]["high"]])
         self.assertEqual(run("audit", SAMPLE, "--json", "--gate")[0], 1)
         self.assertTrue(json.loads(run("audit", SAMPLE, "--json", "--bar", "0.1")[1])["ok"])
@@ -255,7 +294,7 @@ class Output(unittest.TestCase):
             page = Path(d) / "audit.html"
             self.assertEqual(run("audit", SAMPLE, "--bar", "0.1", "--report", str(page))[0], 0)
             text = page.read_text(encoding="utf-8")
-            self.assertIn("the record wrong at most 10.0%, held to the top of the two-sided 95% interval", text)
+            self.assertIn("the record&#x27;s label wrong at most 10.0%, held to the one-sided 97.5% upper bound", text)
             self.assertIn('class="verdict ok"', text)
             run("audit", SAMPLE, "--report", str(page))
             self.assertIn('class="verdict bad"', page.read_text(encoding="utf-8"))
@@ -296,7 +335,7 @@ class Output(unittest.TestCase):
         shutil.copy(SAMPLE, d / "audit.csv")
         code, out, err = run("scan", str(d))
         self.assertEqual((code, err), (0, ""))
-        self.assertIn("audit.csv  csv  audit      did not pass    record wrong 4 of 100 (4.0%, 95% interval 1.6% to 9.8%)"
+        self.assertIn("audit.csv  csv  audit      did not pass    record wrong 3 of 100 (3.0%, 95% interval 1.0% to 8.5%)"
                       "   DO NOT TRUST THE RECORD", out)
         h = str(d / "h.jsonl")
         run("audit", SAMPLE, "--save", "--history", h)

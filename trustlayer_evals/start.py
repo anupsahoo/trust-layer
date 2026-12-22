@@ -20,7 +20,7 @@ QUESTIONS = (
     ("calibrate", "When it says it is sure, is it right?"),
     ("cost", "What does one reliably solved task cost, and which tasks eat the spend?"),
     ("giveup", "Which tasks ended with nothing done, and nobody told the customer?"),
-    ("audit", "How often is the record itself wrong?"),
+    ("audit", "How often is the record's status label wrong?"),
     ("gate", "Can we ship? Runs every check on your list."),
 )
 

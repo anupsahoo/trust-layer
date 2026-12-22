@@ -39,7 +39,7 @@ def limit_used(args) -> str:
             "cost": lambda: "no bar set" if args.bar is None else
             f"cost per reliably solved task (pass^{args.k}) at most {args.bar:,.2f}",
             "giveup": lambda: f"quietly given up at most {args.bar:.1%} of tasks",
-            "audit": lambda: f"the record wrong at most {args.bar:.1%}, held to the top of the two-sided 95% interval",
+            "audit": lambda: f"the record's label wrong at most {args.bar:.1%}, held to the one-sided 97.5% upper bound",
             "gate": lambda: "every item on the list runs and passes"}[args.check]()
 
 
@@ -184,7 +184,8 @@ def numbers_for(args) -> dict:
         return {**r, "top": [{"task": t, "quiet": q, "runs": n, "how": how} for t, q, n, how in r["top"]], "bar": args.bar}
     if args.check == "audit":
         r = audit_numbers(args.csv)
-        return {**r, "bar": args.bar, "needed": needed(args.bar), "too_small": wilson(0, r["n"])[1] > args.bar}
+        return {**r, "bar": args.bar, "needed": needed(args.bar), "too_small": wilson(0, r["n"])[1] > args.bar,
+                "needed_with_errors": [needed(args.bar, e) for e in range(4)]}
     raise ValueError(args.check)
 
 
