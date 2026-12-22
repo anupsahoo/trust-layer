@@ -123,6 +123,17 @@ EXAMPLES = {
               ("run", "the check and its file, as you would type them after trustlayer-evals")],
              "It runs passk.csv and judge.csv: make them with trustlayer-evals init passk and init judge.",
              "trustlayer-evals gate release.json"),
+    "policy": ("trustlayer.json",
+               '{\n  "version": 1,\n  "bars": {\n    "passk": {"k": 3, "bar": 0.80},\n    "judge": {"bar": 0.70},\n'
+               '    "team": {"bar": 0.90},\n    "calibrate": {"bar": 10}\n  },\n  "items": [\n'
+               '    {"item": "passes every time",         "run": ["passk", "passk.csv"]},\n'
+               '    {"item": "judge agrees with a human", "run": ["judge", "judge.csv"]}\n  ]\n}\n',
+               [("version", "1, the version of the policy format"),
+                ("bars", "for each check, its flags without the dashes and the value to use, for example passk k and bar"),
+                ("items", "the release checklist: each line in your own words, and the check and file to run for it")],
+               "Every check uses these bars with --policy trustlayer.json. A flag you type still wins.\n"
+               "It runs passk.csv and judge.csv: make them with trustlayer-evals init passk and init judge.",
+               "trustlayer-evals gate"),
 }
 
 

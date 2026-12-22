@@ -182,7 +182,7 @@ def run_with_json(args) -> int:
     then prints one JSON object instead of the text. With --report the page still shows the text."""
     text = io.StringIO()
     if args.check == "gate":
-        items = list(gate_numbers(args.list))
+        items = list(gate_numbers(args.list, args.policy))
         result = {"items": items, "passed": sum(not i["code"] for i in items), "total": len(items)}
         with contextlib.redirect_stdout(text):
             code = cmd_gate(args, items)
