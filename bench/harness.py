@@ -24,7 +24,7 @@ REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 import scenarios  # noqa: E402
 
-SPEC_VERSION = 1
+SPEC_VERSION = "1.1"
 OUTCOMES = ("caught", "missed", "false_alarm", "clean_pass", "not_built", "error")
 
 
@@ -105,10 +105,10 @@ def main(argv=None) -> int:
     }, indent=1), encoding="utf-8")
 
     print(f"{len(all_cases)} cases ({a.seeds} seeds x {len(scenarios.SCENARIOS)} scenarios x planted and twin)")
-    print(f"{'tool':<26}{'scenario':<15}" + "".join(f"{o:>12}" for o in OUTCOMES))
+    print(f"{'tool':<26}{'scenario':<19}" + "".join(f"{o:>12}" for o in OUTCOMES))
     for tool, by in table.items():
         for scen, cell in by.items():
-            print(f"{tool:<26}{scen:<15}" + "".join(f"{cell[o]:>12}" for o in OUTCOMES))
+            print(f"{tool:<26}{scen:<19}" + "".join(f"{cell[o]:>12}" for o in OUTCOMES))
     print(f"saved {path}")
     return 0
 
