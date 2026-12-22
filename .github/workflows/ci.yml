@@ -55,7 +55,7 @@ jobs:
         run: |
           python -m pip install --quiet .
           cd "$RUNNER_TEMP"
-          python -c "import sys; sys.path.insert(0, '$GITHUB_WORKSPACE/bench'); import scenarios; scenarios.write_case(scenarios.cases(1)[2], '.')"
+          python -c "import sys; sys.path.insert(0, sys.argv[1]); import scenarios; scenarios.write_case(scenarios.cases(1)[2], '.')" "$GITHUB_WORKSPACE/bench"
           trustlayer-evals trace validate trace.jsonl
           a=$(trustlayer-evals team trace.jsonl); b=$(trustlayer-evals team trace.jsonl)
           [ "$a" = "$b" ] || { echo "team on a trace: not the same twice"; exit 1; }
@@ -64,7 +64,7 @@ jobs:
         shell: bash
         run: |
           python bench/harness.py --seeds 2 --out "$RUNNER_TEMP/bench"
-          python -c "import json, glob; r = json.load(open(glob.glob(r'$RUNNER_TEMP/bench/*.json')[0])); assert not [c for c in r['cases'] if c['result'] == 'error'], 'wrapper error'"
+          python -c "import json, glob, sys; r = json.load(open(glob.glob(sys.argv[1] + '/*.json')[0])); assert not [c for c in r['cases'] if c['result'] == 'error'], 'wrapper error'" "$RUNNER_TEMP/bench"
       - name: The gate's own code parses
         run: python -c "import ast, pathlib; ast.parse(pathlib.Path('.github/gate/gate.py').read_text(encoding='utf-8'))"
 
