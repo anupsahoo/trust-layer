@@ -6,6 +6,7 @@ import sys
 
 from ._version import __version__
 from .adapters import cmd_adapt
+from .checks.approvals import cmd_approvals
 from .checks.calibrate import cmd_calibrate
 from .checks.compare import cmd_compare
 from .checks.cost import cmd_cost
@@ -80,6 +81,16 @@ def build_parser() -> argparse.ArgumentParser:
                    help="a handoff counts as handed over only when a named person picked it up within HOURS. "
                         "Reads the picked_up_hours column")
     p.set_defaults(run=cmd_giveup)
+
+    p = sub.add_parser("approvals", help="a person in the loop who approves everything. "
+                                         "CSV columns: request, decision, seconds, optional planted")
+    p.add_argument("csv")
+    p.add_argument("--bar", type=float, default=0.80, help="the least catch rate on planted bad requests (default 0.80)")
+    p.add_argument("--min-seconds", type=float, default=5.0, help="count decisions made in under this many seconds (default 5)")
+    p.add_argument("--real-bad", type=float, default=None, metavar="SHARE",
+                   help="your estimate of the share of real requests that are bad; warns when plants are comparable")
+    p.add_argument("--seed", type=int, default=17, help="seed for the catch rate's bootstrap interval (default 17)")
+    p.set_defaults(run=cmd_approvals)
 
     p = sub.add_parser("gate", help="run every check on a JSON list or a trustlayer.json policy. "
                                     "Always exits 1 when one fails or cannot run")

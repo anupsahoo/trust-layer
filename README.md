@@ -38,15 +38,16 @@ trustlayer-evals scan logs/
 ```
 
 ```
-scan of samples: 13 files
+scan of samples: 14 files
 answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
+approvals.csv            csv         approvals  did not pass    approved 97.8%, catch rate 23 of 60 planted caught (38.3%)   THE REVIEW IS A RUBBER STAMP
 build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
 cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
 cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
 ...
-12 checks ran, 10 did not pass
+13 checks ran, 11 did not pass
 1 ran with no bar: numbers only, neither a pass nor a fail
-verdict: 10 OF 12 CHECKS DID NOT PASS
+verdict: 11 OF 13 CHECKS DID NOT PASS
 ```
 
 - A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
@@ -55,6 +56,7 @@ verdict: 10 OF 12 CHECKS DID NOT PASS
 - A file it cannot read gets one line saying why. A check that cannot run says why too, is never counted as a pass, and the verdict line says how many could not run.
 - Each check prints the same numbers it prints when run on its own. Files are read in name order.
 - `cost` has no default bar, so without a policy bar scan runs it without one: it reports the numbers and is neither a pass nor a fail.
+- `approvals` on a log with no planted rows is the same: no bar can apply, so it is numbers only, neither a pass nor a fail.
 
 `--policy trustlayer.json` takes every check's bars from a release policy, passed to each check as its own `--policy`, so a check prints the verdict it would print alone with that policy. With no flag, scan uses `trustlayer.json` in the current folder when there is one, and says so in one line: `bars from trustlayer.json`. A policy that cannot be read stops the scan with its error and exit code 2. With a policy bar for `cost`, cost gets a real verdict instead of numbers only.
 
@@ -84,6 +86,7 @@ python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 | `calibrate` | When it says it is sure, is it right? | `confidence` (0 to 100), `passed` | 22 |
 | `cost` | What does one reliably solved task cost, and which tasks eat the spend? | `task`, `passed`, `cost`, one row per run. Optional `group` | 24 |
 | `giveup` | Which tasks ended with nothing done, and nobody told the customer? | `task`, `outcome`, `actions`, `told`, one row per task or per run. Optional `hit_limit`, and `picked_up_hours` for `--handoff-age` | 25, 26 |
+| `approvals` | Does the person who approves read the request, or approve everything? | `request`, `decision`, `seconds`, one row per approval request. Optional `planted`, `position` | 27 |
 | `gate` | Can we ship? Runs every check on your list | A JSON list, see [`samples/release.json`](https://github.com/anupsahoo/trust-layer/blob/main/samples/release.json) | 23 |
 
 Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](https://github.com/anupsahoo/trust-layer/tree/main/samples).
@@ -128,6 +131,14 @@ python3 check.py giveup editions/tl-26-handoff/tickets_queue.csv --handoff-age 2
 
 In a trace, a task run with no `outcome` line is outcome `none`; an outcome's optional `ended` field (`done`, `failed` or `handoff`) says how it ended, and without it `passed` true is `done` and false is `failed`. `told` comes from the optional `told` field of the run's last `reply` line (no reply line is `none`), `actions` counts every `action` line, and any line with `"hit_limit": true` sets `hit_limit`. With `--handoff-age`, every outcome with `ended` `handoff` needs `picked_up_hours`, a number or `null` for never. See [spec/trace-v1.md](spec/trace-v1.md).
 
+**approvals** asks whether a person in the loop is a control or a rubber stamp. An approval log alone cannot tell: a reviewer who approves 98% in a median of 4 seconds may be careful with an honest stream, or may approve everything. Each row is one approval request the person decided: `request` (an id), `decision` (`approved` or `rejected`), `seconds` (from the request being shown to the decision), an optional `planted` column (`1` for a known-bad request planted on purpose to test the reviewer, `0` for a real one, empty if unknown) and an optional `position` column (where the request came in the reviewer's session, 1 for the first after a break). It prints the approval rate, the median seconds to decide, and the share decided in under `--min-seconds` (default 5, about the time it takes to read the 20 to 30 words of a refund or address change). That share is a proxy, not a measure: a forced step, such as picking a reason, pushes every decision over it whether the reviewer read or not. With planted rows it prints the catch rate, the share of planted requests rejected, with a 95% interval from the same seeded bootstrap `compare` uses (2000 resamples, `--seed 17` by default; it takes the planted requests as independent of each other, so plants that cluster on one bad day make it too narrow), and the planted requests that were approved anyway. It always prints the share of requests that were planted next to the catch rate. People miss rare targets more often than common ones (the prevalence effect), and plants make bad requests less rare, so a catch rate holds only at the planted share it was measured at: keep that share low and fixed, and report the two together. `--real-bad 0.02` takes your estimate of the share of real requests that are bad and warns when the plants are at least half as common as that. With a `position` column it prints the requests, approval rate, median seconds and planted caught for places 1-10, 11-25, 26-50 and 51 or later in the session, because attention falls as a session goes on. `--bar 0.80` is the least catch rate (default 0.80): planted requests are bad on purpose and clear once read, so a reviewer who lets more than 1 in 5 through is not a control. Without planted rows the check says it cannot measure the catch rate and gives no verdict, neither a pass nor a fail; `--gate` then exits with code 2, as `cost --gate` does with no bar. The sample [`samples/approvals.csv`](https://github.com/anupsahoo/trust-layer/blob/main/samples/approvals.csv) is made up: two weeks of requests from the seeded simulation in edition 27, with one known-bad request planted in every 50. Planting known-bad items to test the people who screen is old practice: airport X-ray screeners are shown projected threat images (Threat Image Projection).
+
+```bash
+python3 check.py approvals samples/approvals.csv --bar 0.80 --min-seconds 5
+```
+
+`approvals` reads a CSV, or flat JSON Lines with its columns as keys, not a trace. Planting only works blind: the reviewer, and the tool that shows the request, must not know which requests are planted, so the flag lives with the team that planted them, not in the agent's trace.
+
 **gate** runs your whole list. A check that cannot run counts as a fail, because a missing log is never a pass.
 
 ### Share the result
@@ -163,7 +174,7 @@ judge: kappa over 2 runs
   since last: better, 0.00 -> 0.93 (+0.93)
 ```
 
-`trend` shows each check in the history: one row per run with its file, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. Only comparable runs share a table: passk and cost runs are grouped by their `--k`, so pass^3 and pass^5 are shown apart, and giveup runs by their `--handoff-age`. With `--policy`, the saved numbers hold the bars the policy set. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate, `per_reliable` for cost (lower is better) and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
+`trend` shows each check in the history: one row per run with its file, a plain-text line of the runs (`_` lowest to `#` highest), and whether the last run was better or worse than the one before. Only comparable runs share a table: passk and cost runs are grouped by their `--k`, so pass^3 and pass^5 are shown apart, and giveup runs by their `--handoff-age`. With `--policy`, the saved numbers hold the bars the policy set. It follows one number per check: pass^k for passk, kappa for judge, `effect_rate` for effects, `right_rate` for team, slices flagged for drift (lower is better), `right` for calibrate, `per_reliable` for cost (lower is better), `catch_rate` for approvals and the share of items ok for gate. `--check NAME` shows one check, `--last N` only its last N runs, `--history FILE` reads another file and `--json` prints one JSON object. With no history it exits with code 2 and says how to start one. The line format is written down in [spec/history-v1.md](spec/history-v1.md); newer versions still read older lines.
 
 ### Read a trace instead of a CSV
 

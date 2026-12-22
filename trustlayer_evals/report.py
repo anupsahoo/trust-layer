@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ._version import __version__
+from .checks.approvals import PASS as APPROVALS_PASS, approvals_numbers
 from .checks.calibrate import MIN_BUCKET, calibrate_numbers
 from .checks.cost import cost_numbers
 from .checks.drift import BASELINE_WEEKS, drift_numbers
@@ -25,6 +26,7 @@ from .gate import cmd_gate, gate_numbers
 
 
 GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP", "WITHIN BUDGET"}
+GOOD.add(APPROVALS_PASS)
 
 
 def limit_used(args) -> str:
@@ -39,6 +41,7 @@ def limit_used(args) -> str:
             "giveup": lambda: f"quietly given up at most {args.bar:.1%} of tasks" + (
                 "" if getattr(args, "handoff_age", None) is None else
                 f", a handoff picked up within {args.handoff_age:g} hours"),
+            "approvals": lambda: f"catch rate on planted bad requests at least {args.bar:.1%}, when the log has them",
             "gate": lambda: "every item on the list runs and passes"}[args.check]()
 
 
@@ -181,6 +184,9 @@ def numbers_for(args) -> dict:
     if args.check == "giveup":
         r = giveup_numbers(args.csv, getattr(args, "handoff_age", None))
         return {**r, "top": [{"task": t, "quiet": q, "runs": n, "how": how} for t, q, n, how in r["top"]], "bar": args.bar}
+    if args.check == "approvals":     # no planted rows: no bar can apply, so bar is null, as for cost with no bar
+        r = approvals_numbers(args.csv, args.min_seconds, args.seed, args.real_bad)
+        return {**r, "bar": None if r["catch_rate"] is None else args.bar}
     raise ValueError(args.check)
 
 
