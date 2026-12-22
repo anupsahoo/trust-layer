@@ -29,6 +29,37 @@ trustlayer-evals team team.csv --report team.html
 
 The demo is sample data, not your agent. It shows the trap the `team` check catches: every agent's own test passed, and the customer still got the wrong result. Type `trustlayer-evals` on its own to see every check, and `trustlayer-evals --version` to see which version you have.
 
+## Scan a folder
+
+Point it at a log file or a folder of logs. It works out what each file is, runs every check that can run on it with the default bars, and prints one line per file and check, then one verdict.
+
+```bash
+trustlayer-evals scan logs/
+```
+
+```
+scan of samples: 11 files
+answers.csv              csv         calibrate  did not pass    most oversure group +43 points   DO NOT TRUST THE NUMBER YET
+build_samples.py         -           -          skipped, scan reads .csv, .json, .jsonl, .ndjson files
+cost.csv                 csv         passk      did not pass    pass^3 62.6%   DO NOT SHIP
+cost.csv                 csv         cost       no bar          cost per reliably solved task 4.42 (pass^3 62.6%)
+...
+10 checks ran, 8 did not pass
+1 ran with no bar: numbers only, neither a pass nor a fail
+verdict: 8 OF 10 CHECKS DID NOT PASS
+```
+
+- A CSV, or flat JSON Lines, feeds every check whose columns it has (see the table below).
+- A trace feeds `passk`, `effects` and `team`, as far as its events allow.
+- An OpenTelemetry, Phoenix, Langfuse or LangSmith export is turned into a trace in a temporary folder, as `adapt` would, and read as a trace. Nothing is written next to your files.
+- A file it cannot read gets one line saying why. A check that cannot run says why too, is never counted as a pass, and the verdict line says how many could not run.
+- Each check prints the same numbers it prints when run on its own. Files are read in name order.
+- `cost` has no default bar, so without a policy bar scan runs it without one: it reports the numbers and is neither a pass nor a fail.
+
+`--policy trustlayer.json` takes every check's bars from a release policy, passed to each check as its own `--policy`, so a check prints the verdict it would print alone with that policy. With no flag, scan uses `trustlayer.json` in the current folder when there is one, and says so in one line: `bars from trustlayer.json`. A policy that cannot be read stops the scan with its error and exit code 2. With a policy bar for `cost`, cost gets a real verdict instead of numbers only.
+
+`--recursive` also reads the folders inside the folder. `--json` prints every result as one JSON object, keys sorted, with each check's own `--json` object under `result`. `--gate` exits with code 1 when a check did not pass or could not run, as in `gate`: a missing log is never a pass. Without it the exit code is 0. Either way it is 2 when no check could run at all.
+
 ## Check your own agent
 
 `trustlayer-evals init <check>` writes an example file for any check below, explains each column in plain words, and prints the command to run next. It never overwrites a file you already have.

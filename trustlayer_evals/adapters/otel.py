@@ -31,7 +31,8 @@ def _value(v: dict):
 
 def _spans(path: str) -> list[dict]:
     try:
-        text = open(path, encoding="utf-8-sig").read()
+        with open(path, encoding="utf-8-sig") as f:
+            text = f.read()
     except OSError as err:
         raise BadInput(f"cannot open {path}: {err.strerror}") from None
     try:
