@@ -54,7 +54,9 @@ verdict: 8 OF 10 CHECKS DID NOT PASS
 - An OpenTelemetry, Phoenix, Langfuse or LangSmith export is turned into a trace in a temporary folder, as `adapt` would, and read as a trace. Nothing is written next to your files.
 - A file it cannot read gets one line saying why. A check that cannot run says why too, is never counted as a pass, and the verdict line says how many could not run.
 - Each check prints the same numbers it prints when run on its own. Files are read in name order.
-- `cost` has no default bar, so scan runs it without one: it reports the numbers and is neither a pass nor a fail.
+- `cost` has no default bar, so without a policy bar scan runs it without one: it reports the numbers and is neither a pass nor a fail.
+
+`--policy trustlayer.json` takes every check's bars from a release policy, passed to each check as its own `--policy`, so a check prints the verdict it would print alone with that policy. With no flag, scan uses `trustlayer.json` in the current folder when there is one, and says so in one line: `bars from trustlayer.json`. A policy that cannot be read stops the scan with its error and exit code 2. With a policy bar for `cost`, cost gets a real verdict instead of numbers only.
 
 `--recursive` also reads the folders inside the folder. `--json` prints every result as one JSON object, keys sorted, with each check's own `--json` object under `result`. `--gate` exits with code 1 when a check did not pass or could not run, as in `gate`: a missing log is never a pass. Without it the exit code is 0. Either way it is 2 when no check could run at all.
 

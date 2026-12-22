@@ -7,8 +7,10 @@ A file is read as one of:
   an OpenTelemetry, Phoenix, Langfuse or LangSmith export: turned into a trace in a temporary folder by the
   adapter for it, then read as a trace. Nothing is written next to the user's files.
 Each check runs through the command line itself, with --json, so it prints and counts exactly as it does alone.
-A check this version does not have is left out. A check that cannot run is never counted as a pass,
-and with --gate it counts as a fail, as in gate: a missing log is never a pass.
+Bars come from each check's own defaults, or from a policy (--policy, or ./trustlayer.json when it exists),
+passed through to every check as its own --policy. A check this version does not have is left out.
+A check that cannot run is never counted as a pass, and with --gate it counts as a fail, as in gate:
+a missing log is never a pass.
 """
 from __future__ import annotations
 
@@ -20,6 +22,7 @@ import tempfile
 from pathlib import Path
 
 from .common import BadInput, read_json_lines, read_rows
+from .policy import FILE, load
 from .trace import TRACE_SUFFIXES, _attempts, is_trace, read_trace
 
 # The checks scan tries, in the order it prints them, and the columns that tell it a file can feed one.
@@ -35,17 +38,6 @@ CHECK_COLUMNS = (
 ORDER = [c for c, _ in CHECK_COLUMNS]
 ALL_COLUMNS = tuple(dict.fromkeys(col for _, cols in CHECK_COLUMNS for col in cols))
 SUFFIXES = (".csv", ".json") + TRACE_SUFFIXES
-
-# The bars each check uses when run on its own. A policy file can supply others later, through bars_for.
-# cost has no default bar: it runs without one, reports its numbers, and is neither a pass nor a fail.
-DEFAULT_BARS = {"passk": {"k": 3, "bar": 0.70}, "judge": {"bar": 0.70}, "team": {"bar": 0.90}, "calibrate": {"bar": 10},
-                "cost": {"k": 3}}
-
-
-def bars_for(check: str) -> dict:
-    """The options a check runs with in a scan, as {"bar": 0.7}: each becomes --bar 0.7. Empty means its own defaults."""
-    return dict(DEFAULT_BARS.get(check, {}))
-
 
 # What a file is ----------------------------------------------------------------------------
 def export_kind(path: str) -> str | None:
@@ -65,6 +57,8 @@ def export_kind(path: str) -> str | None:
         return "langfuse"
     if {"item", "run"} <= set(r):
         return "gate"
+    if "version" in r and ("bars" in r or "items" in r):
+        return "policy"
     return None
 
 
@@ -111,6 +105,8 @@ def classify(path: str, folder: str) -> tuple[str, str, list[str]]:
             source = None
         if source == "gate":
             raise BadInput(f"a gate checklist, which scan does not run. Run: trustlayer-evals gate {path}")
+        if source == "policy":
+            raise BadInput(f"a release policy. Scan takes its bars with --policy; to run its items: trustlayer-evals gate {path}")
         if source:
             trace = to_trace(source, path, folder)
             return f"{source} export", trace, trace_checks(trace)
@@ -149,12 +145,11 @@ def headline(check: str, r: dict) -> str:
     return ""
 
 
-def run_check(check: str, path: str, shown: str) -> dict | None:
-    """The check's own --json result on path, or None when this version has no such check."""
+def run_check(check: str, path: str, shown: str, policy: str | None = None) -> dict | None:
+    """The check's own --json result on path, or None when this version has no such check.
+    With a policy the check takes its bars from it, as --policy does when the check runs alone."""
     from .cli import main
-    argv = [check, path]
-    for key, value in sorted(bars_for(check).items()):
-        argv += [f"--{key}", str(value)]
+    argv = [check, path] + (["--policy", policy] if policy else [])
     out, err = io.StringIO(), io.StringIO()
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -188,7 +183,10 @@ def files_in(path: Path, recursive: bool) -> list[tuple[str, Path]]:
     return sorted(files)
 
 
-def scan_numbers(path: str, recursive: bool = False) -> dict:
+def scan_numbers(path: str, recursive: bool = False, policy: str | None = None) -> dict:
+    """Every file under path and every check run on it. policy: a trustlayer.json for the bars, or None for
+    each check's own defaults."""
+    bars = load(policy).bars if policy else {}
     out = []
     with tempfile.TemporaryDirectory(prefix="trustlayer-scan-") as folder:
         for shown, p in files_in(Path(path), recursive):
@@ -203,7 +201,7 @@ def scan_numbers(path: str, recursive: bool = False) -> dict:
                 entry["note"] = f"cannot read it: {type(e).__name__}: {e}".replace(str(p), shown)
                 continue
             for check in checks:
-                r = run_check(check, target, shown)
+                r = run_check(check, target, shown, policy)
                 if r is not None:
                     entry["checks"].append(r)
             if not entry["checks"]:
@@ -226,7 +224,7 @@ def scan_numbers(path: str, recursive: bool = False) -> dict:
         verdict += f", {stopped} COULD NOT RUN"
     return {"path": path, "files": out, "ran": len(ran), "failed": failed, "no_bar": no_bar,
             "could_not_run": stopped, "verdict": verdict, "ok": bool(ran) and not failed and not stopped,
-            "bars": {c: bars_for(c) for c in ORDER if bars_for(c)}}
+            "policy": policy, "bars": bars}
 
 
 def print_scan(r: dict, gate: bool = False) -> None:
@@ -234,6 +232,8 @@ def print_scan(r: dict, gate: bool = False) -> None:
     width = max([len(f["file"]) for f in files] + [4]) + 2
     kinds = max([len(f["kind"] or "") for f in files] + [1]) + 2
     print(f"scan of {r['path']}: {len(files)} file{'' if len(files) == 1 else 's'}")
+    if r["policy"]:
+        print(f"bars from {r['policy']}")
     for f in files:
         for c in f["checks"]:
             if c["status"] == "could not run":
@@ -253,7 +253,8 @@ def print_scan(r: dict, gate: bool = False) -> None:
 
 
 def cmd_scan(args) -> int:
-    r = scan_numbers(args.path, args.recursive)
+    policy = args.policy or (FILE if Path(FILE).is_file() else None)
+    r = scan_numbers(args.path, args.recursive, policy)
     if args.as_json:
         print(json.dumps(r, sort_keys=True))
     else:

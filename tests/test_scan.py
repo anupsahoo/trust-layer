@@ -9,8 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_check import ROOT, S, run
-from trustlayer_evals.scan import bars_for
+from test_check import ROOT, S, inside, run
+from trustlayer_evals import policy
 
 EXPORTS = Path(__file__).parent / "exports"
 TRACE = [{"type": "meta", "format": "trustlayer-trace", "version": 1}] + [
@@ -95,14 +95,68 @@ class Scan(unittest.TestCase):
         self.assertEqual(files["runs.csv"]["checks"][0]["result"], json.loads(alone))
         self.assertIn("gate checklist", files["release.json"]["note"])
 
-    def test_bars_are_the_checks_own_defaults(self):
-        for check, name in (("passk", "runs.csv"), ("judge", "labels_rubric_judge.csv"), ("team", "team.csv"),
-                            ("calibrate", "answers.csv"), ("effects", "effects.csv"), ("drift", "scores.csv"),
-                            ("cost", "cost.csv")):
-            _, alone, _ = run(check, str(S / name), "--json")
-            result = json.loads(alone)
-            for key, value in bars_for(check).items():
-                self.assertEqual(result[key], value, (check, key))
+    def test_without_a_policy_bars_are_the_checks_own_defaults(self):
+        with inside(str(self.dir)):
+            _, out, _ = self.scan(str(S), "--json")
+        r = json.loads(out)
+        self.assertEqual((r["policy"], r["bars"]), (None, {}))
+        results = {(f["file"], c["check"]): c["result"] for f in r["files"] for c in f["checks"]}
+        self.assertEqual(results[("runs.csv", "passk")]["bar"], 0.70)
+        self.assertEqual(results[("team.csv", "team")]["bar"], 0.90)
+        self.assertIsNone(results[("cost.csv", "cost")]["bar"])
+
+    def policy(self, bars) -> Path:
+        p = self.dir / "trustlayer.json"
+        p.write_text(json.dumps({"version": 1, "bars": bars}), encoding="utf-8")
+        return p
+
+    def test_bars_from_a_policy_change_the_verdict(self):
+        p = self.policy({"passk": {"bar": 0.5}, "cost": {"bar": 5}, "judge": {"bar": 0.95}})
+        code, out, _ = self.scan(str(S), "--policy", str(p), "--json")
+        r = json.loads(out)
+        status = {(f["file"], c["check"]): c["status"] for f in r["files"] for c in f["checks"]}
+        self.assertEqual(status[("runs.csv", "passk")], "passed")
+        self.assertEqual(status[("cost.csv", "cost")], "passed")
+        self.assertEqual(status[("labels_rubric_judge.csv", "judge")], "did not pass")
+        self.assertEqual((r["policy"], r["no_bar"]), (str(p), 0))
+        self.assertEqual(r["bars"]["cost"], {"bar": 5.0})
+        results = {(f["file"], c["check"]): c["result"] for f in r["files"] for c in f["checks"]}
+        _, alone, _ = run("cost", str(S / "cost.csv"), "--policy", str(p), "--json")
+        self.assertEqual(results[("cost.csv", "cost")], json.loads(alone))
+        self.assertEqual(results[("cost.csv", "cost")]["verdict"], "WITHIN BUDGET")
+        p = self.policy({"cost": {"bar": 4}})
+        _, out, _ = self.scan(str(S / "cost.csv"), "--policy", str(p))
+        self.assertIn("did not pass", [x for x in out.splitlines() if "  cost  " in x][0])
+        self.assertIn("OVER BUDGET", out)
+        self.assertIn(f"bars from {p}", out.splitlines()[1])
+
+    def test_finds_trustlayer_json_in_the_current_folder(self):
+        with inside(str(self.dir)):
+            _, out, _ = self.scan(str(S / "runs.csv"))
+            self.assertNotIn("bars from", out)
+            self.policy({"passk": {"bar": 0.5}})
+            code, out, _ = self.scan(str(S / "runs.csv"), "--gate")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines()[1], "bars from trustlayer.json")
+        self.assertIn("pass^3 53.8%   SHIP", out)
+
+    def test_a_broken_policy_stops_with_code_2(self):
+        p = self.dir / "trustlayer.json"
+        p.write_text('{"version": 1, "bars": {"passk": {"bar": "high"}}}', encoding="utf-8")
+        for argv in (("--policy", str(p)), ()):
+            with self.subTest(argv=argv), inside(str(self.dir)):
+                code, out, err = self.scan(str(S), *argv)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn("bars.passk.bar must be a number", err)
+
+    def test_scan_is_not_a_check_a_policy_can_set(self):
+        self.assertNotIn("scan", policy.checks())
+        p = self.policy({"scan": {"gate": True}})
+        code, _, err = self.scan(str(S), "--policy", str(p))
+        self.assertEqual(code, 2)
+        self.assertIn("bars.scan: unknown check", err)
+        _, out, _ = self.scan(str(self.dir))
+        self.assertIn("a release policy", out)
 
     def test_cost_has_no_bar_and_is_never_a_pass(self):
         d = self.dir / "cost"
