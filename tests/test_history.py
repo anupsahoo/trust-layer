@@ -11,7 +11,7 @@ from pathlib import Path
 
 from test_check import S, run
 
-from trustlayer_evals import history
+from trustlayer_evals import history, policy, scan
 
 CHECKS = [("passk", "runs.csv"), ("judge", "labels_rubric_judge.csv"), ("effects", "effects.csv"),
           ("team", "team.csv"), ("drift", "scores.csv"), ("calibrate", "answers.csv"),
@@ -162,6 +162,11 @@ class Trend(unittest.TestCase):
         self.assertEqual(sorted(result), ["passk k=3", "passk k=5"])
         self.assertEqual((result["passk k=3"]["k"], len(result["passk k=3"]["runs"])), (3, 1))
         self.assertAlmostEqual(result["passk k=5"]["runs"][0]["value"], 0.388675, places=3)
+
+    def test_every_check_has_a_trend_number_and_a_place_in_scan(self):
+        one_log = set(policy.checks()) - {"compare"}    # compare reads two releases, not one log
+        self.assertLessEqual(one_log, set(history.HEADLINE))
+        self.assertEqual(one_log, set(scan.ORDER))
 
     def test_short_file(self):
         self.assertEqual(history.short_file("a/b/runs.csv"), "runs.csv")
