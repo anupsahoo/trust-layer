@@ -6,6 +6,7 @@ calculates exactly the same way from either file.
 from __future__ import annotations
 
 import json
+import math
 from collections import Counter
 
 from .common import BadInput
@@ -15,6 +16,7 @@ TRACE_SUFFIXES = (".jsonl", ".ndjson")
 PASSK = ("task", "passed")
 EFFECTS = ("task", "text_pass", "effect_pass")
 TEAM = ("task", "outcome_pass", "agent_evals_pass", "handoff_complete", "actions")
+COST = ("task", "passed", "cost")
 
 
 def is_trace(path: str) -> bool:
@@ -94,6 +96,22 @@ def _problem(e: dict, kind: str) -> str:
     return ""
 
 
+def _cost(a: dict, path: str, task: str, run: int) -> str:
+    """The cost of one task run: the sum of the optional cost field on its lines (spec/trace-v1.md).
+    Only the cost check reads it, so a trace without costs stays valid for every other check."""
+    total, found = 0.0, False
+    for e in sorted((e for kind in a.values() for e in kind), key=lambda e: e["line"]):
+        if "cost" not in e:
+            continue
+        c = e["cost"]
+        if isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) or c < 0:
+            raise BadInput(f"{path}, line {e['line']}: cost must be a number, 0 or more, got {c!r}")
+        total, found = total + c, True
+    if not found:
+        raise BadInput(f"{path}: task {task!r} run {run} has no cost on any of its lines, and the cost check needs one")
+    return repr(total)
+
+
 def _attempts(events: list[dict]) -> dict:
     """Events grouped by (task, run), in the order each attempt first appears."""
     out: dict[tuple[str, int], dict[str, list[dict]]] = {}
@@ -122,6 +140,14 @@ def rows_for(path: str, needed: tuple[str, ...]) -> list[dict]:
             if "outcome" in a:
                 o = a["outcome"][0]
                 rows.append({"task": task, "passed": flag(_passed(o["passed"])), "group": str(o.get("group", ""))})
+        if not any(r["group"] for r in rows):
+            rows = [{k: v for k, v in r.items() if k != "group"} for r in rows]
+    elif needed == COST:
+        for (task, run), a in attempts.items():
+            if "outcome" in a:
+                o = a["outcome"][0]
+                rows.append({"task": task, "passed": flag(_passed(o["passed"])), "cost": _cost(a, path, task, run),
+                             "group": str(o.get("group", ""))})
         if not any(r["group"] for r in rows):
             rows = [{k: v for k, v in r.items() if k != "group"} for r in rows]
     elif needed == EFFECTS:

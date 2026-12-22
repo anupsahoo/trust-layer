@@ -7,6 +7,7 @@ import sys
 from ._version import __version__
 from .adapters import cmd_adapt
 from .checks.calibrate import cmd_calibrate
+from .checks.cost import cmd_cost
 from .checks.drift import cmd_drift
 from .checks.effects import cmd_effects
 from .checks.judge import cmd_judge
@@ -59,6 +60,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bar", type=float, default=10, help="points a group may be oversure (default 10)")
     p.set_defaults(run=cmd_calibrate)
 
+    p = sub.add_parser("cost", help="cost per reliably solved task. CSV columns: task, passed, cost (one row per run), "
+                                    "optional group")
+    p.add_argument("csv")
+    p.add_argument("--k", type=int, default=3, help="runs that must all pass (default 3)")
+    p.add_argument("--bar", type=float, default=None, help="the most one reliably solved task may cost (no default)")
+    p.set_defaults(run=cmd_cost)
+
     p = sub.add_parser("gate", help="run every check on a JSON list. Always exits 1 when one fails or cannot run")
     p.add_argument("list")
     p.set_defaults(run=cmd_gate)
@@ -89,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(run=cmd_adapt)
 
     args = parser.parse_args(argv)
-    if args.check == "passk" and args.k < 1:
+    if args.check in ("passk", "cost") and args.k < 1:
         parser.error("--k must be 1 or more")
     try:
         return run_with_report(args) if getattr(args, "report", None) else args.run(args)

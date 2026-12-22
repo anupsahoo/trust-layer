@@ -14,7 +14,7 @@ from .checks.drift import BASELINE_WEEKS
 from .common import BadInput
 
 
-GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP"}
+GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP", "WITHIN BUDGET"}
 
 
 def limit_used(args) -> str:
@@ -24,6 +24,8 @@ def limit_used(args) -> str:
             "team": lambda: f"right for the customer at least {args.bar:.0%}",
             "drift": lambda: f"control rules 1-3s, 2-2s and 4-1s against each topic's first {BASELINE_WEEKS} weeks",
             "calibrate": lambda: f"no group oversure by more than {args.bar:.0f} points",
+            "cost": lambda: "no bar set" if args.bar is None else
+            f"cost per reliably solved task (pass^{args.k}) at most {args.bar:,.2f}",
             "gate": lambda: "every item on the list runs and passes"}[args.check]()
 
 

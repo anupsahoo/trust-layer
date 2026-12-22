@@ -1,6 +1,6 @@
 """The Trust Layer: run the checks on your own agent's logs.
 
-Six checks and a gate, one package, standard library only.
+Seven checks and a gate, one package, standard library only.
 
   python3 check.py passk   runs.csv      pass@1, pass@k and pass^k from repeat runs
   python3 check.py judge   labels.csv    does the judge agree with a human, beyond luck
@@ -8,6 +8,7 @@ Six checks and a gate, one package, standard library only.
   python3 check.py team    team.csv      every agent passed, was the customer right
   python3 check.py drift   scores.csv    did one topic get worse while the average held
   python3 check.py calibrate answers.csv how sure it said against how often it was right
+  python3 check.py cost    cost.csv      what one reliably solved task costs, and where the spend went
   python3 check.py gate    release.json  every check on your list, stop if one fails
 
   trustlayer-evals demo                  the team check on a built-in sample, no files needed
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 from ._version import __version__
 from .checks.calibrate import MIN_BUCKET, calibrate_numbers, cmd_calibrate
+from .checks.cost import as_cost, cmd_cost, cost_numbers, cost_summary
 from .checks.drift import BASELINE_WEEKS, cmd_drift, drift_flags, drift_numbers
 from .checks.effects import cmd_effects, effects_numbers
 from .checks.judge import cmd_judge, judge_numbers
