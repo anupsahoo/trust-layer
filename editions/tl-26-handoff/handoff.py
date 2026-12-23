@@ -362,7 +362,7 @@ def rows(tickets: list[dict], sim: dict) -> list[dict]:
             if t["id"] in sim["told_wait"]:
                 row.update({"told_wait_hours": sim["told_wait"][t["id"]], "happened": "handed over, told the wait"})
             at, who = sim["picked"][t["id"]]
-            if at <= READ_AT:            # picked up after the record was read: not in the record
+            if at <= READ_AT:            # picked up by the time the record was read: in it; a later pickup is not
                 row.update({"picked_up_hours": hours(at - t["at"]), "picked_by": who})
         out.append(row)
     return out
