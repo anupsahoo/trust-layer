@@ -163,8 +163,9 @@ What the real runs add that the simulation did not have: repeat runs. pass^4 can
 lower is true by construction; the finding is the size of the gap, 14 to 27 points across the 12 pairs. Agent D passes
 66.0% of retail runs, and all 4 runs of a retail task 38.6% of the time (gap 27.4 points, 95% interval 22 to 33).
 If the runs of a task were independent draws at the agent's pass^1, pass^4 would be pass^1 to the 4th. It is 1.6 to
-14.1 times that, so runs of the same task are not independent: a task an agent fails, it tends to fail every time, and
-the gap mostly measures which tasks are hard for it.
+14.1 times that, so runs of the same task are not independent: failures cluster on the same tasks, which makes the gap
+smaller than independent runs would give. What is left comes only from tasks that pass some of the time; a task that
+never passes, or always passes, adds nothing to it.
 
 ## What these files cannot say
 

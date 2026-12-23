@@ -73,7 +73,7 @@ on 100 seeds (28000 to 28099), the median and the range:
   the typical seed for trust, the closest to its median: 28036
 ```
 
-The shipped record is wrong on about 6% of labels, close enough to the 5% bar that neither 100 nor 200 checks can show it over the bar on most seeds; on one seed in 100, a sample of 100 trusted it. The fixed record passes at 100 checks on 42 seeds and at 200 on 92. The giveup count from the record and from the truth differ by about a point in the median, smaller than the share of labels that are wrong, because the errors run both ways.
+The shipped record is wrong on about 6% of labels, close enough to the 5% bar that neither 100 nor 200 checks can show it over the bar on most seeds; on one seed in 100, a sample of 100 trusted it, correctly, because on that seed the true rate was under the bar. The fixed record passes at 100 checks on 42 seeds and at 200 on 92. The giveup count from the record and from the truth differ by about a point in the median, smaller than the share of labels that are wrong, because the errors run both ways.
 
 ## The check
 
