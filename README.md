@@ -417,6 +417,14 @@ python3 pass_k.py
 
 If one of these checks saved you a bad release, a star helps the next person find it.
 
+## Thank you
+
+These checks are better because three people outside the project sent pull requests:
+
+- [@HarshavardhanreddyR](https://github.com/HarshavardhanreddyR): JSON Lines input for agent logs ([#6](https://github.com/anupsahoo/trust-layer/pull/6)) and `--json` output on every check ([#7](https://github.com/anupsahoo/trust-layer/pull/7)).
+- [@atom2558](https://github.com/atom2558): the pass^3 release gate example for GitHub Actions ([#8](https://github.com/anupsahoo/trust-layer/pull/8)) and a seeded 95% interval next to the judge's kappa ([#9](https://github.com/anupsahoo/trust-layer/pull/9)).
+- [@AnkitPorwal04](https://github.com/AnkitPorwal04): `init trace`, a small example trace to start from ([#20](https://github.com/anupsahoo/trust-layer/pull/20)).
+
 ## Read the editions
 
 - Blog, where every step runs live in the browser: [anupsahoo.github.io](https://anupsahoo.github.io)
